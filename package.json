@@ -1,0 +1,10 @@
+{
+  "name": "trustprobe-poc-01",
+  "private": true,
+  "scripts": {
+    "poc:01": "node experiments/poc-01.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
