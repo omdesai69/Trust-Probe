@@ -1,0 +1,4 @@
+task_id,date_utc,stage,tool,model,reasoning_effort,rationale,outcome,commit_sha
+TP-001,2026-12-03,Stage 1 — Understand,Codex Desktop,GPT-6.2 Sol,High,Initial requirements analysis and AGENTS.md,Draft requirements and agent instructions committed,1426f8dba736a05d2bd9019271f6da8e84a0a0f2
+TP-002,2026-12-03,Stage 1 — Understand,Codex Desktop,GPT-6.2 Sol,Medium,POC-01 browser isolation and target-boundary validation,Pass in tested scope and accepted by owner,9dc6935c8bfbdf1d0f9637e1ba1f857f928cc9f4
+TP-003,2026-12-03,Stage 1 — Understand,Codex Desktop,GPT-6.2 Sol,Medium,POC-02 consent network + cookie/localStorage detection,Pass with 30 of 30 expected variant outcomes and 3 of 3 POC-01 regression runs,pending-commit
