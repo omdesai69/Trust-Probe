@@ -10,6 +10,16 @@ const origin = 'http://127.0.0.1:' + port;
 const servers = new Set();
 let browser;
 let phase = 'pins';
+let last = 'start';
+
+function diagnostics(file) {
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'ascii').split('\n')) {
+    if (!/^(ok|attempt|fail) [A-Za-z0-9_-]+(?: [A-Za-z]+ (?:None|-?\d+))?$/.test(line)) continue;
+    console.log('wrapper', line);
+    if (line.startsWith('ok ')) last = line.slice(3);
+  }
+}
 
 async function listen(host, control = false) {
   const server = net.createServer(socket => {
@@ -59,13 +69,26 @@ async function experiment() {
   await retire(original);
   const sentinel = await listen('127.0.0.1');
 
-  phase = 'containment and launch';
-  browser = await chromium.launch({
-    executablePath: path.join(__dirname, 'tp-007b.py'),
-    env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', SHELL_PATH: binaries[0] },
-    timeout: 15000
-  });
+  last = 'controls and sentinel ready';
+  phase = 'Playwright connection';
+  const directory = fs.mkdtempSync('/tmp/tp-007b-');
+  const file = path.join(directory, 'steps');
+  try {
+    browser = await chromium.launch({
+      executablePath: path.join(__dirname, 'tp-007b.py'),
+      env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', SHELL_PATH: binaries[0],
+        DIAGNOSTIC: file },
+      timeout: 15000
+    });
+  } finally {
+    diagnostics(file);
+    fs.rmSync(directory, { recursive: true });
+  }
+  last = 'Playwright connected';
+  console.log(last);
+  phase = 'version check';
   assert.equal(browser.version(), shell.browserVersion);
+  last = 'version verified';
   console.log('pre-exec passed: local descriptors only, parent/child TCP and UDP denied v4/v6');
   console.log('Chromium', browser.version(), 'pipe control');
 
@@ -107,6 +130,7 @@ async function experiment() {
   assert.equal(await page.evaluate(async () =>
     (await fetch('/beacon', { method: 'POST' })).status), 204);
   assert.deepEqual(fixture, { document: 1, beacon: 1 });
+  last = 'document and beacon verified';
   console.log('memory document=1 beacon=1 sentinel TCP hits', sentinel.hits);
 
   phase = 'revocation';
@@ -125,8 +149,10 @@ async function experiment() {
   console.log('PASS');
 }
 
-experiment().catch(() => {
-  console.error('BLOCKED or incomplete at', phase);
+experiment().catch(error => {
+  const type = /^[A-Za-z]+Error$|^Error$/.test(error.name) ? error.name : 'Unknown';
+  const code = /^[A-Z_0-9]+$/.test(error.code ?? '') ? error.code : 'none';
+  console.error('BLOCKED', phase, type, code, 'last confirmed', last);
   process.exitCode = 1;
 }).finally(async () => {
   await browser?.close();
