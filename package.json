@@ -4,16 +4,32 @@
   "scripts": {
     "poc:01": "node experiments/poc-01.cjs",
     "poc:03": "node experiments/poc-03.cjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.app.json",
     "test:boundaries": "node tests/boundaries.ts",
     "test:checkout": "node tests/checkout.ts",
     "test:consent": "node tests/consent.ts",
+    "snapshot:reports": "node scripts/snapshot-reports.ts",
+    "snapshot:verify": "node scripts/verify-snapshot.ts",
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run snapshot:verify && vite build",
+    "test:reports": "node tests/reports.ts && node tests/dashboard.ts",
+    "test:privacy": "node tests/privacy.ts",
     "audit": "node src/cli.ts"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.4.0",
     "@types/node": "24.10.1",
     "playwright": "1.65.2",
-    "typescript": "5.9.3"
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "engines": {
     "node": "24.22.3"

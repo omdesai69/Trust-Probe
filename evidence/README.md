@@ -4,6 +4,32 @@
 
 [Task and model ledger](model-routing.csv) · [Prompt sources and gaps](prompts.md) · [Delivery decisions](../PLANS.md) · [Design](../ARCHITECTURE.md) · [Requirements](../docs/REQUIREMENTS.md)
 
+## TP-010 · Static recorded comparison
+
+**Owner decision and scope.** The owner accepted TP-009 within documented Linux limits and authorized TP-010, necessary pinned free UI dependencies, build-branch commits/pushes and Linux CI. No main push, deployment, submission or live Windows audit. The starting checkpoint was clean `build/tp-009`; local HEAD and live `origin/build/tp-009` both matched successful Linux run 51970706085 at `6463cb3f86340254dc8205ff91be1f4fea87456c` in `omdesai69/Trust-Probe`. Created `build/tp-010` from that tip.
+
+**Input integrity.** Read both ignored local reports without printing their contents. `src/report.ts` canonical reconstruction passed for both. Their local SHA-256 values matched the sanitized `Verified observations` projection from run 51970706085:
+
+| Store | TP-009 status | Consent | Pricing | Basket | Verified JSON SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| FairKart | completed | no match within scope | no match within scope | no match within scope | `cdcfac5694c748c8dcc7339b01112870e4abb14b297e76cb8d1902d8d029d617` |
+| ShadyKart | completed | suspected issue | suspected issue | suspected issue | `f291cb0c364deb0088773863b78e601556a41cd2325afae3fb8cbde4ef90cff8` |
+
+The generated `src/data/recorded.json` is a minimal explicit allowlist, with source-run, source-commit and report-digest provenance. Its SHA-256 is `da5d19882510323b8bf5d314eda66ebf3125b459ff58c86795146ab04cfd871c`. The snapshot derives status, finding counts, timing facts, checkout paths, comparisons, limits and replay steps from the canonical reports; detector code is unchanged. Report tampering or digest mismatch stops snapshot generation. Raw `reports/` stays ignored. A clean checkout can verify the committed snapshot digest for a Windows static preview; newly timed CI reports do not overwrite this baseline.
+
+**Commands and actual local results (Windows 11, Node 24.22.3):**
+
+- `git fetch origin`; `git status --short --branch`; `git rev-parse HEAD`; `git ls-remote origin refs/heads/build/tp-009`; `gh run view 51970706085 --json databaseId,headSha,headBranch,status,conclusion,url,workflowName` — clean branch and matching local, remote and successful run SHA; repository verified as `omdesai69/Trust-Probe`.
+- `node --input-type=module ...` canonical report verification and digest extraction — both canonical reports passed. A first local command used an incorrectly escaped newline in the comparison and failed; correcting the check to compare against `source.trimEnd()` passed. Only digests and status counts were printed.
+- `npm ci --no-audit --no-fund` — passed; 44 packages installed from the pinned lockfile.
+- `npm run snapshot:reports` — passed and emitted the allowlisted snapshot. `npm run typecheck` — initial pass found TSX included by the pre-existing Node project and ambiguous imported JSON types; separated the app TypeScript config and typed the projection, then passed.
+- `npm run build` — passed; Vite emitted static HTML, CSS and JS. `npm run test:reports` — passed after correcting the expected removal path to recorded cart and review totals (₹1,000 and ₹1,049.50). Existing report checks also validated JSON/HTML parity, frozen labels and tamper rejection.
+- `npm run test:privacy` — first version correctly caught React's same-origin asset preloader; the final check permits only that same-origin preloader, rejects external asset references and other runtime network clients, checks built files for a seeded secret and tests that an injected seeded field is rejected by the report verifier. Final run passed across four built files.
+- `npm run test:boundaries` — 2 passed, 1 Linux-only integration skipped. `npm run test:consent` — 3 passed, 1 Linux-only integration skipped. `npm run test:checkout` — 2 passed, 1 Linux-only integration skipped.
+- Browser inspection of `http://127.0.0.1:5173/` confirmed the desktop comparison, linked bundled instructions and keyboard Tab/Enter expansion of a report detail. No screenshot was saved. The manual mobile viewport pass remains pending. `npm run audit -- scenarios/FairKart.json` and `npm run audit -- scenarios/ShadyKart.json` were not run on Windows; the supported-host runs are delegated to authorized Linux CI.
+
+**Remaining TP-010 gates:** Push and verify `build/tp-010` and Linux CI including both CLI audits, containment, checkout, dashboard build and privacy checks. Manual mobile inspection remains pending. No Windows live audit, main push, deployment, submission or TP-011 work.
+
 ## TP-009 · Checkout and recorded reports
 
 The owner accepted TP-007/008 within the supervised Linux limits and confirmed the observed checkout. I initially reported a mismatch in error after creating the local branch. After the clarification, `git fetch origin`, `git status --short --branch`, `git remote get-url origin`, `git rev-parse build/tp-009 origin/build/tp-007-008` and `gh run view 51967671139 --json headSha,conclusion,url` confirmed the clean branch, github.com/omdesai69/Trust-Probe and identical SHA `2cc74d9d460ae14046b52023cbee7c29e7aabfd5` at [successful baseline](https://github.com/omdesai69/Trust-Probe/actions/runs/51967671139). Reused the existing branch.

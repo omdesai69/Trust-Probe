@@ -9,5 +9,6 @@
     "noEmit": true,
     "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  "exclude": ["src/dashboard", "src/data"]
 }

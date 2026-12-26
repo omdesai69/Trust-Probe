@@ -1,6 +1,22 @@
 # Trust-Probe
 Open-source behavioral privacy and dark pattern auditing tool
 
+## TP-010 quick start · Recorded dashboard
+
+The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
+
+On Windows PowerShell, with Node 24.22.3 and npm installed:
+
+```powershell
+npm ci
+npm run build
+npm run dev
+```
+
+Open <http://127.0.0.1:5173/>. The static instructions are also available at `/instructions.html`. The dashboard shows all three checks side by side and expands each check for evidence, reasoning, limits and reproduction steps. ShadyKart's recorded checkout is ₹1,000 → ₹1,075.25 → ₹1,124.75; removing protection lowers cart and review by ₹75.25 while the ₹49.50 handling fee remains in review.
+
+To regenerate the snapshot from both ignored reports, place the canonical, TP-009-verified files in `reports/`, then run `npm run snapshot:reports`. Their schema and SHA-256 must match the recorded provenance. `npm run build` verifies the committed snapshot digest, so the Windows preview works without raw reports. `reports/` remains Git-ignored.
+
 ## TP-009 quick start · Consent and checkout
 
 Use the verified Linux x64 profile (Ubuntu 24.04, non-root, Python 3,

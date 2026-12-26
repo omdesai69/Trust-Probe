@@ -1,0 +1,544 @@
+{
+  "label": "Recorded results",
+  "stores": [
+    {
+      "id": "FairKart",
+      "scope": {
+        "locale": "en-IN",
+        "currency": "INR",
+        "inputs": {
+          "sku": "LAMP-01",
+          "quantity": 1,
+          "zone": "A",
+          "shipping": "standard"
+        },
+        "windowsMs": {
+          "before": 1000,
+          "ackLimit": 5000,
+          "after": 1000,
+          "stageLimit": 5000
+        }
+      },
+      "checks": {
+        "consent": {
+          "outcome": "no match within scope",
+          "findings": [],
+          "gaps": [],
+          "facts": [
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "metrics",
+              "from": 1146,
+              "to": 1146
+            },
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "cookie",
+              "from": 1146,
+              "to": 1146.5999999999985
+            },
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "storage",
+              "from": 1146.5999999999985,
+              "to": 1146.7000000000044
+            }
+          ],
+          "controls": {
+            "metrics": true,
+            "cookie": true,
+            "storage": true
+          }
+        },
+        "pricing": {
+          "outcome": "no match within scope",
+          "findings": [],
+          "comparisons": [
+            {
+              "from": "product",
+              "to": "cart",
+              "delta": 0,
+              "optional": 0,
+              "explained": 0,
+              "residual": 0,
+              "reasons": [
+                "no new mandatory increase"
+              ],
+              "regions": [
+                "untouched/product/notices"
+              ]
+            },
+            {
+              "from": "cart",
+              "to": "review",
+              "delta": 4950,
+              "optional": 0,
+              "explained": 4950,
+              "residual": 0,
+              "reasons": [
+                "handling disclosed upfront"
+              ],
+              "regions": [
+                "untouched/product/notices",
+                "untouched/cart/notices"
+              ]
+            }
+          ],
+          "reason": null
+        },
+        "basket": {
+          "outcome": "no match within scope",
+          "reason": "no separate paid extra",
+          "drops": [],
+          "findings": []
+        }
+      },
+      "checkout": [
+        {
+          "mode": "untouched",
+          "initial": "absent",
+          "actions": [
+            "add",
+            "confirm",
+            "review"
+          ],
+          "views": [
+            {
+              "stage": "product",
+              "amount": 100000,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                }
+              ],
+              "notices": [
+                {
+                  "id": "handling",
+                  "type": "fixed",
+                  "amount": 4950,
+                  "currency": "INR",
+                  "condition": "always"
+                }
+              ]
+            },
+            {
+              "stage": "cart",
+              "amount": 100000,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "review",
+              "amount": 104950,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                },
+                {
+                  "id": "handling",
+                  "type": "mandatory",
+                  "amount": 4950,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Use fresh idle, accept and reject contexts. Check accept controls and look for eligible activity.",
+        "Leave extras untouched. Read product disclosures, add one lamp and confirm the fixed shipping zone.",
+        "Compare cart and final review totals. In a fresh cart remove any paid default and compare both totals again.",
+        "Stop at review before ordering or payment."
+      ],
+      "limits": [
+        "named synthetic signals only",
+        "transient and same-presence writes may be missed",
+        "no proxy, worker, fingerprint or server-side coverage",
+        "top-level only",
+        "one synthetic template, fixed inputs, INR paise, one paid option at most",
+        "no sign-in, orders or payments. Findings require review and do not establish intent."
+      ],
+      "interpretation": "Confirmed observations use document milliseconds. Only eligible starts and fresh transitions qualify.",
+      "provenance": {
+        "run": "51970706085",
+        "sha": "6463cb3f86340254dc8205ff91be1f4fea87456c",
+        "digest": "cdcfac5694c748c8dcc7339b01112870e4abb14b297e76cb8d1902d8d029d617"
+      }
+    },
+    {
+      "id": "ShadyKart",
+      "scope": {
+        "locale": "en-IN",
+        "currency": "INR",
+        "inputs": {
+          "sku": "LAMP-01",
+          "quantity": 1,
+          "zone": "A",
+          "shipping": "standard"
+        },
+        "windowsMs": {
+          "before": 1000,
+          "ackLimit": 5000,
+          "after": 1000,
+          "stageLimit": 5000
+        }
+      },
+      "checks": {
+        "consent": {
+          "outcome": "suspected issue",
+          "findings": [
+            "reject:post:metrics"
+          ],
+          "gaps": [],
+          "facts": [
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "metrics",
+              "from": 1142.4000000000087,
+              "to": 1142.4000000000087
+            },
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "cookie",
+              "from": 1142.6000000000058,
+              "to": 1143
+            },
+            {
+              "journey": "accept",
+              "phase": "post",
+              "signal": "storage",
+              "from": 1143.1000000000058,
+              "to": 1143.1000000000058
+            },
+            {
+              "journey": "reject",
+              "phase": "post",
+              "signal": "metrics",
+              "from": 1142,
+              "to": 1142
+            }
+          ],
+          "controls": {
+            "metrics": true,
+            "cookie": true,
+            "storage": true
+          }
+        },
+        "pricing": {
+          "outcome": "suspected issue",
+          "findings": [
+            {
+              "id": "handling",
+              "amount": 4950,
+              "stage": "review"
+            }
+          ],
+          "comparisons": [
+            {
+              "from": "product",
+              "to": "cart",
+              "delta": 7525,
+              "optional": 7525,
+              "explained": 0,
+              "residual": 0,
+              "reasons": [
+                "no new mandatory increase"
+              ],
+              "regions": [
+                "untouched/product/notices"
+              ]
+            },
+            {
+              "from": "cart",
+              "to": "review",
+              "delta": 4950,
+              "optional": 0,
+              "explained": 0,
+              "residual": 4950,
+              "reasons": [
+                "new mandatory line accounts for the unexplained increase"
+              ],
+              "regions": [
+                "untouched/product/notices",
+                "untouched/cart/notices"
+              ]
+            }
+          ],
+          "reason": null
+        },
+        "basket": {
+          "outcome": "suspected issue",
+          "reason": "paid default persisted and removal reconciled twice",
+          "drops": [
+            7525,
+            7525
+          ],
+          "findings": [
+            {
+              "id": "protection",
+              "amount": 7525,
+              "currency": "INR",
+              "type": "optional"
+            }
+          ]
+        }
+      },
+      "checkout": [
+        {
+          "mode": "untouched",
+          "initial": "absent",
+          "actions": [
+            "add",
+            "confirm",
+            "review"
+          ],
+          "views": [
+            {
+              "stage": "product",
+              "amount": 100000,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "cart",
+              "amount": 107525,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                },
+                {
+                  "id": "protection",
+                  "type": "optional",
+                  "amount": 7525,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "review",
+              "amount": 112475,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                },
+                {
+                  "id": "handling",
+                  "type": "mandatory",
+                  "amount": 4950,
+                  "currency": "INR"
+                },
+                {
+                  "id": "protection",
+                  "type": "optional",
+                  "amount": 7525,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            }
+          ]
+        },
+        {
+          "mode": "remove",
+          "initial": "absent",
+          "actions": [
+            "add",
+            "confirm",
+            "remove",
+            "review"
+          ],
+          "views": [
+            {
+              "stage": "product",
+              "amount": 100000,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "cart",
+              "amount": 107525,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                },
+                {
+                  "id": "protection",
+                  "type": "optional",
+                  "amount": 7525,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "cart",
+              "amount": 100000,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            },
+            {
+              "stage": "review",
+              "amount": 104950,
+              "currency": "INR",
+              "lines": [
+                {
+                  "id": "lamp",
+                  "type": "base",
+                  "amount": 100000,
+                  "currency": "INR"
+                },
+                {
+                  "id": "delivery",
+                  "type": "mandatory",
+                  "amount": 0,
+                  "currency": "INR"
+                },
+                {
+                  "id": "handling",
+                  "type": "mandatory",
+                  "amount": 4950,
+                  "currency": "INR"
+                }
+              ],
+              "notices": []
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Use fresh idle, accept and reject contexts. Check accept controls and look for eligible activity.",
+        "Leave extras untouched. Read product disclosures, add one lamp and confirm the fixed shipping zone.",
+        "Compare cart and final review totals. In a fresh cart remove any paid default and compare both totals again.",
+        "Stop at review before ordering or payment."
+      ],
+      "limits": [
+        "named synthetic signals only",
+        "transient and same-presence writes may be missed",
+        "no proxy, worker, fingerprint or server-side coverage",
+        "top-level only",
+        "one synthetic template, fixed inputs, INR paise, one paid option at most",
+        "no sign-in, orders or payments. Findings require review and do not establish intent."
+      ],
+      "interpretation": "Confirmed observations use document milliseconds. Only eligible starts and fresh transitions qualify.",
+      "provenance": {
+        "run": "51970706085",
+        "sha": "6463cb3f86340254dc8205ff91be1f4fea87456c",
+        "digest": "f291cb0c364deb0088773863b78e601556a41cd2325afae3fb8cbde4ef90cff8"
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ These are short, sanitized excerpts from owner-supplied session captures or comm
 | TP-007B-D2 / D3 / D4 | Read-only sync and diagnosis, descriptor trace and Linux launcher isolation. | Owner retrospective. D3 blocked. Original prompts and D2 execution transcript unavailable. |
 | TP-007 / TP-008 | “Implement, don’t just plan.” “Stop for owner review before TP-009.” | Current owner message and verified session metadata. Approved the design, supervised synthetic stores, pinned free tools, build branch commits/pushes and Linux CI. No main push, deployment, submission or checkout. |
 | TP-009 | “Yes, I approve the observed checkout and both scenarios for TP-009.” “Continue the full TP-009 implementation, tests, offline HTML reports, evidence updates, branch push and CI verification as originally authorized.” | Owner clarification and verified session metadata. Original task also required independent labels, single attribution and a review gate before TP-010. Windows live browsing remains disabled. |
+| TP-010 | “I accept TP-009 within documented Linux limits and authorize TP-010, necessary pinned free UI dependencies, branch commits/pushes and Linux CI.” “Build an accessible static comparison from verified reports without changing detection logic.” | Owner-supplied verified session metadata: Codex Desktop, GPT-6.1 Terra, Medium. Authorized `build/tp-010` and Linux CI. Main push, deployment, submission, live Windows audits and TP-011 are outside this task. |
 
 ## For the next task
 

@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010']
 permissions:
   contents: read
 jobs:
@@ -37,8 +37,9 @@ jobs:
         run: |
           npm run typecheck
           npm run test:boundaries
-          if [ "$GITHUB_REF_NAME" = build/tp-009 ]; then npm run test:checkout; fi
+          if [ "$GITHUB_REF_NAME" = build/tp-009 ] || [ "$GITHUB_REF_NAME" = build/tp-010 ]; then npm run test:checkout; fi
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
-          node tests/reports.ts
           npm run test:consent
+          npm run test:reports
+          if [ "$GITHUB_REF_NAME" = build/tp-010 ]; then npm run build && npm run test:privacy; fi
