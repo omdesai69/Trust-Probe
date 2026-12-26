@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 
 const read = path => readFileSync(path, 'utf8')
 const { stores } = JSON.parse(read('src/data/recorded.json'))
+const storeIds = stores.map(store => store.id)
 const files = ['index.html', 'instructions.html']
 for (const name of readdirSync('dist/assets')) {
   assert(/^index-[\w-]+\.(js|css)$/.test(name))
@@ -43,11 +44,25 @@ for (const store of stores) {
   files.push(id + '.html')
 }
 
-const notices = ['react', 'react-dom', 'scheduler', 'tailwindcss'].map(name =>
-  name + '\n' + read('node_modules/' + name + '/LICENSE'))
+const lock = JSON.parse(read('package-lock.json'))
+const notices = ['react', 'react-dom', 'scheduler', 'tailwindcss'].map(name => {
+  const installed = JSON.parse(read('node_modules/' + name + '/package.json'))
+  const pinned = lock.packages['node_modules/' + name]
+  assert.equal(installed.version, pinned.version)
+  assert.equal(pinned.license, 'MIT')
+  const notice = read('node_modules/' + name + '/LICENSE')
+  assert.match(notice, /Permission is hereby granted/i)
+  return name + '\n' + notice
+})
+// Vite can inject a module-preload helper into the production entry.
+const viteNotice = read('node_modules/vite/LICENSE.md').split('# Licenses of bundled dependencies')[0]
+assert.match(viteNotice, /Permission is hereby granted/i)
+notices.push('vite\n' + viteNotice)
 mkdirSync('release/Trust-Probe/assets', { recursive: true })
 for (const file of files) {
-  const source = file.includes('Kart.html') ? 'reports/' : 'dist/'
+  const source = storeIds.some(id => file === id + '.html') ? 'reports/' : 'dist/'
+  assert.doesNotMatch(read(source + file), /SEED_PRIVATE|TP010-SEED-DO-NOT-PUBLISH|Set-Cookie:/i,
+    'Privacy check failed for ' + file)
   copyFileSync(source + file, 'release/Trust-Probe/' + file)
 }
 writeFileSync('release/NOTICES.txt', [read('LICENSE'), ...notices].join('\n\n'))

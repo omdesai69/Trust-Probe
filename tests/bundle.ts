@@ -99,13 +99,22 @@ async function checkTree(page: Page) {
 }
 
 async function checkLayout(page: Page) {
-  assert(await page.evaluate(() => {
+  const issues = await page.evaluate(() => {
     const root = document.documentElement
-    const text = document.querySelectorAll('th,td,pre,summary,p,li,h1,h2,h3,code,span,a')
-    return !!root.lang && root.scrollWidth <= innerWidth && !!document.title &&
-      [...text].every(el => !el.checkVisibility() ||
-        (parseFloat(getComputedStyle(el).fontSize) >= 12 && el.scrollWidth <= el.clientWidth + 1))
-  }))
+    const problems: string[] = []
+    if (!root.lang || !document.title) problems.push('missing language or title')
+    if (root.scrollWidth > innerWidth) problems.push('viewport overflow ' + innerWidth)
+    for (const el of document.querySelectorAll('th,td,pre,summary,p,li,h1,h2,h3,code,span,a')) {
+      // The clipped heading remains available in the accessibility tree.
+      if (el.closest('.sr-only') || !el.checkVisibility()) continue
+      const style = getComputedStyle(el)
+      if (parseFloat(style.fontSize) < 12 || el.scrollWidth > el.clientWidth + 1) {
+        problems.push([el.tagName, style.fontSize, el.scrollWidth, el.clientWidth].join(' '))
+      }
+    }
+    return problems
+  })
+  assert.deepEqual(issues, [])
 }
 
 async function dashboard(page: Page) {
@@ -119,6 +128,7 @@ async function dashboard(page: Page) {
     assert((await columns.nth(index + 1).innerText()).includes(store.id))
     assert((await card.innerText()).includes(store.provenance.digest))
     const stages = store.checkout[0].views
+    assert.equal(stages.length, 3)
     const amounts = await card.locator('ol li').allTextContents()
     const money = (paise: number) => '\u20B9' + (paise / 100).toLocaleString('en-IN', {
       minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -134,12 +144,18 @@ async function dashboard(page: Page) {
       assert.equal((await cell.innerText()).trim().toLowerCase(), check.outcome)
       const detail = await summary.locator('..').innerText()
       for (const step of [...store.steps, ...store.limits]) assert(detail.includes(step))
+      for (const fact of check.facts ?? []) {
+        assert(detail.includes(fact.journey + ', ' + fact.phase + ': ' + fact.signal))
+      }
       for (const finding of check.findings) {
         if (typeof finding === 'string') assert(detail.includes(finding))
         else assert(detail.includes(finding.id) && detail.includes(money(finding.amount)))
       }
       for (const comparison of check.comparisons ?? []) {
         assert.equal(comparison.delta, comparison.optional + comparison.explained + comparison.residual)
+        for (const amount of [comparison.delta, comparison.optional, comparison.explained, comparison.residual]) {
+          assert(detail.includes(money(amount)))
+        }
         for (const region of comparison.regions) assert(detail.includes(region))
       }
     }
@@ -183,6 +199,7 @@ try {
   const browser = await chromium.launch()
   try {
     for (const width of [1440, 1024, 768, 390, 320]) {
+      console.log('Testing CSS width', width)
       const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' })
       const blocked: string[] = []
       context.on('request', req => {
@@ -211,6 +228,7 @@ try {
       }
       assert.equal(await page.getByText('Reproduction steps', { exact: true }).count(), 6)
       await page.keyboard.press('Tab')
+      await checkFocus(page)
       await page.keyboard.press('Enter')
       await page.waitForURL(base + 'instructions.html')
       assert.equal(await page.locator('h1').count(), 1)
@@ -231,8 +249,15 @@ try {
         await expand(page, 2)
         const json = JSON.parse(readFileSync('reports/' + id + '.json', 'utf8'))
         assert.deepEqual(JSON.parse(await page.locator('#evidence').innerText()), json)
-        assert.equal(await page.locator('tbody tr').count(),
-          json.checkout.flatMap((path: { views: unknown[] }) => path.views).length)
+        const views = json.checkout.flatMap((path: { views: unknown[] }) => path.views)
+        const rows = page.locator('tbody tr')
+        assert.equal(await rows.count(), views.length)
+        for (const [index, view] of views.entries()) {
+          const row = rows.nth(index)
+          assert((await row.locator('th').innerText()).startsWith(view.stage))
+          assert.equal(await row.locator('td').last().innerText(), '\u20B9' + (view.amount / 100).toFixed(2))
+        }
+        for (const command of json.replay) assert((await page.locator('#replay + pre').innerText()).includes(command))
         for (const check of Object.values<{ outcome: string }>(json.checks)) {
           assert((await page.locator('h2').allInnerTexts()).some(title => title.endsWith(check.outcome)))
         }
