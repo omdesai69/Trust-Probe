@@ -1,7 +1,11 @@
 # Trust-Probe
 Open-source behavioral privacy and dark pattern auditing tool
 
-## TP-010 quick start · Recorded dashboard
+## Try the recorded demo
+
+With Node 24.22.3, run `node demo.mjs` inside the extracted `release` directory. Open <http://127.0.0.1:4173/Trust-Probe/>. Stop with Ctrl+C. For offline use, open `Trust-Probe/FairKart.html` and `Trust-Probe/ShadyKart.html` directly. The dashboard needs the local server. Both HTML reports work without Node.
+
+## Build the dashboard from source
 
 The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
 
@@ -13,11 +17,11 @@ npm run build
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/>. The static instructions are also available at `/instructions.html`. The dashboard shows all three checks side by side and expands each check for evidence, reasoning, limits and reproduction steps. ShadyKart's recorded checkout is ₹1,000 → ₹1,075.25 → ₹1,124.75; removing protection lowers cart and review by ₹75.25 while the ₹49.50 handling fee remains in review.
+Open <http://127.0.0.1:5173/Trust-Probe/>. Use Tab and Enter to expand a check for evidence, limits and reproduction steps. ShadyKart's recorded checkout is ₹1,000 → ₹1,075.25 → ₹1,124.75. Removing protection lowers cart and review by ₹75.25 while the ₹49.50 handling fee remains in review.
 
 To regenerate the snapshot from both ignored reports, place the canonical, TP-009-verified files in `reports/`, then run `npm run snapshot:reports`. Their schema and SHA-256 must match the recorded provenance. `npm run build` verifies the committed snapshot digest, so the Windows preview works without raw reports. `reports/` remains Git-ignored.
 
-## TP-009 quick start · Consent and checkout
+## Run both synthetic audits on contained Linux
 
 Use the verified Linux x64 profile (Ubuntu 24.04, non-root, Python 3,
 libseccomp2, Playwright system libraries and Node 24.22.3).
@@ -47,4 +51,14 @@ Each scenario uses a fresh context for idle, accept, reject and untouched checko
 
 JSON uses integer paise. A disclosure list of `[]` means the region was inspected and empty. A `null` region cannot prove absence. A completed audit exits zero even with findings. Check the exit status before opening a prior report. A stopped or incomplete run exits nonzero and may leave a separate `.partial.json` and `.partial.html`. Unsupported hosts stop before launch.
 
-Coverage is limited to the named synthetic signals, fixed windows, one product and one checkout template. Screenshots are withheld pending pixel review. Owner review is required before TP-010.
+Coverage is limited to the named synthetic signals, fixed windows, one product and one checkout template. Screenshots are withheld pending pixel review. A flagged check calls for investigation. No match applies only to observed windows. Inconclusive means evidence was insufficient. Unsupported means the scenario exceeded coverage.
+
+## Package and verify
+
+Run `npm run bundle` with both verified TP-009 HTML/JSON pairs in ignored `reports/`. This checks the build, reports, privacy and source digests. Run `npm run demo` from the repository. Keep the whole generated `release/` directory together. A clean clone includes the snapshot alone. Fresh audit timestamps can change hashes, so Linux CI tests a temporary package using its own validated reports. CI uploads no package.
+
+Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [Codex Evidence Pack](evidence/README.md), [dependency notices](docs/NOTICES.md) and [owner checklist](docs/SUBMISSION.md).
+
+## First-time trial
+
+After prerequisites and downloads, start a 15-minute timer. Run both audit commands above on supported Linux. Open each local report, count the flagged checks and explain one difference using the timing or checkout table. Use Tab and Enter to expand the evidence. Find the reproduction steps and identify a coverage limit. Record time, obstacles and any help needed. Time the recorded preview separately.
