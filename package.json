@@ -4,6 +4,9 @@
   "scripts": {
     "poc:01": "node experiments/poc-01.cjs",
     "poc:03": "node experiments/poc-03.cjs",
+    "test": "node tests/accuracy.ts",
+    "test:browser": "node tests/accuracy.ts browser",
+    "verify:release": "node tests/repeat.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.app.json",
     "test:boundaries": "node tests/boundaries.ts",
     "test:checkout": "node tests/checkout.ts",

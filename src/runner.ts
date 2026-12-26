@@ -8,6 +8,8 @@ import { checkoutDocument } from '../experiments/fixtures/checkout.cjs'
 import type { Variant } from './store.ts'
 import type { Store } from './scenario.ts'
 
+export class FrameBlocked extends Error {}
+
 export function permitted(url: string, method: string, navigation: boolean, loaded: boolean) {
   if (method !== 'GET') return false
   if (!loaded) return navigation && url === origin + '/'
@@ -63,7 +65,10 @@ async function containedPage<T>(browser: Browser, instance: ReturnType<typeof fi
     page.on('pageerror', revoke)
     page.on('crash', revoke)
     page.on('download', revoke)
-    page.on('frameattached', revoke)
+    page.on('frameattached', () => {
+      stop.reject(new FrameBlocked('Frame blocked'))
+      revoke()
+    })
     page.on('worker', revoke)
     page.on('framenavigated', frame => {
       if (navigated || frame !== page.mainFrame() || frame.url() !== origin + '/') revoke()

@@ -1,13 +1,13 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release']
 permissions:
   contents: read
 jobs:
   containment:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -37,9 +37,17 @@ jobs:
         run: |
           npm run typecheck
           npm run test:boundaries
-          if [ "$GITHUB_REF_NAME" = build/tp-009 ] || [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ]; then npm run test:checkout; fi
+          if [ "$GITHUB_REF_NAME" = build/tp-009 ] || [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ] || [ "$GITHUB_REF_NAME" = build/tp-011-release ]; then npm run test:checkout; fi
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
           npm run test:consent
           npm run test:reports
-          if [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ]; then npm run build && npm run test:privacy; fi
+          if [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ] || [ "$GITHUB_REF_NAME" = build/tp-011-release ]; then npm run build && npm run test:privacy; fi
+
+      - name: Release gates
+        if: github.ref_name == 'build/tp-011-release'
+        run: |
+          npm test
+          npm run test:browser
+          npm run verify:release
+          git diff --check

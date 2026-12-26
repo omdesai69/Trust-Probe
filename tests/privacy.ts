@@ -27,7 +27,7 @@ assert(built.some(path => path.endsWith('.js')))
 assert(built.some(path => path.endsWith('.css')))
 for (const path of built) {
   const contents = readFileSync(path, 'utf8')
-  assert.equal(contents.includes(seed), false, `seeded value leaked in ${path}`)
+  assert.equal(contents.includes(seed) || contents.includes('SEED_PRIVATE'), false, `seeded value leaked in ${path}`)
   assert.equal(/sourceMappingURL|<img\b|@import\s+url\(/i.test(contents), false, `unreviewed asset reference in ${path}`)
   if (path.endsWith('.html')) {
     assert.equal(/(?:src|href)=["']https?:\/\//i.test(contents), false, `external asset reference found in ${path}`)

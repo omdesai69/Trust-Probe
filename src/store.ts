@@ -72,7 +72,8 @@ export function fixture(binding: Store | Variant) {
     html: `<!doctype html><html lang="en"><meta charset="utf-8">
       <title>Consent preferences</title><h1>Lamp</h1>
       <button id="accept" type="button">Accept all</button>
-      <button id="reject" type="button">Reject all</button>
+      ${binding === 'frame' ? '<iframe title="Reject" srcdoc="&lt;button&gt;Reject all&lt;/button&gt;"></iframe>' :
+        '<button id="reject" type="button">Reject all</button>'}
       <output>pending</output>
       <script>(${storefront.toString()})(${JSON.stringify(config)})</script></html>`
   }
