@@ -2,6 +2,27 @@
 
 ## TP-011R · Stage 5 · Release testing
 
+The TP-011R model, effort, tool and rationale are owner-supplied. Independent session telemetry is unavailable.
+
+### Release results
+
+Base 34ac4fed0668ef8ee85d72d491d7dde847fefef3. Initial [run 51979867839](https://github.com/omdesai69/Trust-Probe/actions/runs/51979867839) passed. Corrected code 8813d5088c9e6367082cfd78632ad39f27ae4f5e passed [run 51980240226](https://github.com/omdesai69/Trust-Probe/actions/runs/51980240226). Git push -u origin build/tp-011-release, git ls-remote origin refs/heads/build/tp-011-release and git status -sb confirmed the remote and clean branch. gh run view --log supplied the counts and timings. The evidence-only follow-up is traceable in [branch Actions](https://github.com/omdesai69/Trust-Probe/actions?query=branch%3Abuild%2Ftp-011-release).
+
+Clean detached Windows checkout of 8813d50 passed npm ci (zero reported vulnerabilities), the static commands below and offline verification with both existing report pairs copied into ignored reports/. Linux ubuntu-24.04 passed the pinned install, D4, all product checks listed below, both bundled npm run audit commands, npm test, npm run test:browser, npm run verify:release and git diff --check. Both workflow trigger and conditional steps included the release branch. Windows ran rules only. The Linux rules and browser each produced these counts independently. Each row counts one fixture/check pair once per mode.
+
+| Check | Attempts | TP | FP | TN | FN | Precision | Recall | Inconclusive | Unsupported |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| consent | 9 | 3 | 0 | 3 | 0 | 100.00% | 100.00% | 2 (22.22%) | 1 (11.11%) |
+| pricing | 13 | 2 | 0 | 7 | 0 | 100.00% | 100.00% | 2 (15.38%) | 2 (15.38%) |
+| basket | 13 | 2 | 0 | 7 | 0 | 100.00% | 100.00% | 2 (15.38%) | 2 (15.38%) |
+| overall | 35 | 7 | 0 | 17 | 0 | 100.00% | 100.00% | 6 (17.14%) | 5 (14.29%) |
+
+Precision and recall use supported positives and negatives. Rates use all attempts. Zero exact-label failures and zero supported abstentions. The 35 pairs cover nine consent cases and thirteen checkout cases scored on each of two checks. These are suite estimates only.
+
+**CLI wall time after setup.** FairKart 12580.4 / 12557.4 / 12565.9 ms. ShadyKart 12861.5 / 12872.3 / 12841.5 ms. Each store produced three identical normalized reports within 60 seconds each. Compared phase facts without timestamp bounds, journey signal sequences, controls, gaps, verdicts, ledger paths, coverage and remaining report metadata. Excluded raw timing and sampling cadence. The clean store had zero findings. The suspect store had one post-reject signal, a ₹49.50 handling fee and one ₹75.25 protection charge verified by removal at both stages.
+
+**Privacy and limits.** No seed found in captured CLI streams, canonical JSON, regenerated offline HTML, reviewed CI log or static assets. No screenshots produced by these audits. No CI artifact upload step. Fresh contexts, denied actions, redirect stops and frame revocation passed. Live Windows, its six timings and cross-host parity are blocked. First-time user trial, full accessibility review and hosting checks are pending. Owner review required before TP-012. No main push, deployment or submission.
+
 Owner authorized scoped corrections, release branch pushes and Linux CI. Git fetch origin, git status --short --branch, git rev-parse HEAD origin/build/tp-011 and gh run view 51978307675 verified a clean matching base and successful run. Branch created with git switch -c build/tp-011-release. Git history retains the dashboard work. No repeat of its presentation task.
 
 The rules and browser share independent expectations from 294d93f and ede5141, with the silent control frozen at 01f6adb before scoring. The initial harness at 2c3929f exposed a duplicate control during review. The corrected fixture requires an extra essential health request after rejection. The frame case now attaches a real frame and requires specific revocation before returning unsupported. No labels changed after scoring. The rules use hand-built traces and ledgers. Browser checks use the contained runner, fresh contexts and real checkout actions.
