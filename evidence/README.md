@@ -20,7 +20,7 @@
 
 **Manual UI checks.** Inspected desktop 1440×960 and mobile 390×844 with all three ShadyKart details expanded. `documentElement.scrollWidth` equaled viewport width at both sizes (1440 and 390), so neither view had horizontal overflow. Tab focus showed the 3px blue outline; Space collapsed the pricing detail and Enter reopened it with evidence still present. The 390px layout stacked checkout cards and kept the three verdict columns readable. Captured sanitized, page-only previews to the Git-ignored `reports/` directory: `reports/tp-011-desktop.png` and `reports/tp-011-mobile-390.png`. Both show synthetic report data only and are not staged.
 
-**Remaining:** Push `build/tp-011`, verify Linux CI on that branch, record its run and final remote SHA. No main push or deployment.
+**Linux CI and branch verification.** Pushing `build/tp-011` created [run 51977711785](https://github.com/omdesai69/Trust-Probe/actions/runs/51977711785) at `7137015372cf82054f5bc69f6ddaffbde4509ed0`; D4 containment and all product checks passed in 3m11s. The workflow included both supported Linux CLI audits, checkout, consent, report/dashboard SSR checks, build and privacy. Local HEAD and `origin/build/tp-011` matched the commit and the working tree was clean after the code push. Screenshots stay untracked under ignored `reports/`. No main push or deployment.
 
 ## TP-010 · Static recorded comparison
 
