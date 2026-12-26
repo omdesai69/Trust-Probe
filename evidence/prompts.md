@@ -1,0 +1,24 @@
+# Prompt and decision sources
+
+These are short, sanitized excerpts from owner-supplied session captures or committed notes. They are not complete transcripts. Unquoted descriptions are summaries of the task, not reconstructed prompts. See [model routing](model-routing.csv) for the model, effort, reason and outcome, and [the evidence log](README.md) for results and limitations.
+
+| Task | Instruction or decision preserved | Source and limit |
+| --- | --- | --- |
+| TP-001 / TP-002 | Define the MVP, then check isolation and target boundaries. | [Requirements](../docs/REQUIREMENTS.md) and [POC-01](../docs/FEASIBILITY.md). Original submitted prompts not archived here. |
+| TP-003 / TP-004 | Check consent requests and storage; then test pricing and optional add-ons, including negative and ambiguous cases. | [POC-02 and POC-03](../docs/FEASIBILITY.md). A suggested follow-up in the composer does not establish what was submitted. |
+| TP-005 | “I accept Stage 1 feasibility within documented limits and approve Stage 2” and “Skip network operations only. I will push manually.” | Owner capture and [plan](../PLANS.md). The manual push applied to that session only. |
+| TP-006 | “I approve the TP-005 plan and authorize design, not implementation.” | [Design review record](../PLANS.md#progress-and-decisions). |
+| TP-006 recovery | “Retry staging only the four TP-006 files.” Later: “Update PLANS.md only.” and “Stop before commit, push, or TP-007. Report results briefly.” | Owner-supplied messages. The first attempt was denied. Staging later succeeded; the original design effort was not relabeled. |
+| TP-006R / TP-006A / TP-006R2 / TP-006C | Independent critique, targeted revision, independent re-review and owner scope decision. | [Decision history](../PLANS.md#progress-and-decisions) and [design](../ARCHITECTURE.md). Outcomes are preserved, not full submitted prompts. |
+| TP-007A | Windows feasibility only. Stop if direct denial cannot be verified. | Owner-supplied result and proposed routing row; no full prompt or Windows run artifact in Git. |
+| TP-007B / TP-007B-D1 | Linux feasibility followed by a diagnostic attempt. No relaxation of isolation checks. | [Two linked runs and commits](README.md). The job logs establish executions, not the full prompts or model telemetry. |
+
+## For the next task
+
+Capture the following at the time of work, before the session is discarded. Link to the relevant commit, diff, run and decision rather than copying sensitive logs.
+
+- **Task and date (UTC):** stage, allowed files and owner approval or stop point.
+- **Actual input:** sanitized submitted prompt and material follow-ups. Mark redactions and missing excerpts. Do not present autocomplete, a later summary or an unsent draft as a submitted instruction.
+- **Routing:** tool, visible model and effort, reason, and any task-specific switch. Keep one unique task ID in the CSV. Identify the source of retrospective labels.
+- **Work:** actual commands, observed results, failures, fixes, limits and human decisions. Distinguish review, blocked, inconclusive and executed outcomes.
+- **Git:** link a verified SHA when known. For the recording commit itself use the repository's pending-commit convention until the next approved backfill. Use no-commit when no code commit exists. Do not guess missing usage, dates or results.

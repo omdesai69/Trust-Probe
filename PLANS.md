@@ -1,8 +1,13 @@
 # TrustProbe delivery plan
 
-**TP-006C · Stage 3 — Design only · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
+**TP-007B-D1 · Stage 4 — Build feasibility blocked · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
 
 ## Progress and decisions
+
+- **Current checkpoint — TP-007A / TP-007B / TP-007B-D1.** [Experiment evidence and run links](evidence/README.md) · [Model choices](evidence/model-routing.csv) · [Prompt coverage](evidence/prompts.md). Windows stopped before launch. The first Linux run was inconclusive. The diagnostic run stopped on an unexpected open file descriptor before policy load or Chromium launch. Neither host has proven containment. Do not use these experiments as a working runner.
+- **Next owner decision:** authorize a bounded investigation of descriptor inheritance on Linux or keep the experiment paused. Preserve the 0–4 descriptor check and independent network denial, including loopback. Windows still needs a separately authorized containment environment. No new runs, host changes or full TP-007 implementation are authorized by this checkpoint.
+
+### Earlier decisions (historical, newest first)
 
 - **TP-006R2 / TP-006C (2026-12-26 UTC).** Independent B1–B3 re-review returned READY PENDING OWNER DECISION. The owner approved the TP-006 design and this documentation commit and push to main only. This resolves the open scope question in the [reviewed proposal](ARCHITECTURE.md#owner-decisions). Bundled and compatible user-owned synthetic stores require the runner-controlled adapter. Independent listeners and remote targets are unsupported. Verify browser containment including loopback before browsing or stop. Windows and Linux proof remains pending. TP-007 requires separate approval.
 - **TP-006C verification.** Git matched live main at TP-005 via `git ls-remote origin refs/heads/main`. Local Python checks cover mappings, links and routing history. Review with `git diff --cached --check`, `git diff --cached --name-status` and `git diff --cached`.
