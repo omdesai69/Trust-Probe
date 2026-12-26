@@ -6,5 +6,6 @@
   "retained": ["suspected issue", ["idle:idle:cookie", "idle:idle:storage"]],
   "broken": ["inconclusive", []],
   "unsettled": ["inconclusive", []],
+  "silent": ["no match within scope", []],
   "frame": ["unsupported", []]
 }

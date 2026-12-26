@@ -1,12 +1,14 @@
 # TrustProbe evidence log
 
+TP-011R routing correction. The owner confirmed GPT-6 Luna for both dashboard tasks. GPT-6.1 Terra Medium was prompted. The end screenshot shows High only at that point. Per-task effort and model selection rationale are unconfirmed. Original excerpts and prior commits are preserved.
+
 **26 December 2026 · Stage 4. Linux D4 passed. Windows browser execution remains blocked.**
 
 [Task and model ledger](model-routing.csv) · [Prompt sources and gaps](prompts.md) · [Delivery decisions](../PLANS.md) · [Design](../ARCHITECTURE.md) · [Requirements](../docs/REQUIREMENTS.md)
 
 ## TP-011 · Dashboard presentation follow-up
 
-**Owner authorization and routing.** The owner authorized only the requested dashboard presentation fixes in the same session and model as TP-010: Codex Desktop, GPT-6.1 Terra, Medium. The local and remote TP-011 branch did not exist. Created `build/tp-011` from successful TP-010 run 51974839602 at `3b356ae38013de2818c70b32671415c7d634da52`. Detection logic, report data and rule code were untouched.
+**Owner authorization and routing.** The owner authorized only the requested dashboard presentation fixes in the same session and model as TP-010: Codex Desktop, GPT-6 Luna (owner confirmed), effort unconfirmed. The local and remote TP-011 branch did not exist. Created `build/tp-011` from successful TP-010 run 51974839602 at `3b356ae38013de2818c70b32671415c7d634da52`. Detection logic, report data and rule code were untouched.
 
 **Changes.** Show “Recorded results” once; shorten the introduction and move local instructions to the footer. Add a shared verdict table with outcome-derived counts and separate text/color treatments for suspected, inconclusive and unsupported states. Derive the ₹49.50 disclosure explanation from FairKart's product notice and ShadyKart's report finding plus its earlier empty notices. Put cart and review removal math inside Paid extras details. Format times to one decimal, collapse exactly equal endpoints, and label distinct raw endpoints that round alike.
 
