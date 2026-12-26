@@ -1,8 +1,20 @@
 #!/usr/bin/python3 -I
 """Fail closed before exec. The single thread installs an inherited Linux filter."""
+import os
+
+entry = {}
+try:
+    for number in map(int, os.listdir("/proc/self/fd")):
+        if number > 4:
+            try:
+                entry[number] = os.fstat(number)
+            except OSError:
+                entry[number] = None  # May be the closed listdir descriptor.
+except OSError:
+    entry = None
+
 import ctypes as c
 import errno
-import os
 import socket
 import stat
 import sys
@@ -30,6 +42,35 @@ def require(ok, label):
         sys.exit(1)
 
 
+def rejection_label(fd, current):
+    kind = "other"
+    for test, name in ((stat.S_ISSOCK, "socket"), (stat.S_ISFIFO, "fifo"),
+                       (stat.S_ISCHR, "char"), (stat.S_ISREG, "regular"),
+                       (stat.S_ISDIR, "directory"), (stat.S_ISBLK, "block")):
+        if test(current.st_mode):
+            kind = name
+            break
+
+    def match(previous):
+        if previous is None:
+            return "unknown"
+        return "yes" if os.path.samestat(current, previous) else "no"
+
+    entry_match = "unknown" if entry is None else "no"
+    if entry is not None and fd in entry:
+        entry_match = match(entry[fd])
+    try:
+        parent_match = match(os.stat(f"/proc/{os.getppid()}/fd/{fd}"))
+    except OSError:
+        parent_match = "unknown"
+    try:
+        cloexec = "no" if os.get_inheritable(fd) else "yes"
+    except OSError:
+        cloexec = "unknown"
+    return (f"fd-{fd}-range-type-{kind}-cloexec-{cloexec}"
+            f"-entry-{entry_match}-parent-{parent_match}")
+
+
 step = "platform"
 require(sys.platform == "linux", "linux")
 require(os.uname().machine == "x86_64", "architecture")
@@ -40,10 +81,13 @@ step = "descriptor-list"
 for fd in map(int, os.listdir("/proc/self/fd")):
     step = f"fd-{fd}-stat"
     try:
-        mode = os.fstat(fd).st_mode
+        current = os.fstat(fd)
+        mode = current.st_mode
     except OSError as error:
         require(error.errno == errno.EBADF, step)  # closed directory descriptor
         continue
+    if fd > 4:
+        require(False, rejection_label(fd, current))
     if stat.S_ISSOCK(mode):
         # Node implements child stdio pipes with local socket pairs.
         step = f"fd-{fd}-socket"
