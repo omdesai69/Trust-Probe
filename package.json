@@ -2,6 +2,9 @@
   "name": "trustprobe-poc-01",
   "private": true,
   "scripts": {
+    "demo": "node release/demo.mjs",
+    "bundle": "npm run build && npm run test:reports && npm run test:privacy && node scripts/bundle.mjs",
+    "test:bundle": "node tests/bundle.ts",
     "poc:01": "node experiments/poc-01.cjs",
     "poc:03": "node experiments/poc-03.cjs",
     "test": "node tests/accuracy.ts",

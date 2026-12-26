@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TrustProbe local instructions</title>
-    <style>body{font:1rem/1.6 system-ui,sans-serif;color:#182a3a;max-width:54rem;margin:2rem auto;padding:0 1rem}a{color:#075b52}pre{white-space:pre-wrap;background:#eef3f1;padding:1rem;border-radius:.5rem}h1,h2{line-height:1.2} :focus-visible{outline:3px solid #174fd1;outline-offset:3px}</style>
+    <style>body{overflow-wrap:anywhere;font:1rem/1.6 system-ui,sans-serif;color:#182a3a;max-width:54rem;margin:2rem auto;padding:0 1rem}a{color:#075b52}pre{white-space:pre-wrap;background:#eef3f1;padding:1rem;border-radius:.5rem}h1,h2{line-height:1.2} :focus-visible{outline:3px solid #174fd1;outline-offset:3px}</style>
   </head>
   <body>
     <main>
-      <p><a href="/">Back to recorded results</a></p>
+      <p><a href="./">Back to recorded results</a></p>
       <h1>Run TrustProbe locally</h1>
       <p>TrustProbe uses bundled synthetic stores and stops at the pre-order review screen. Supported browser audits run only inside the documented Linux containment wrapper. Windows live browsing is not supported.</p>
       <h2>Prerequisites</h2>
       <p>Node 24.22.3, npm 11.19.1, Python 3, Linux x64, libseccomp2, Playwright system libraries and the pinned Chromium headless shell. The first install commands need network access; after setup, report generation is local.</p>
-      <h2>Install and run both recorded audits</h2>
+      <h2>Install and run both audits</h2>
       <pre><code>npm ci
 ./node_modules/.bin/playwright install chromium --only-shell
 chmod +x experiments/tp-007b.py
@@ -23,12 +23,13 @@ npm run test:consent
 npm run test:checkout
 npm run audit -- scenarios/FairKart.json
 npm run audit -- scenarios/ShadyKart.json
+npm run build
 npm run test:reports
-npm run test:privacy</code></pre>
-      <h2>Preview the dashboard</h2>
-      <pre><code>npm run build
-npm run dev</code></pre>
-      <p>Open the local address printed by Vite, normally <code>http://127.0.0.1:5173/</code>. The dashboard reads generated static snapshots from verified reports; it does not scan stores. Raw reports remain ignored by Git. Do not share them.</p>
+npm run test:privacy
+npm run dev  # source preview on port 5173</code></pre>
+      <h2>Preview from the extracted release folder</h2>
+      <pre><code>node demo.mjs</code></pre>
+      <p>Open the local address printed by the demo, normally <code>http://127.0.0.1:4173/Trust-Probe/</code>. The dashboard reads generated static snapshots from verified reports; it does not scan stores. Raw reports remain ignored by Git. Do not share them.</p>
       <h2>Interpretation and limits</h2>
       <p>Each outcome applies only within the named synthetic scenario, one product, fixed INR inputs and documented coverage. Findings do not establish intent. Screenshots are withheld pending review. A clean report is not a broad accuracy claim.</p>
     </main>

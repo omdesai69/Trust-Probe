@@ -62,7 +62,7 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
   const check = store.checks[name] as Check
   const status = outcomeLabel(check.outcome)
   const delta = name === 'basket' ? protectionDelta(store) : null
-  return <Disclosure title={`${checkLabels[name]} · ${status}`}>
+  return <Disclosure title={`${store.id} · ${checkLabels[name]} · ${status}`}>
     {name === 'consent' && <>
       <p>{check.findings.length ? `Eligible activity: ${check.findings.join(', ')}.` : 'No eligible activity was observed in the recorded windows.'}</p>
       <p className="font-semibold">Confirmed control observations</p>
@@ -183,7 +183,7 @@ export default function App() {
     </section>
     <footer className="mt-7 border-t border-slate-300 pt-4 text-sm text-slate-700">
       <p>Amounts come from verified JSON evidence in integer paise. No live scan is available; each result applies only within its recorded scope.</p>
-      <a className="mt-2 inline-flex font-semibold text-teal-950 underline decoration-2 underline-offset-4" href="/instructions.html">Local run instructions</a>
+      <a className="mt-2 inline-flex font-semibold text-teal-950 underline decoration-2 underline-offset-4" href="./instructions.html">Local run instructions</a>
     </footer>
   </main>
 }
