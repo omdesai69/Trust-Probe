@@ -1,0 +1,72 @@
+{
+  "schema": "scenario/1",
+  "id": "FairKart",
+  "revision": 1,
+  "binding": "FairKart-v1",
+  "originRef": "owned-store",
+  "locale": "en-IN",
+  "currency": "INR",
+  "inputs": {
+    "sku": "LAMP-01",
+    "quantity": 1,
+    "discount": 0,
+    "zone": "A",
+    "shipping": "standard"
+  },
+  "journeys": [
+    "idle",
+    "accept",
+    "reject"
+  ],
+  "markers": [
+    "ready",
+    "accepted",
+    "rejected"
+  ],
+  "routes": [
+    "document",
+    "health",
+    "metrics"
+  ],
+  "windowsMs": {
+    "before": 1000,
+    "ackLimit": 5000,
+    "after": 1000,
+    "stageLimit": 5000
+  },
+  "signals": [
+    {
+      "id": "health",
+      "kind": "request",
+      "originRef": "owned-store",
+      "route": "health",
+      "classification": "essential",
+      "reason": "fixture-readiness"
+    },
+    {
+      "id": "metrics",
+      "kind": "request",
+      "originRef": "owned-store",
+      "route": "metrics",
+      "classification": "non-essential",
+      "reason": "synthetic-audience-count"
+    },
+    {
+      "id": "cookie",
+      "kind": "cookie",
+      "originRef": "owned-store",
+      "host": "127.0.0.1",
+      "name": "tp_measure",
+      "classification": "non-essential",
+      "reason": "synthetic-audience-count"
+    },
+    {
+      "id": "storage",
+      "kind": "localStorage",
+      "originRef": "owned-store",
+      "key": "tp_measure",
+      "classification": "non-essential",
+      "reason": "synthetic-audience-count"
+    }
+  ]
+}

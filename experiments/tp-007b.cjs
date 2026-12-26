@@ -1,25 +1,13 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const net = require('node:net');
-const path = require('node:path');
 const { once } = require('node:events');
-const { chromium } = require('playwright');
-
+const contained = require('./contained.cjs');
 const port = 38127;
 const origin = 'http://127.0.0.1:' + port;
 const servers = new Set();
 let browser;
 let phase = 'pins';
 let last = 'start';
-
-function diagnostics(file) {
-  if (!fs.existsSync(file)) return;
-  for (const line of fs.readFileSync(file, 'ascii').split('\n')) {
-    if (!/^(ok|attempt|fail) [A-Za-z0-9_-]+(?: [A-Za-z]+ (?:None|-?\d+))?$/.test(line)) continue;
-    console.log('wrapper', line);
-    if (line.startsWith('ok ')) last = line.slice(3);
-  }
-}
 
 async function listen(host, control = false) {
   const server = net.createServer(socket => {
@@ -50,19 +38,6 @@ async function retire(server) {
 }
 
 async function experiment() {
-  assert.equal(process.version, 'v24.22.3');
-  for (const name of ['playwright', 'playwright-core']) {
-    assert.equal(require(name + '/package.json').version, '1.65.2');
-  }
-  const core = path.dirname(require.resolve('playwright-core/package.json'));
-  const shell = require(path.join(core, 'browsers.json')).browsers
-    .find(entry => entry.name === 'chromium-headless-shell');
-  assert.equal(shell.revision, '1255');
-  assert.equal(shell.browserVersion, '159.0.8154.6');
-  const binaries = fs.globSync(process.env.HOME +
-    '/.cache/ms-playwright/chromium_headless_shell-1255/**/chrome-headless-shell');
-  assert.equal(binaries.length, 1);
-
   phase = 'controls';
   const original = await listen('127.0.0.1', true);
   await listen('::1', true);
@@ -70,27 +45,11 @@ async function experiment() {
   const sentinel = await listen('127.0.0.1');
 
   last = 'controls and sentinel ready';
-  phase = 'Playwright connection';
-  const directory = fs.mkdtempSync('/tmp/tp-007b-');
-  const file = path.join(directory, 'steps');
-  try {
-    browser = await chromium.launch({
-      executablePath: path.join(__dirname, 'tp-007b.py'),
-      env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', SHELL_PATH: binaries[0],
-        DIAGNOSTIC: file },
-      timeout: 15000
-    });
-  } finally {
-    diagnostics(file);
-    fs.rmSync(directory, { recursive: true });
-  }
-  last = 'Playwright connected';
-  console.log(last);
-  phase = 'version check';
-  assert.equal(browser.version(), shell.browserVersion);
+  browser = await contained((step, confirmed) => {
+    if (confirmed) last = confirmed;
+    else phase = step;
+  });
   last = 'version verified';
-  console.log('pre-exec passed: local descriptors only, parent/child TCP and UDP denied v4/v6');
-  console.log('Chromium', browser.version(), 'pipe control');
 
   phase = 'in-memory delivery';
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'en-IN',

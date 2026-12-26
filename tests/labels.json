@@ -1,0 +1,10 @@
+{
+  "FairKart-v1": ["no match within scope", []],
+  "ShadyKart-v1": ["suspected issue", ["reject:post:metrics"]],
+  "early": ["suspected issue", ["idle:idle:metrics"]],
+  "decision": ["no match within scope", []],
+  "retained": ["suspected issue", ["idle:idle:cookie", "idle:idle:storage"]],
+  "broken": ["inconclusive", []],
+  "unsettled": ["inconclusive", []],
+  "frame": ["unsupported", []]
+}

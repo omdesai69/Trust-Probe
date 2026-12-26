@@ -3,9 +3,19 @@
   "private": true,
   "scripts": {
     "poc:01": "node experiments/poc-01.cjs",
-    "poc:03": "node experiments/poc-03.cjs"
+    "poc:03": "node experiments/poc-03.cjs",
+    "typecheck": "tsc --noEmit",
+    "test:boundaries": "node --test tests/boundaries.ts",
+    "test:consent": "node --test tests/consent.ts",
+    "audit": "node src/cli.ts"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
-  }
+    "@types/node": "24.10.1",
+    "playwright": "1.65.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": "24.22.3"
+  },
+  "type": "module"
 }
