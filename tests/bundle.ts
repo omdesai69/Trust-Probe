@@ -58,9 +58,12 @@ try {
     for (const width of [1440, 390, 320]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' })
       const blocked: string[] = []
+      const reports = ['FairKart', 'ShadyKart'].map(id => ({
+        id, url: pathToFileURL('release/Trust-Probe/' + id + '.html').href,
+      }))
       await context.route('**/*', route => {
         const url = route.request().url()
-        if (url.startsWith(base)) return route.continue()
+        if (url.startsWith(base) || reports.some(report => report.url === url)) return route.continue()
         blocked.push(new URL(url).protocol)
         return route.abort()
       })
@@ -81,8 +84,8 @@ try {
       await page.getByRole('link').click()
       await page.waitForURL(base)
       await context.setOffline(true)
-      for (const id of ['FairKart', 'ShadyKart']) {
-        await page.goto(pathToFileURL('release/Trust-Probe/' + id + '.html').href)
+      for (const { id, url } of reports) {
+        await page.goto(url)
         assert.equal(await page.locator('h1').innerText(), id)
         await expand(page, 2)
         assert.equal(JSON.parse(await page.locator('#evidence').innerText()).scope.id, id)
