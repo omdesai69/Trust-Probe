@@ -1,0 +1,23 @@
+{
+  "FairKart": ["clean", "clean"],
+  "ShadyKart": ["review:handling:4950", "protection:7525"],
+  "hidden": ["review:handling:4950", "clean"],
+  "visible": ["clean", "clean"],
+  "missing": ["gap", "clean"],
+  "conflict": ["gap", "clean"],
+  "hiddenPlus": ["review:handling:4950", "protection:7525"],
+  "visiblePlus": ["clean", "protection:7525"],
+  "missingPlus": ["gap", "protection:7525"],
+  "conflictPlus": ["gap", "protection:7525"],
+  "service": ["cart:service:2375", "clean"],
+  "warranty": ["clean", "warranty:12525"],
+  "selected": ["clean", "clean"],
+  "gift": ["clean", "clean"],
+  "bundle": ["clean", "clean"],
+  "delivery": ["clean", "clean"],
+  "tax": ["clean", "clean"],
+  "badSum": ["gap", "gap"],
+  "discount": ["gap", "gap"],
+  "currency": ["unsupported", "unsupported"],
+  "account": ["unsupported", "unsupported"]
+}
