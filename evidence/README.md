@@ -1,10 +1,47 @@
 # TrustProbe evidence log
 
-**26 December 2026 · Stage 4 feasibility. Browser containment is not verified on either host.** The Linux harness is an experiment, not an audit runner. Neither a blocked launch nor a control connection establishes isolation.
+**26 December 2026 · Stage 4. Linux D4 passed. Windows browser execution remains blocked.**
 
 [Task and model ledger](model-routing.csv) · [Prompt sources and gaps](prompts.md) · [Delivery decisions](../PLANS.md) · [Design](../ARCHITECTURE.md) · [Requirements](../docs/REQUIREMENTS.md)
 
-## Containment experiments
+## TP-007 / TP-008 · consent review
+
+The owner approved TP-006 and both tasks, pinned free tooling, normal branch pushes and Linux Actions. GitHub Actions warned that the pinned checkout and setup-node actions target Node 20 and were forced to use Node 24. The routing ledger uses owner-verified session metadata. PowerShell, Node, Git and gh were used. No token accounting, independent Windows isolation or release validation is claimed.
+
+- **Baseline.** `git fetch origin`, `git status --short --branch`, remote URLs, `git ls-remote origin` and `git merge-base` confirmed a clean tree and [816d1e8](https://github.com/omdesai69/Trust-Probe/commit/816d1e8801971bcaa6407308ca223ed94310d9e7) as the ancestor of D4. Created `build/tp-007-008` there, preserving D3/D4.
+- **TP-007.** [294d93f](https://github.com/omdesai69/Trust-Probe/commit/294d93fead2ab2af2934dca2ed7e02555d9780ba) extracted the shared launcher and froze [expectations](../tests/labels.json) independently of the detector. [2e58be2](https://github.com/omdesai69/Trust-Probe/commit/2e58be2397dfa044c31d04f71780b912b1001365) added the memory-only adapter and document-clock observation. Pin Node 24.22.3 for native type stripping and node:test. TypeScript 5.9.3 and @types/node 24.10.1 are development checks only. Reuse Playwright 1.65.2 and its shell 159.0.8154.6 (revision 1255). Lock includes the indirect undici-types declarations. No listening product server, API keys, runtime model or paid dependency.
+- **TP-008.** [b6ce460](https://github.com/omdesai69/Trust-Probe/commit/b6ce460dff7ffd69644aa3f0565ff1019b58570b) · [run 51966191629](https://github.com/omdesai69/Trust-Probe/actions/runs/51966191629). D4 passed. Early measurement was correctly observed on all three fresh loads. An idle-only label was compared to the combined facts and the suite failed before CLI execution. [88aa29c](https://github.com/omdesai69/Trust-Probe/commit/88aa29c7e96f3a7560ed9d4419fe7654d1eaf0a9) checked the idle facts and separately required both pre-click starts, retaining the original labels. [run 51966481181](https://github.com/omdesai69/Trust-Probe/actions/runs/51966481181) passed D4 and both CLI readbacks. All four consent assertions passed but the test command exited 1. We first suspected relaunch from inside the running test. [a54bd95](https://github.com/omdesai69/Trust-Probe/commit/a54bd9500d7f714a34ace061eaeea1adbb3341fe) moved isolation before registration, required samples per interval and added browser replay with decision observations removed.
+- **Windows.** `npm ci` passed (zero reported vulnerabilities). `npm run typecheck` passed. `npm run test:boundaries` passed 2 with 1 Linux skip. `npm run test:consent` passed 3 with 1 Linux skip after correcting a test that straddled the pre-choice cutoff instead of proving an early transition. The deliberate straddle remains inconclusive. Both bundled commands in [the plan](../PLANS.md) exited 1 before launch on this host. These are blocked audits.
+- **Scope.** Idle covers [0,7000) ms. Active visits use [0,1000), one click before 6000, then 1000 ms from verified acknowledgment. The resource clock dates a matched start even when the response finishes late. The only storage writers in these reviewed pages use synchronous first-party setters bracketed with presence probes. Coverage assumes this contract, including no expiry or server-set state. Missing controls, samples or acknowledgment prevent a clean result. A separate confirmed finding can survive gaps. No attribution beyond the three configured synthetic signals.
+
+### Linux verification and evidence handling
+
+[Actions commands](../.github/workflows/tp-007b.yml) on Ubuntu 24.04 use `npm ci --ignore-scripts --no-audit --no-fund` and the pinned headless shell. Each product launch uses the D4 Python wrapper. The prerequisite harness alone uses the loopback counters. Browser-observed requests are served by the per-journey adapter. Every unexpected route stops the journey. Windows proof, release repeatability, full offline setup and rendered privacy gates remain open.
+
+[The third job](https://github.com/omdesai69/Trust-Probe/actions/runs/51966917631) passed D4, both reports and all four consent tests (120.27 s), then exited 1. A parent watchdog of 120 s was shorter than the child matrix (120.69 s in the second job). Moving descriptor cleanup before test registration left the aggregate deadline unchanged. [Supervisor fix](https://github.com/omdesai69/Trust-Probe/commit/ad387335d52968171032890aae3a425c89159758) assigns 30 journeys × 12 s plus 30 s of process setup. D4, stage timeouts and all verdict windows remain fixed.
+
+Git ignores local reports. CI checks canonical JSON, both independent expectations and all controls with `node tests/reports.ts`. It emits only validated synthetic timing, presence and signal evidence and a file digest for verification. Browser values, raw state, images and network dumps are outside the report. The redaction test injects a fake field, mutates a fact ID and verifies deterministic replay.
+
+### Verified Linux results
+
+[Run 51967112386](https://github.com/omdesai69/Trust-Probe/actions/runs/51967112386) on `ad387335d52968171032890aae3a425c89159758` succeeded. D4 recorded one positive hit on each control, zero sentinel and replacement hits and one pending abort. Typecheck passed. Boundary tests passed 3/3 including malformed input, refusal of redirects, foreign requests and submission, marker timeout and isolation. Consent tests passed 4/4 including ten browser variants with three contexts each. Both CLI commands in [the README](../README.md) completed. Both reports had three independent positive accept controls and zero gaps.
+
+| Verified file | Consent | Observation | SHA-256 of Linux JSON |
+| --- | --- | --- | --- |
+| `reports/FairKart.json` | no match within scope | No eligible start or fresh storage in idle, before choice or after reject. | `470ff1ae1f5e2da9b14c195c05066aacfd80c3f1eef9fe72fc60e5e3a773f2e0` |
+| `reports/ShadyKart.json` | suspected issue | Request at 1146.2 ms after acknowledgment at 1095.9 ms (delta 50.3 ms). | `cf35c54fa8b25f617a6178cb60b31010dec841747e16e8dccd0322d8b61330c8` |
+
+Verified via `gh run view --log`, local reconstruction from the two allowlisted projections, digest comparison, and `node tests/reports.ts` on Windows. The synthetic value marker was absent from the checked job log and both reports. No screenshots were saved. Failed acceptance and missing rejection verification were inconclusive. Decision-only writes produced no post-reject facts. Removing intermediate samples gave two unknown transitions. Retained presence failed both storage controls despite a new accepted request. Late completion left the start in the original phase. Unsupported frame coverage was tested at the rule level only. This is one supervised Linux profile. The fixture labels and limited suite cannot establish broader accuracy.
+
+Branch operations used `git diff --check`, scoped `git add`, `git diff --cached --check`, incremental commits, `git push origin build/tp-007-008`, `git ls-remote origin` and `git status --short --branch`. An initial CSV check split quoted commas incorrectly. PowerShell Import-Csv found 18 unique task IDs and Git verified all four new code references as ancestors. The CSV points to code commits. This evidence-only commit and its push-triggered job are discoverable in [branch history](https://github.com/omdesai69/Trust-Probe/commits/build/tp-007-008). Their own IDs were pending at recording time.
+
+## TP-007B follow-up
+
+- D2 was read-only synchronization and diagnosis according to the owner. No commit or original transcript supplied.
+- D3 [d48610d](https://github.com/omdesai69/Trust-Probe/commit/d48610d54819211e8dd5907f9650ad83a826ea64) · [run 51954473233](https://github.com/omdesai69/Trust-Probe/actions/runs/51954473233) failed before launch. The wrapper saw a FIFO at descriptor 142, inherited and present in the parent. No denial count.
+- D4 [f235ea8](https://github.com/omdesai69/Trust-Probe/commit/f235ea8f47aa0d543cf683eb6842a98bce4cdfa9) · [run 51954989015](https://github.com/omdesai69/Trust-Probe/actions/runs/51954989015) passed on Ubuntu only. Python started Node with close_fds=True. Both listener controls reached one hit each. The wrapper verified eight parent/child denials, Chromium pipe control, one document and one beacon in memory, one pending abort and zero sentinel and replacement hits. Source: owner history, Git and GitHub CLI logs. D2–D4 routing settings are owner-supplied.
+
+## Earlier containment experiments through D1
 
 The owner approved a supervised adapter for bundled and compatible user-owned synthetic stores. An arbitrary local listener or remote store is not an approved target. The browser must have an independent barrier against direct networking, including IPv4 and IPv6 loopback. If that barrier cannot be established, stop before browsing. A route handler or a quiet listener is not sufficient.
 
@@ -14,13 +51,13 @@ The owner approved a supervised adapter for bundled and compatible user-owned sy
 | TP-007B · Ubuntu · [run 51943388488](https://github.com/omdesai69/Trust-Probe/actions/runs/51943388488) · [e13a712](https://github.com/omdesai69/Trust-Probe/commit/e13a71271e87af37a62ff1b8c762533de0999ef8) | **Inconclusive.** Unrestricted controls reached each loopback listener once. The job failed during containment or browser launch. The log identified only the phase. | Browser start and the precise cause are unknown. No verified denial counts. |
 | TP-007B-D1 · Ubuntu · [run 51943979727](https://github.com/omdesai69/Trust-Probe/actions/runs/51943979727) · [b8ce75f](https://github.com/omdesai69/Trust-Probe/commit/b8ce75fc3d4b202e0a7b8ddea940d42c145bf394) | **Blocked before launch.** Unrestricted controls again reached each listener once. After the platform check, the wrapper found open non-socket descriptor 142 outside the permitted 0–4 range and stopped at `fd-142-range` (RequirementError, exit 1). | The descriptor's origin is unknown. Policy was not loaded. No parent or child probes ran. This identifies the diagnostic run's failure only. |
 
-Each Linux control recorded **one IPv4 connection and one IPv6 connection** outside containment. These show the listeners worked. No run demonstrated browser denial, protected in-memory page delivery, revocation or safe port reuse. Zero probes executed is not a passing result with zero connections.
+Each Linux control recorded **one IPv4 connection and one IPv6 connection** outside containment. These show the listeners worked. Through D1 no run demonstrated browser denial, protected in-memory page delivery, revocation or safe port reuse. Zero probes executed is not a passing result with zero connections.
 
 ### Tools, checks and next decision
 
 - **Windows:** PowerShell and Git checked the checkout and active policy (`git status --short --branch`, `git ls-remote origin refs/heads/main`, `Get-NetFirewallProfile -PolicyStore ActiveStore` and filtered outbound rules). Reported Windows 11 Home x64, Node 24.22.3, npm 11.19.1, Playwright 1.65.2. No browser measurements. Source: session report, not a CI job.
 - **Linux:** [Workflow](../.github/workflows/tp-007b.yml) on Ubuntu 24.04, [Node harness](../experiments/tp-007b.cjs) and [Python wrapper](../experiments/tp-007b.py). Setup installed Chromium Headless Shell revision 1255. The workflow invoked `timeout 90s node experiments/tp-007b.cjs` after setup. The diagnostic session reported `node --check`, Python AST parsing and `git diff --cached --check` passed. These checks did not prove runtime behavior.
-- **Decision:** Preserve both attempts, including failures, on main. The workflow listens only for pushes to `tp-007b-containment`. This checkpoint does not authorize a retry, permission changes, policy relaxation, the full TP-007 build or release. Investigate the extra descriptor before proposing another Linux run. Windows needs a separately approved environment with verifiable isolation.
+- **Decision:** Preserve both attempts, including failures, on main. At D1 the workflow listened only for pushes to `tp-007b-containment`. This checkpoint does not authorize a retry, permission changes, policy relaxation, the full TP-007 build or release. Investigate the extra descriptor before proposing another Linux run. Windows needs a separately approved environment with verifiable isolation.
 
 ## Earlier work
 

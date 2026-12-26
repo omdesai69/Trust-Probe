@@ -12,6 +12,8 @@ These are short, sanitized excerpts from owner-supplied session captures or comm
 | TP-006R / TP-006A / TP-006R2 / TP-006C | Independent critique, targeted revision, independent re-review and owner scope decision. | [Decision history](../PLANS.md#progress-and-decisions) and [design](../ARCHITECTURE.md). Outcomes are preserved, not full submitted prompts. |
 | TP-007A | Windows feasibility only. Stop if direct denial cannot be verified. | Owner-supplied result and proposed routing row; no full prompt or Windows run artifact in Git. |
 | TP-007B / TP-007B-D1 | Linux feasibility followed by a diagnostic attempt. No relaxation of isolation checks. | [Two linked runs and commits](README.md). The job logs establish executions, not the full prompts or model telemetry. |
+| TP-007B-D2 / D3 / D4 | Read-only sync and diagnosis, descriptor trace and Linux launcher isolation. | Owner retrospective. D3 blocked. Original prompts and D2 execution transcript unavailable. |
+| TP-007 / TP-008 | “Implement, don’t just plan.” “Stop for owner review before TP-009.” | Current owner message and verified session metadata. Approved the design, supervised synthetic stores, pinned free tools, build branch commits/pushes and Linux CI. No main push, deployment, submission or checkout. |
 
 ## For the next task
 

@@ -1,11 +1,13 @@
 # TrustProbe delivery plan
 
-**TP-007B-D1 · Stage 4 — Build feasibility blocked · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
+**TP-007/008 · Stage 4 — Consent build · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
 
 ## Progress and decisions
 
-- **Current checkpoint — TP-007A / TP-007B / TP-007B-D1.** [Experiment evidence and run links](evidence/README.md) · [Model choices](evidence/model-routing.csv) · [Prompt coverage](evidence/prompts.md). Windows stopped before launch. The first Linux run was inconclusive. The diagnostic run stopped on an unexpected open file descriptor before policy load or Chromium launch. Neither host has proven containment. Do not use these experiments as a working runner.
-- **Next owner decision:** authorize a bounded investigation of descriptor inheritance on Linux or keep the experiment paused. Preserve the 0–4 descriptor check and independent network denial, including loopback. Windows still needs a separately authorized containment environment. No new runs, host changes or full TP-007 implementation are authorized by this checkpoint.
+- **Implementation checkpoint.** [Linux checks passed](https://github.com/omdesai69/Trust-Probe/actions/runs/51967112386) at `ad38733`. FairKart — no match within scope. ShadyKart — suspected issue. All three positive controls passed for both. D2 has no code commit. [TP-007 host and TP-008 consent evidence](evidence/README.md) covers the pinned launcher, three fresh paths, controls, correction history and reports. Both Windows CLI runs were blocked before launch. Owner review is the next gate.
+
+- **TP-007/008.** Owner approved TP-006, supervised fixtures, free pins, build-branch commits and pushes and Linux Actions. Consent only. Stop for owner review before TP-009. Windows browser execution stays disabled. [Checks and results](evidence/README.md) · [Routing](evidence/model-routing.csv) · [Owner prompt](evidence/prompts.md).
+- **TP-007B-D2–D4.** Read-only sync (D2), blocked descriptor trace ([d48610d](https://github.com/omdesai69/Trust-Probe/commit/d48610d54819211e8dd5907f9650ad83a826ea64), [run 51954473233](https://github.com/omdesai69/Trust-Probe/actions/runs/51954473233)), Linux-only containment success ([f235ea8](https://github.com/omdesai69/Trust-Probe/commit/f235ea8f47aa0d543cf683eb6842a98bce4cdfa9), [run 51954989015](https://github.com/omdesai69/Trust-Probe/actions/runs/51954989015)). Preserve the independent gate for each launch and the D4 job before integration.
 
 ### Earlier decisions (historical, newest first)
 
@@ -23,7 +25,7 @@
 
 ## Delivery order
 
-Each pending task requires the previous one to pass and the owner to approve its stage. December dates are targets. Commands are **proposed checks, not completed runs**. Only `poc:01` and `poc:03` exist as npm scripts today. Record actual commands, results and fixes from the repository root.
+Each pending task requires the previous one to pass and the owner to approve its stage. December dates are targets. The table lists planned checks. The evidence log identifies executed commands. See package.json for implemented commands. Record actual commands, results and fixes from the repository root.
 
 | Task / target | Deliverable and acceptance check | Verification and decision |
 | --- | --- | --- |
@@ -35,7 +37,7 @@ Each pending task requires the previous one to pass and the owner to approve its
 | TP-011 · Dec 30 | Expand independent labels to the full suite. Run rule and browser checks, clean Windows/Linux CI rehearsals, repeatability, seeded leak and first-user gates below. Fix regressions and rerun affected gates on the candidate. | `npm test`, `npm run test:browser`, `npm run verify:release` plus TP-007 through TP-010 checks. Capture timings and suite metrics. Escalate drift, missing CI or missed targets; no inferred passes. |
 | TP-012 · Dec 31 | Reserve for fixes, release rehearsal, runnable local bundle, dependency notices, README, sanitized Codex Evidence Pack and submission checklist. Review free hosting and fallback impact. | `git diff --check`, `git log --oneline`, `git status --short`; repeat clean setup, build and release checks on the final revision. Obtain separate owner approval before publishing or deploying; verify deployed assets before requesting submission approval. |
 
-**Bundled CLI runs (proposed):** `npm run audit -- scenarios/FairKart.json` and `npm run audit -- scenarios/ShadyKart.json`. Keep these identical in README and CI. After downloads, run locally without external access. No production traffic, login, orders or payments.
+**Bundled CLI runs (contained Linux):** `npm run audit -- scenarios/FairKart.json` and `npm run audit -- scenarios/ShadyKart.json`. These are mirrored in README and Linux CI. After downloads, run locally without external access. No production traffic, login, orders or payments.
 
 ## What each task must prove
 
