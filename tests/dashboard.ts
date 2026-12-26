@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
+import { formatInterval, outcomeLabel, summarizeOutcomes } from '../src/dashboard/presentation.ts'
 
 const data = JSON.parse(readFileSync('src/data/recorded.json', 'utf8'))
 assert.equal(data.label, 'Recorded results')
@@ -15,4 +19,39 @@ assert.deepEqual(removal.views.map((view: any) => view.amount), [100000, 107525,
 assert.deepEqual(shady.checks.basket.drops, [7525, 7525])
 assert.equal(shady.checks.pricing.findings[0].amount, 4950)
 assert.equal(shady.checks.basket.findings[0].amount, 7525)
-console.log('Dashboard snapshots preserve all three check outcomes and verified checkout deltas')
+
+assert.equal(summarizeOutcomes(fair.checks).label, '0 of 3 checks flagged')
+assert.equal(summarizeOutcomes(shady.checks).label, '3 of 3 checks flagged')
+assert.equal(summarizeOutcomes({ consent: { outcome: 'inconclusive' }, pricing: { outcome: 'unsupported' } }).label,
+  '0 of 2 checks flagged · 1 inconclusive · 1 unsupported')
+assert.equal(outcomeLabel('inconclusive'), 'Inconclusive')
+assert.equal(outcomeLabel('unsupported'), 'Unsupported')
+assert.notEqual(outcomeLabel('inconclusive'), outcomeLabel('no match within scope'))
+assert.equal(formatInterval(1146, 1146), '1,146 ms')
+assert.equal(formatInterval(1146.5999999, 1146.6), '1,146.6 ms → 1,146.6 ms (distinct recorded times)')
+assert.equal(formatInterval(1146.05, 1146.14), '1,146.1 ms → 1,146.1 ms (distinct recorded times)')
+assert.equal(formatInterval(1146.11, 1146.29), '1,146.1 ms → 1,146.3 ms')
+
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
+try {
+  const { default: App } = await vite.ssrLoadModule('/src/dashboard/view.tsx')
+  const markup = renderToStaticMarkup(React.createElement(App))
+  assert.equal((markup.match(/>Recorded results<\/h1>/g) ?? []).length, 1)
+  const table = markup.slice(markup.indexOf('<table'), markup.indexOf('</table>'))
+  for (const text of ['Consent signals', 'Mandatory pricing', 'Paid extras', 'No match within scope', 'Suspected issue']) {
+    assert(table.includes(text), `verdict table omitted ${text}`)
+  }
+  assert.match(table, /FairKart[\s\S]*0 of 3 checks flagged[\s\S]*ShadyKart[\s\S]*3 of 3 checks flagged/)
+  assert(markup.includes('FairKart&#x27;s product notice lists the ₹49.50 handling charge.'))
+  assert(markup.includes('ShadyKart&#x27;s report flags the same ₹49.50 handling line at review'))
+  assert(markup.includes('its earlier inspected product and cart notices do not list that line'))
+  const paidSummary = markup.indexOf('Paid extras · Suspected issue')
+  const cartRemoval = markup.indexOf('Cart: ₹1,075.25 − ₹75.25 = ₹1,000.00.')
+  const reviewRemoval = markup.indexOf('Review: ₹1,124.75 − ₹75.25 = ₹1,049.50.')
+  assert(paidSummary >= 0 && paidSummary < cartRemoval && cartRemoval < reviewRemoval)
+  assert(markup.indexOf('</details>', reviewRemoval) > reviewRemoval)
+  assert(markup.includes('1,146.6 ms → 1,146.7 ms'))
+} finally {
+  await vite.close()
+}
+console.log('Dashboard rendered summaries, evidence explanations, detail placement and timestamp formatting passed')

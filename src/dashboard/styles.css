@@ -7,3 +7,9 @@ body { margin: 0; background: #f7f8f6; color: #172534; }
 .bg-mist { background-color: #eef3f1; }
 a:focus-visible, summary:focus-visible { outline: 3px solid #174fd1; outline-offset: 3px; border-radius: 3px; }
 summary::marker { color: #075b52; }
+.status-pill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; border: 1px solid currentColor; border-radius: 9999px; padding: .25rem .55rem; font-size: .75rem; font-weight: 700; line-height: 1.35; }
+.status-clean { color: #075b42; background: #e8f5ee; }
+.status-issue { color: #743b00; background: #fff0d8; }
+.status-inconclusive { color: #503586; background: #f0eafa; }
+.status-unsupported { color: #354556; background: #e9eef2; }
+.status-unknown { color: #4b334f; background: #f4eafa; }

@@ -4,6 +4,24 @@
 
 [Task and model ledger](model-routing.csv) · [Prompt sources and gaps](prompts.md) · [Delivery decisions](../PLANS.md) · [Design](../ARCHITECTURE.md) · [Requirements](../docs/REQUIREMENTS.md)
 
+## TP-011 · Dashboard presentation follow-up
+
+**Owner authorization and routing.** The owner authorized only the requested dashboard presentation fixes in the same session and model as TP-010: Codex Desktop, GPT-6.1 Terra, Medium. The local and remote TP-011 branch did not exist. Created `build/tp-011` from successful TP-010 run 51974839602 at `3b356ae38013de2818c70b32671415c7d634da52`. Detection logic, report data and rule code were untouched.
+
+**Changes.** Show “Recorded results” once; shorten the introduction and move local instructions to the footer. Add a shared verdict table with outcome-derived counts and separate text/color treatments for suspected, inconclusive and unsupported states. Derive the ₹49.50 disclosure explanation from FairKart's product notice and ShadyKart's report finding plus its earlier empty notices. Put cart and review removal math inside Paid extras details. Format times to one decimal, collapse exactly equal endpoints, and label distinct raw endpoints that round alike.
+
+**Requested local checks:**
+
+- `npm run typecheck` — passed.
+- `npm run test:reports` — passed. This runs JSON/offline HTML checks and SSR-rendered dashboard assertions for visible summaries, statuses, fee disclosure explanation, paid-extras math placement and timestamp formatting. A first assertion expected an apostrophe literally in React SSR markup; React encoded it as `&#x27;`. Updated the assertion to match the encoded HTML and reran successfully. An initial rendered-time assertion expected a round-equal pair in the real reports; replaced it with an actual rendered interval assertion plus explicit helper cases for distinct endpoints that round alike.
+- `npm run build` — passed; bundled snapshot digest verified and Vite emitted static HTML, CSS and JS.
+- `npm run test:privacy` — passed across four built files.
+- `git diff --check` — passed; Git emitted only its configured LF-to-CRLF notices for changed source files.
+
+**Manual UI checks.** Inspected desktop 1440×960 and mobile 390×844 with all three ShadyKart details expanded. `documentElement.scrollWidth` equaled viewport width at both sizes (1440 and 390), so neither view had horizontal overflow. Tab focus showed the 3px blue outline; Space collapsed the pricing detail and Enter reopened it with evidence still present. The 390px layout stacked checkout cards and kept the three verdict columns readable. Captured sanitized, page-only previews to the Git-ignored `reports/` directory: `reports/tp-011-desktop.png` and `reports/tp-011-mobile-390.png`. Both show synthetic report data only and are not staged.
+
+**Remaining:** Push `build/tp-011`, verify Linux CI on that branch, record its run and final remote SHA. No main push or deployment.
+
 ## TP-010 · Static recorded comparison
 
 **Owner decision and scope.** The owner accepted TP-009 within documented Linux limits and authorized TP-010, necessary pinned free UI dependencies, build-branch commits/pushes and Linux CI. No main push, deployment, submission or live Windows audit. The starting checkpoint was clean `build/tp-009`; local HEAD and live `origin/build/tp-009` both matched successful Linux run 51970706085 at `6463cb3f86340254dc8205ff91be1f4fea87456c` in `omdesai69/Trust-Probe`. Created `build/tp-010` from that tip.
