@@ -180,5 +180,12 @@ export function reconcile(input: Path[]) {
         (p.mode === 'remove' ? 'product,cart,cart,review' : 'product,cart,review'))) {
     return unavailable(gap, 'missing stage, duplicate line or invalid sum')
   }
-  return { paths, pricing: price(base.views), basket: basket(base, pair) }
+  const pricing = price(base.views)
+  // A different promotion in the counterfactual breaks the fixed-discount contract.
+  if (pair && base.views.slice(1).some((view, i) =>
+      !equal(line(view, 'discount'), line(pair.views.slice(-2)[i], 'discount')))) {
+    return { paths, pricing: { ...pricing, outcome: gap, findings: [],
+      reason: 'promotion changed across paths' }, basket: basket(base, pair) }
+  }
+  return { paths, pricing, basket: basket(base, pair) }
 }

@@ -1,3 +1,4 @@
+import { score } from './score.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import labels from './checkout-labels.json' with { type: 'json' }
@@ -7,22 +8,6 @@ import { reconcile } from '../src/ledger.ts'
 import type { Path } from '../src/ledger.ts'
 
 if (process.platform === 'linux') isolate()
-
-export function score(value: ReturnType<typeof reconcile>) {
-  const { pricing, basket } = value
-  const codes: Record<string, string> = {
-    'no match within scope': 'clean', inconclusive: 'gap', unsupported: 'unsupported'
-  }
-  return [pricing, basket].map((check, index) => {
-    if (check.outcome !== 'suspected issue') {
-      assert.equal(check.findings.length, 0)
-      return codes[check.outcome]
-    }
-    assert.equal(check.findings.length, 1)
-    const item = check.findings[0]
-    return ('stage' in item ? item.stage + ':' : '') + item.id + ':' + item.amount
-  })
-}
 
 test('strict integer prices', () => {
   assert.equal(money('INR 49.50').amount, 4950)
