@@ -1,0 +1,117 @@
+import { setTimeout as delay } from 'node:timers/promises'
+import type { Browser, Route } from 'playwright'
+import { origin, windowsMs } from './scenario.ts'
+import type { Journey } from './scenario.ts'
+import { arm, observe } from './observe.ts'
+import { fixture } from './store.ts'
+import type { Variant } from './store.ts'
+import type { Store } from './scenario.ts'
+
+export function permitted(url: string, method: string, navigation: boolean, loaded: boolean) {
+  if (method !== 'GET') return false
+  if (!loaded) return navigation && url === origin + '/'
+  return !navigation && (url === origin + '/health' || url === origin + '/metrics')
+}
+
+export async function capture(browser: Browser, binding: Store | Variant, journey: Journey) {
+  const instance = fixture(binding)
+  const context = await browser.newContext({
+    serviceWorkers: 'block', acceptDownloads: false, locale: 'en-IN', timezoneId: 'UTC',
+    viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1
+  })
+  const stop = Promise.withResolvers<never>()
+  let live = true
+  let loaded = false
+  let navigated = false
+  const counts = { health: 0, metrics: 0 }
+  const pending = new Set<Promise<void>>()
+  const cancellation = new AbortController()
+  function revoke() {
+    live = false
+    cancellation.abort()
+    stop.reject(Error('Journey blocked'))
+  }
+  const timeout = setTimeout(revoke, windowsMs.before + windowsMs.ackLimit +
+    windowsMs.after + windowsMs.stageLimit)
+  async function collect() {
+    context.setDefaultTimeout(windowsMs.stageLimit)
+    const page = await context.newPage()
+    const valid = () => live && !page.isClosed() && browser.isConnected() &&
+      context.pages().length === 1 && context.pages()[0] === page
+    context.on('page', revoke)
+    page.on('pageerror', revoke)
+    page.on('crash', revoke)
+    page.on('download', revoke)
+    page.on('frameattached', revoke)
+    page.on('worker', revoke)
+    page.on('framenavigated', frame => {
+      if (navigated || frame !== page.mainFrame() || frame.url() !== origin + '/') revoke()
+      navigated = true
+    })
+    await context.routeWebSocket('**/*', socket => {
+      revoke()
+      void socket.close().catch(() => {})
+    })
+
+    async function dispatch(route: Route) {
+      const request = route.request()
+      const url = request.url()
+      try {
+        if (!valid() || request.frame() !== page.mainFrame() || request.redirectedFrom() ||
+            !permitted(url, request.method(), request.isNavigationRequest(), loaded)) {
+          throw Error('Blocked tuple')
+        }
+        if (!loaded) {
+          loaded = true
+          if (instance.redirect) throw Error('Blocked 302')
+          await route.fulfill({ contentType: 'text/html', body: instance.html,
+            headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:38128; form-action 'none'; base-uri 'none'" } })
+        } else {
+          const signal = url === origin + '/health' ? 'health' : 'metrics'
+          if (++counts[signal] > 4 || request.resourceType() !== 'fetch') throw Error('Blocked request')
+          if (instance.delay && counts.metrics === 1 && signal === 'metrics') {
+            await delay(1500, undefined, { signal: cancellation.signal })
+          }
+          if (!valid()) throw Error('Revoked')
+          await route.fulfill({ status: 204 })
+        }
+        if (!valid()) throw Error('Stale delivery')
+      } catch {
+        revoke()
+        await route.abort('blockedbyclient').catch(() => {})
+      }
+    }
+
+    await context.route('**/*', route => {
+      const work = dispatch(route)
+      pending.add(work)
+      return work.finally(() => pending.delete(work))
+    })
+    if ((await context.cookies()).length || (await context.storageState()).origins.length) {
+      throw Error('Dirty context')
+    }
+    await context.addInitScript(arm)
+    if (!valid()) throw Error('Lost lease')
+    const response = await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
+    if (response?.status() !== 200 || !valid() || !navigated) throw Error('Navigation failed')
+    const trace = await page.evaluate(observe, { journey, budget: windowsMs })
+    if (!valid() || page.url() !== origin + '/' || pending.size ||
+        trace.samples[0].cookie || trace.samples[0].storage) throw Error('Coverage lost')
+    for (const signal of ['health', 'metrics'] as const) {
+      const entries = trace.starts.filter(entry => entry.signal === signal)
+      if (entries.length !== counts[signal] || entries.some(entry => entry.end < entry.at)) {
+        throw Error('Unpaired start')
+      }
+    }
+    return trace
+  }
+  try {
+    return await Promise.race([collect(), stop.promise])
+  } finally {
+    live = false
+    clearTimeout(timeout)
+    cancellation.abort()
+    await Promise.allSettled(pending)
+    await context.close()
+  }
+}

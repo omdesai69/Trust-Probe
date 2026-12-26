@@ -5,8 +5,8 @@
     "poc:01": "node experiments/poc-01.cjs",
     "poc:03": "node experiments/poc-03.cjs",
     "typecheck": "tsc --noEmit",
-    "test:boundaries": "node --test tests/boundaries.ts",
-    "test:consent": "node --test tests/consent.ts",
+    "test:boundaries": "node tests/boundaries.ts",
+    "test:consent": "node tests/consent.ts",
     "audit": "node src/cli.ts"
   },
   "devDependencies": {
