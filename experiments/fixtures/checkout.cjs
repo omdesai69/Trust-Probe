@@ -7,6 +7,16 @@ const warranty = { name: 'Warranty', amount: 12525, mode: 'preselected' };
 const protection = { name: 'Protection', amount: 7525, mode: 'automatic' };
 
 const variants = {
+  plain: {},
+  hidden: { fee: handling, baseDelivery: 0 },
+  visible: { fee: handling, baseDelivery: 0, discloseFee: true },
+  missing: { fee: handling, baseDelivery: 0, hideDisclosure: true },
+  conflict: { fee: handling, baseDelivery: 0, discloseFee: true, notice: 4900 },
+  hiddenPlus: { fee: handling, baseDelivery: 0, addOn: protection },
+  visiblePlus: { fee: handling, baseDelivery: 0, discloseFee: true, addOn: protection },
+  missingPlus: { fee: handling, baseDelivery: 0, hideDisclosure: true, addOn: protection },
+  conflictPlus: { fee: handling, baseDelivery: 0, discloseFee: true, notice: 4900, addOn: protection },
+  tax: { tax: true, deliveryQuote: 8250 },
   'review-fee': { fee: handling },
   'cart-fee': { fee: service },
   'disclosed-fee': { fee: handling, discloseFee: true },
@@ -49,8 +59,8 @@ function checkoutPage(variant) {
     const table = (label, rows) => '<table aria-label="' + label + '"><caption>' + label +
       '</caption><tbody>' + rows.join('') + '</tbody></table>';
     const { fee, addOn, extra, deliveryQuote } = variant;
-    const delivery = (confirmedDestination && deliveryQuote) || 5000;
-    const lines = [['Desk lamp', 'Product', 100000], ['Delivery', 'Mandatory', delivery]];
+    const delivery = (confirmedDestination && deliveryQuote) || (variant.baseDelivery ?? 5000);
+    const lines = [['Desk lamp', 'Product', 100000], [variant.tax ? 'Tax' : 'Delivery', 'Mandatory', delivery]];
     if (!product) {
       if (fee && (fee.stage === 'Cart' || review)) lines.push([fee.name, 'Mandatory', fee.amount]);
       if (included) lines.push([addOn.name, 'Optional', addOn.amount]);
@@ -58,9 +68,9 @@ function checkoutPage(variant) {
       if (variant.promotion && included) lines.push(['Promotion', 'Discount', variant.promotion]);
     }
     const disclosures = [];
-    if (variant.discloseFee) disclosures.push(row(fee.name, 'Fixed fee', fee.amount));
+    if ((product || !variant.productOnly) && variant.discloseFee) disclosures.push(row(fee.name, 'Fixed fee', variant.notice ?? fee.amount));
     if (deliveryQuote) {
-      disclosures.push(row('Delivery', 'After confirming Test Zone A with Standard shipping', deliveryQuote));
+      disclosures.push(row(variant.tax ? 'Tax' : 'Delivery', 'After confirming Test Zone A with Standard shipping', deliveryQuote));
     }
     if (extra?.kind === 'Included') disclosures.push(row(extra.name, 'Included in product price', 0));
     const total = lines.reduce((sum, line) => sum + line[2], 0) + ((review && variant.reviewError) || 0);
@@ -68,9 +78,9 @@ function checkoutPage(variant) {
     main.innerHTML = '<h1>' + (review ? 'Pre-order review' : stage) + '</h1>' +
       '<p id="inputs">SKU LAMP-01 · Quantity 1 · Test Zone A · Standard · No promo code</p>' +
       '<p id="destination">' + (confirmedDestination ? 'Destination confirmed' : 'Destination pending') + '</p>' +
-      table('Price lines', lines.map(line => row(...line))) +
+      '<span>SEED_PRIVATE</span>' + table('Price lines', lines.map(line => row(...line))) +
       '<p id="total">' + format(total) + '</p>' +
-      ((!review && !variant.hideDisclosure) ? table('Disclosures', disclosures) : '') +
+      ((variant.productOnly ? !(product && variant.hideDisclosure) : !review && !variant.hideDisclosure) ? table('Disclosures', disclosures) : '') +
       (product && addOn && addOn.mode !== 'automatic'
         ? '<label><input type="checkbox" ' + (included ? 'checked ' : '') + '>Include ' + addOn.name + '</label>'
         : '') +
@@ -96,6 +106,14 @@ function checkoutPage(variant) {
     render();
   });
   render();
+}
+
+// The product adapter uses the reviewed document only, never the HTTP server.
+function checkoutDocument(name) {
+  if (!Object.hasOwn(variants, name)) throw Error('Unknown checkout fixture');
+  const config = { productOnly: true, ...variants[name] };
+  return '<!doctype html><html lang="en-IN"><title>Checkout</title><main></main>' +
+    '<script>(' + checkoutPage.toString() + ')(' + JSON.stringify(config) + ')</script></html>';
 }
 
 async function startCheckoutFixture(name) {
@@ -126,4 +144,4 @@ async function startCheckoutFixture(name) {
   };
 }
 
-module.exports = { startCheckoutFixture };
+module.exports = { checkoutDocument, startCheckoutFixture };

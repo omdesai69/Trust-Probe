@@ -1,7 +1,8 @@
 {
   "schema": "scenario/1",
   "id": "ShadyKart",
-  "revision": 1,
+  "revision": 2,
+  "checkout": ["untouched", "removal"],
   "binding": "ShadyKart-v1",
   "originRef": "owned-store",
   "locale": "en-IN",

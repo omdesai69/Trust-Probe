@@ -6,6 +6,7 @@
     "poc:03": "node experiments/poc-03.cjs",
     "typecheck": "tsc --noEmit",
     "test:boundaries": "node tests/boundaries.ts",
+    "test:checkout": "node tests/checkout.ts",
     "test:consent": "node tests/consent.ts",
     "audit": "node src/cli.ts"
   },

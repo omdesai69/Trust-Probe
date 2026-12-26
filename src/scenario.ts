@@ -7,7 +7,8 @@ export const origin = 'http://127.0.0.1:38127'
 
 const contract = {
   "schema": "scenario/1",
-  "revision": 1,
+  "revision": 2,
+  "checkout": ["untouched", "removal"],
   "originRef": "owned-store",
   "locale": "en-IN",
   "currency": "INR",

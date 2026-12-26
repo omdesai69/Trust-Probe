@@ -1,9 +1,10 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import type { Browser, Route } from 'playwright'
+import type { Browser, Route, Page } from 'playwright'
 import { origin, windowsMs } from './scenario.ts'
 import type { Journey } from './scenario.ts'
 import { arm, observe } from './observe.ts'
 import { fixture } from './store.ts'
+import { checkoutDocument } from '../experiments/fixtures/checkout.cjs'
 import type { Variant } from './store.ts'
 import type { Store } from './scenario.ts'
 
@@ -15,6 +16,26 @@ export function permitted(url: string, method: string, navigation: boolean, load
 
 export async function capture(browser: Browser, binding: Store | Variant, journey: Journey) {
   const instance = fixture(binding)
+  return containedPage(browser, instance, false, async (page, counts) => {
+    const trace = await page.evaluate(observe, { journey, budget: windowsMs })
+    if (trace.samples[0].cookie || trace.samples[0].storage) throw Error('Coverage lost')
+    for (const signal of ['health', 'metrics'] as const) {
+      const entries = trace.starts.filter(entry => entry.signal === signal)
+      if (entries.length !== counts[signal] || entries.some(entry => entry.end < entry.at)) {
+        throw Error('Unpaired start')
+      }
+    }
+    return trace
+  })
+}
+
+export function checkoutPage<T>(browser: Browser, name: string, inspect: (page: Page) => Promise<T>) {
+  const instance = { html: checkoutDocument(name), status: 200, delay: false }
+  return containedPage(browser, instance, true, inspect)
+}
+
+async function containedPage<T>(browser: Browser, instance: ReturnType<typeof fixture>, checkoutOnly: boolean,
+    inspect: (page: Page, counts: { health: number, metrics: number }) => Promise<T>) {
   const context = await browser.newContext({
     serviceWorkers: 'block', acceptDownloads: false, locale: 'en-IN', timezoneId: 'UTC',
     viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1
@@ -58,6 +79,7 @@ export async function capture(browser: Browser, binding: Store | Variant, journe
       const url = request.url()
       try {
         if (!valid() || request.frame() !== page.mainFrame() || request.redirectedFrom() ||
+            (loaded && checkoutOnly) ||
             !permitted(url, request.method(), request.isNavigationRequest(), loaded)) {
           throw Error('Blocked tuple')
         }
@@ -94,15 +116,8 @@ export async function capture(browser: Browser, binding: Store | Variant, journe
     if (!valid()) throw Error('Lost lease')
     const response = await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
     if (response?.status() !== 200 || !valid() || !navigated) throw Error('Navigation failed')
-    const trace = await page.evaluate(observe, { journey, budget: windowsMs })
-    if (!valid() || page.url() !== origin + '/' || pending.size ||
-        trace.samples[0].cookie || trace.samples[0].storage) throw Error('Coverage lost')
-    for (const signal of ['health', 'metrics'] as const) {
-      const entries = trace.starts.filter(entry => entry.signal === signal)
-      if (entries.length !== counts[signal] || entries.some(entry => entry.end < entry.at)) {
-        throw Error('Unpaired start')
-      }
-    }
+    const trace = await inspect(page, counts)
+    if (!valid() || page.url() !== origin + '/' || pending.size) throw Error('Coverage lost')
     return trace
   }
   try {
