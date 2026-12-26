@@ -86,8 +86,11 @@ async function containedPage<T>(browser: Browser, instance: ReturnType<typeof fi
         if (!loaded) {
           loaded = true
           if (instance.status !== 200) throw Error('Blocked response')
+          const connections = checkoutOnly ? "'none'" : "'self' http://127.0.0.1:38128"
+          const policy = "default-src 'none'; script-src 'unsafe-inline'; connect-src " + connections +
+            "; form-action 'none'; base-uri 'none'"
           await route.fulfill({ contentType: 'text/html', body: instance.html,
-            headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:38128; form-action 'none'; base-uri 'none'" } })
+            headers: { 'Content-Security-Policy': policy } })
         } else {
           const signal = url === origin + '/health' ? 'health' : 'metrics'
           if (++counts[signal] > 4 || request.resourceType() !== 'fetch') throw Error('Blocked request')

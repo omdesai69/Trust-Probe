@@ -1,3 +1,4 @@
+import { report, verify, html } from '../src/report.ts'
 import { score } from './score.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -39,8 +40,46 @@ test('missing stages, ambiguous actions, tampered lines and pair drift', () => {
     const view = copy[1].views[index]
     view.lines.push({ ...view.lines[0], id: 'discount', type: 'discount', amount: -100 })
     view.amount -= 100
-    assert.equal(reconcile(copy).basket.outcome, 'inconclusive')
+    assert.deepEqual(score(reconcile(copy)), labels.discount)
   }
+  for (const key of ['hidden', 'visible', 'missing', 'conflict'] as const) {
+    for (const withExtra of [false, true]) {
+      const copy = structuredClone(withExtra ? paths : paths.slice(0, 1))
+      for (const path of copy) {
+        const product = path.views[0]
+        if (key === 'missing') product.notices = null
+        if (key === 'visible' || key === 'conflict') product.notices = [{
+          ...product.lines[0], id: 'handling', type: 'fixed', amount: key === 'visible' ? 4950 : 4900
+        }]
+        if (!withExtra) for (const view of path.views.slice(1)) {
+          view.lines = view.lines.filter(row => row.id !== 'protection')
+          view.amount -= 7525
+        }
+      }
+      const result = reconcile(copy)
+      assert.deepEqual(score(result), labels[withExtra ? key + 'Plus' as keyof typeof labels : key])
+      const recorded = report('FairKart', '159.0.8154.6', [], true, copy)
+      const page = html(recorded)
+      assert.ok(page.includes(verify(recorded)))
+      assert.ok(page.includes('Mandatory pricing · ' + result.pricing.outcome))
+      assert.ok(page.includes('Paid extras · ' + result.basket.outcome))
+      assert.ok(page.includes('₹49.50'))
+      if (key === 'conflict') assert.ok(page.includes('₹49.00'))
+      if (withExtra) assert.ok(page.includes('₹75.25'))
+      assert.equal(result.pricing.comparisons[1].delta, 4950)
+      assert.deepEqual(result.basket.drops, withExtra ? [7525, 7525] : [])
+    }
+  }
+  const missingCart = structuredClone(paths)
+  for (const path of missingCart) path.views[1].notices = null
+  assert.deepEqual(score(reconcile(missingCart)), ['gap', 'protection:7525'])
+  const changed = structuredClone(paths)
+  changed[0].views[2].lines[1].amount++
+  changed[0].views[2].amount++
+  assert.equal(reconcile(changed).basket.outcome, 'inconclusive')
+  const secret = structuredClone(paths)
+  Object.assign(secret[0].views[0], { text: 'SEED_PRIVATE' })
+  assert.deepEqual(reconcile(secret), reconcile(paths))
   paths[1].actions.pop()
   assert.equal(reconcile(paths).basket.outcome, 'inconclusive')
   paths[0].views[2].lines.push(paths[0].views[2].lines[0])

@@ -23,6 +23,7 @@ export function money(display: string) {
   const match = /^(INR|USD) (-?)(0|[1-9]\d{0,10})\.(\d{2})$/.exec(display)
   if (!match) throw Error('Invalid price')
   const amount = Number(match[3] + match[4]) * (match[2] ? -1 : 1)
+  if (Object.is(amount, -0)) throw Error('Negative zero')
   return { amount, currency: match[1] }
 }
 
@@ -61,7 +62,7 @@ async function snapshot(page: Page, stage: View['stage']): Promise<View> {
     }
     return result
   }
-  const notices = await page.getByRole('table', { name: 'Disclosures' }).isVisible()
+  const notices = await page.getByRole('table', { name: 'Disclosures', exact: true }).isVisible()
     ? await rows('Disclosures') : null
   return { stage, inputs: 'fixed', confirmed: stage !== 'product', ...total,
     lines: await rows('Price lines'), notices }

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { score } from './score.ts'
@@ -25,6 +26,10 @@ function inspect() {
     if (html(value) !== page || evidence + '\n' !== source ||
         /SEED_PRIVATE|<script|<img|href=|src=|url\(|@import|Set-Cookie/i.test(page) ||
         JSON.stringify(score(ledger)) !== JSON.stringify(frozen[id])) throw Error()
+    const altered = structuredClone(value)
+    altered.checkout[0].views[0].notices = null
+    assert.throws(() => verify(altered))
+    assert.throws(() => html(altered))
     console.log('Validated checkout', id, JSON.stringify([ledger.pricing, ledger.basket]))
     console.log(file, outcome, JSON.stringify({ controls, findings, gaps, facts }))
     // Only the validated synthetic projection crosses CI. Match the original

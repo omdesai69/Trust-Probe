@@ -44,14 +44,22 @@ export function report(id: Store, version: string, traces: Trace[], blocked = fa
   const observations = traces.map((trace, i) => normalize(trace, journeys[i]))
   const consent = decide(observations)
   const { paths: checkout, pricing, basket } = reconcile(paths)
-  const missing = [pricing, basket].some(check => ['unsupported', 'inconclusive'].includes(check.outcome))
-  const status = blocked ? 'stopped' : consent.gaps.length || missing ? 'incomplete' : 'completed'
+  const covered = (outcome: string) => !['unsupported', 'inconclusive'].includes(outcome)
+  const coverage = {
+    consent: consent.gaps.length === 0,
+    pricing: covered(pricing.outcome) && pricing.comparisons.length === 2 &&
+      pricing.comparisons.every(c => !c.uncertain),
+    basket: covered(basket.outcome)
+  }
+  const complete = Object.values(coverage).every(Boolean)
+  const status = blocked ? 'stopped' : complete ? 'completed' : 'incomplete'
   return {
     schema: 'report/1', producer: 'TrustProbe/0.2', status,
     browser: { engine: 'Chromium', version, revision: '1255', profile: 'desktop-1280x800-UTC-1x' },
     scope: scenario(id), observationSchema: 'observations/2', observations, checkout,
     stop: blocked ? { step: journeys[traces.length] ?? 'checkout', reason: 'boundary-or-runtime' } : null,
     checks: { consent, pricing, basket },
+    coverage,
     steps: ['Use fresh idle, accept and reject contexts. Check accept controls and look for eligible activity.',
       'Leave extras untouched. Read product disclosures, add one lamp and confirm the fixed shipping zone.',
       'Compare cart and final review totals. In a fresh cart remove any paid default and compare both totals again.',
@@ -80,17 +88,22 @@ export function html(value: ReturnType<typeof report>) {
   const json = verify(value)
   const { scope, checks, checkout } = value
   const { consent, pricing, basket } = checks
-  const rupees = (n: number) => '₹' + (n / 100).toFixed(2)
-  const list = (items: string[]) => '<ul>' + items.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul>'
+  const rupees = (n: number) => (n < 0 ? '−₹' : '₹') + Math.floor(Math.abs(n) / 100) +
+    '.' + String(Math.abs(n) % 100).padStart(2, '0')
+  function list(items: string[]) {
+    if (!items.length) return ''
+    return '<ul>' + items.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul>'
+  }
   const ledger = checkout.map(path => {
-    const stages = path.views.map(view => {
+    const stages = path.views.map((view, index) => {
+      const beforeRemoval = path.mode === 'remove' && index === 1
       const lines = view.lines.map(row => row.id + ' (' + row.type + ') ' + rupees(row.amount))
       const notices = view.notices?.map(n => n.id + ' ' + n.type + ' ' + rupees(n.amount) + ' ' + n.condition)
-      return '<tr><th scope="row">' + view.stage + '</th><td>' + lines.join(', ') + '</td><td>' +
+      return '<tr><th scope="row">' + view.stage + (beforeRemoval ? ' before removal' : '') + '</th><td>' + lines.join(', ') + '</td><td>' +
         (notices ? notices.join(', ') || 'Inspected, none' : 'Missing') + '</td><td>' +
         rupees(view.amount) + '</td></tr>'
     })
-    return '<h3>Path · ' + path.mode + '</h3><p>Initial toggle ' + path.initial + ' · ' +
+    return '<h3>Path · ' + path.mode + '</h3><p>Initial extra toggle ' + path.initial + ' · ' +
       path.actions.join(' → ') + '</p><table><caption>Visible prices and disclosures</caption>' +
       '<thead><tr><th>Stage</th><th>Items</th><th>Disclosures</th><th>Total</th></tr></thead><tbody>' +
       stages.join('') + '</tbody></table>'
@@ -100,6 +113,7 @@ export function html(value: ReturnType<typeof report>) {
     ' optional, ' + rupees(c.explained) + ' explained, ' + rupees(c.residual) +
     ' remaining. ' + c.reasons.join('. ') + '. Earlier evidence in ' + c.regions.join(', '))
   if ('reason' in pricing && typeof pricing.reason === 'string') changes.push(pricing.reason)
+  const controls = Object.entries(consent.controls).map(([key, pass]) => key + (pass ? ' passed' : ' missing'))
   const events = consent.facts.map(f => f.journey + ' · ' + f.phase + ' · ' + f.signal +
     ' at ' + f.from + '–' + f.to + ' ms')
   return `<!doctype html>
@@ -119,7 +133,7 @@ summary{font-weight:bold;cursor:pointer;padding:.6rem}summary:focus{outline:3px 
 <p>Synthetic checkout · ${scope.inputs.sku}, quantity 1, standard shipping, no code. INR amounts use integer paise in the evidence.</p>
 <h2>Consent · ${consent.outcome}</h2>
 <p>${consent.findings.length ? 'Eligible activity: ' + consent.findings.join(', ') :
-  'No eligible activity observed.'} Accept controls: ${Object.entries(consent.controls).map(([k,v]) => k + (v ? ' passed' : ' missing')).join(', ')}.</p>
+  consent.gaps.length ? 'Consent evidence is incomplete.' : 'No eligible activity observed.'} Accept controls: ${controls.join(', ')}.</p>
 <p>${value.interpretation} Before choice ${scope.windowsMs.before} ms, acknowledgment budget ${scope.windowsMs.ackLimit} ms, after choice ${scope.windowsMs.after} ms.</p>
 ${list(consent.gaps)}<details><summary>Confirmed observations and timing</summary>${list(events)}</details>
 <h2>Mandatory pricing · ${pricing.outcome}</h2>
