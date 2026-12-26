@@ -2,14 +2,18 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import labels from './labels.json' with { type: 'json' }
 import { decide, phase, transition } from '../src/consent.ts'
-import { journeys, stores } from '../src/scenario.ts'
+import { journeys, stores, windowsMs } from '../src/scenario.ts'
 import { capture } from '../src/runner.ts'
 import { isolate, withBrowser } from '../src/host.ts'
 import { report, verify } from '../src/report.ts'
 import type { Sample, Trace } from '../src/observe.ts'
 
 // Re-enter before registering tests so the parent never exits from an active test.
-if (process.platform === 'linux') isolate()
+const variants = [...stores, 'early', 'decision', 'retained', 'broken', 'unsettled',
+  'writes', 'late', 'silent'] as const
+const { before, ackLimit, after, stageLimit } = windowsMs
+const journeyBudget = before + ackLimit + after + stageLimit
+if (process.platform === 'linux') isolate(30000 + variants.length * journeys.length * journeyBudget)
 
 function sample(at: number, present = false): Sample {
   return { at, until: at, cookie: present, storage: present }
@@ -85,8 +89,7 @@ test('reconstruct safe evidence and reject tampering', () => {
 
 test('Linux observations against frozen labels', { skip: process.platform !== 'linux' }, async () => {
   await withBrowser(async browser => {
-    for (const variant of [...stores, 'early', 'decision', 'retained', 'broken', 'unsettled',
-      'writes', 'late', 'silent'] as const) {
+    for (const variant of variants) {
       console.log('Observing', variant)
       const traces: Trace[] = []
       for (const journey of journeys) traces.push(await capture(browser, variant, journey))
