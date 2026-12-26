@@ -112,7 +112,7 @@ function checkoutPage(variant) {
 function checkoutDocument(name) {
   if (!Object.hasOwn(variants, name)) throw Error('Unknown checkout fixture');
   const config = { productOnly: true, ...variants[name] };
-  return '<!doctype html><html lang="en-IN"><title>Checkout</title><main></main>' +
+  return '<!doctype html><html lang="en-IN"><meta charset="utf-8"><title>Checkout</title><main></main>' +
     '<script>(' + checkoutPage.toString() + ')(' + JSON.stringify(config) + ')</script></html>';
 }
 
