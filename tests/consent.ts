@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import labels from './labels.json' with { type: 'json' }
+import { decide, phase, transition } from '../src/consent.ts'
+import { journeys, stores } from '../src/scenario.ts'
+import { capture } from '../src/runner.ts'
+import { isolate, withBrowser } from '../src/host.ts'
+import { report, verify } from '../src/report.ts'
+import type { Sample, Trace } from '../src/observe.ts'
+
+function sample(at: number, present = false): Sample {
+  return { at, until: at, cookie: present, storage: present }
+}
+
+function clean(): Trace[] {
+  return journeys.map(journey => {
+    const idle = journey === 'idle'
+    const accept = journey === 'accept'
+    return {
+      journey, ready: 90, gap: false, click: idle ? null : 1400, ack: idle ? null : 1600,
+      samples: [sample(1), sample(1000), sample(1400), sample(1600), sample(1700, accept),
+        sample(2600, accept), sample(6000, accept), sample(7000, accept)],
+      starts: [{ signal: 'health', at: 10, end: 20 },
+        ...(accept ? [{ signal: 'metrics' as const, at: 1700, end: 1800 }] : [])]
+    }
+  })
+}
+
+test('fixed splits, excluded endpoints, uncertainty and late completion', () => {
+  const traces = clean()
+  const [idle, accept, reject] = traces
+  assert.deepEqual([6999, 7000].map(at => phase(idle, at)), ['idle', 'excluded'])
+  assert.deepEqual([999, 1000, 1400, 1600, 2600].map(at => phase(reject, at)),
+    ['pre', 'delay', 'decision', 'post', 'excluded'])
+  for (const at of [1000, 1500, 2600]) reject.starts.push({ signal: 'metrics', at, end: 3000 })
+  assert.equal(decide(traces).outcome, 'no match within scope')
+  assert.equal(decide(traces, 'frame').outcome, 'unsupported')
+  for (const change of [{ click: 6000 }, { ack: 6000 }, { ack: null }, { gap: true },
+    { samples: [sample(2601)] }, { starts: [] }, { click: 999 }]) {
+    assert.equal(decide([idle, accept, { ...reject, ...change }]).outcome, 'inconclusive')
+  }
+  reject.starts.push({ signal: 'metrics', at: 1600, end: 1800 })
+  assert.equal(decide(traces).outcome, 'inconclusive')
+  reject.starts.push({ signal: 'metrics', at: 999, end: 2000 })
+  assert.deepEqual(decide(traces).findings, ['reject:pre:metrics'])
+})
+
+test('decision writes, straddles and retained state for each signal', () => {
+  for (const key of ['cookie', 'storage'] as const) {
+    const traces = clean()
+    const [, accept, reject] = traces
+    assert.equal(transition(reject, key, sample(1450), sample(1500, true)), 'decision')
+    assert.equal(transition(reject, key, sample(1500), sample(1700, true)), 'unknown')
+    assert.equal(transition(reject, key, sample(1610), sample(1700, true)), 'post')
+    assert.equal(transition(reject, key, sample(1500, true), sample(1700, true)), null)
+    reject.samples = [sample(1), sample(1500), sample(1700, true), sample(2600, true)]
+    assert.equal(decide(traces).outcome, 'inconclusive')
+    assert.deepEqual(decide(traces).findings, [])
+    accept.samples.splice(1, 0, sample(990), sample(995))
+    for (const s of accept.samples) s[key] = s.at >= 995
+    const scored = decide(traces)
+    assert.equal(scored.controls[key], false)
+    assert.equal(scored.controls.metrics, true)
+    assert.ok(scored.gaps.includes('accept:missing:' + key))
+    assert.equal(scored.outcome, 'suspected issue')
+  }
+})
+
+test('reconstruct safe evidence and reject tampering', () => {
+  const traces = clean()
+  Object.assign(traces[0].samples[0], { secret: 'SEED_PRIVATE' })
+  const value = report(stores[0], '159.0.8154.6', traces)
+  const json = verify(value)
+  assert.doesNotMatch(json, /SEED_PRIVATE|127\.0\.0\.1:\d+|<script|Set-Cookie/i)
+  assert.equal(verify(JSON.parse(json)), json)
+  assert.throws(() => verify(Object.assign({}, value, { secret: 'SEED_PRIVATE' })))
+  value.checks.consent.facts[0].id = 'bad'
+  assert.throws(() => verify(value))
+  assert.throws(() => report(stores[0], 'unknown', traces))
+  assert.equal(report(stores[0], '159.0.8154.6', [], true).checks.consent.outcome, 'inconclusive')
+})
+
+test('Linux observations against frozen labels', { skip: process.platform !== 'linux' }, async () => {
+  isolate()
+  await withBrowser(async browser => {
+    for (const variant of [...stores, 'early', 'decision', 'retained', 'broken', 'unsettled',
+      'writes', 'late', 'silent'] as const) {
+      console.log('Observing', variant)
+      const traces: Trace[] = []
+      for (const journey of journeys) traces.push(await capture(browser, variant, journey))
+      const result = decide(traces)
+      const label = labels[(variant + '-v1') as keyof typeof labels] ?? labels[variant as keyof typeof labels]
+      if (label) assert.deepEqual([result.outcome, result.findings], label)
+      if (variant === 'decision') {
+        assert.deepEqual(result.facts.filter(f => f.journey === 'reject').map(f => f.phase), ['decision', 'decision'])
+      }
+      if (variant === 'retained') assert.deepEqual(result.controls, { metrics: true, cookie: false, storage: false })
+      if (variant === 'writes') assert.deepEqual(result.findings,
+        ['reject:post:metrics', 'reject:post:cookie', 'reject:post:storage'])
+      if (variant === 'late') {
+        const start = traces[2].starts.find(s => s.signal === 'metrics')!
+        assert.ok(start.at < 1000 && start.end > traces[2].ack!)
+        assert.ok(result.findings.includes('reject:pre:metrics'))
+        assert.ok(!result.findings.includes('reject:post:metrics'))
+      }
+      if (variant === 'silent') assert.equal(result.outcome, 'no match within scope')
+      console.log(variant, result.outcome, result.findings, result.gaps)
+    }
+  })
+})

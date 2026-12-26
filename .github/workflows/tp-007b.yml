@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment]
+    branches: [tp-007b-containment, 'build/tp-007-008']
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,7 @@ jobs:
           ./node_modules/.bin/playwright install chromium --only-shell
           chmod +x experiments/tp-007b.py
           dpkg-query -W libseccomp2
-      - name: Local containment only
+      - name: D4 containment regression
         run: |
           timeout 90s python3 -I -c '
           import subprocess
@@ -31,3 +31,13 @@ jobs:
           child = subprocess.run(["node", "experiments/tp-007b.cjs"], close_fds=True)
           raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
           '
+
+      - name: Consent product checks
+        if: github.ref == 'refs/heads/build/tp-007-008'
+        run: |
+          npm run typecheck
+          npm run test:boundaries
+          npm run test:consent
+          npm run audit -- scenarios/FairKart.json
+          npm run audit -- scenarios/ShadyKart.json
+          node tests/reports.ts
