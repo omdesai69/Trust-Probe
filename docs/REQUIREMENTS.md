@@ -35,7 +35,13 @@ The proposed differentiator is a local regression workflow that combines consent
 
 ## MVP scope and non-goals
 
-**P0** is the proposed release scope. Start with one desktop Chromium configuration, one locale and currency (proposed `en-IN` and `INR`), top-level consent controls, and one signed-out, single-item checkout. Support bundled fixtures and declarative scenarios for matching, owned loopback test environments. Any expansion to remote staging, even if authorized, needs separate scope approval. Prioritize verified evidence, the shared runner and the consent check, then reuse the workflow for checkout. If a check misses its gate, ask the owner to approve a smaller release and mark the omitted check unsupported.
+**P0** is the proposed release scope. Start with one desktop Chromium configuration, one locale and currency (proposed `en-IN` and `INR`), top-level consent controls, and one signed-out, single-item checkout. Under the TP-006 owner decision, bundled and compatible user-owned synthetic stores must use the [runner-controlled adapter](../ARCHITECTURE.md#scenario-and-execution-boundary). Independently listening services and remote targets are unsupported in the MVP.
+
+To adapt an owned store, wrap synthetic handlers and assets in a reviewed in-process factory with fresh state per context. Register the approved revision, virtual loopback origin, in-memory routes and action map. Reference the alias in a declarative scenario with markers, inputs, windows and signal definitions. Keep detector code unchanged. Keep expected answers outside the adapter, pages and scenario. Only the independent evaluator compares frozen predictions with those labels.
+
+Before browsing, verify that the browser cannot connect directly to any network destination, including loopback. Stop if containment cannot be verified. Windows and Linux proof remains pending. TP-007 requires separate owner approval.
+
+Prioritize verified evidence, the shared runner and the consent check, then reuse the workflow for checkout. If a check misses its gate, ask the owner to approve a smaller release and mark the omitted check unsupported.
 
 | Deferred feature | Reason |
 | --- | --- |
