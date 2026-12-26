@@ -28,7 +28,9 @@ The generated `src/data/recorded.json` is a minimal explicit allowlist, with sou
 - `npm run test:boundaries` — 2 passed, 1 Linux-only integration skipped. `npm run test:consent` — 3 passed, 1 Linux-only integration skipped. `npm run test:checkout` — 2 passed, 1 Linux-only integration skipped.
 - Browser inspection of `http://127.0.0.1:5173/` confirmed the desktop comparison, linked bundled instructions and keyboard Tab/Enter expansion of a report detail. No screenshot was saved. The manual mobile viewport pass remains pending. `npm run audit -- scenarios/FairKart.json` and `npm run audit -- scenarios/ShadyKart.json` were not run on Windows; the supported-host runs are delegated to authorized Linux CI.
 
-**Remaining TP-010 gates:** Push and verify `build/tp-010` and Linux CI including both CLI audits, containment, checkout, dashboard build and privacy checks. Manual mobile inspection remains pending. No Windows live audit, main push, deployment, submission or TP-011 work.
+**Linux CI and branch verification.** Push of `build/tp-010` created [run 51973773388](https://github.com/omdesai69/Trust-Probe/actions/runs/51973773388) at `0b8828cef38d57ca2d8dd672924bd5784e858a75`; the workflow completed successfully in 3m13s. Its product step ran `npm run typecheck`, `npm run test:boundaries`, `npm run test:checkout`, both documented `npm run audit -- scenarios/...` commands, `npm run test:consent`, `npm run test:reports`, `npm run build` and `npm run test:privacy`. D4 containment and all product checks passed. This is the supported Linux x64 run; no CLI audit was attempted on Windows.
+
+**Remaining TP-010 gate:** Manual mobile viewport inspection is pending. Desktop preview and keyboard details passed. No Windows live audit, main push, deployment, submission or TP-011 work.
 
 ## TP-009 · Checkout and recorded reports
 
