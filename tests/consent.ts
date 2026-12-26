@@ -78,7 +78,7 @@ test('reconstruct safe evidence and reject tampering', () => {
   Object.assign(traces[0].samples[0], { secret: 'SEED_PRIVATE' })
   const value = report(stores[0], '159.0.8154.6', traces)
   const json = verify(value)
-  assert.doesNotMatch(html(value), /SEED_PRIVATE|<script|<img|href=|src=/i)
+  assert.doesNotMatch(html(value), /SEED_PRIVATE|<script|<img|href(?!="#replay")|src=/i)
   assert.throws(() => html({ ...value, steps: ['SEED_PRIVATE'] }))
   assert.doesNotMatch(json, /SEED_PRIVATE|127\.0\.0\.1:\d+|<script|Set-Cookie/i)
   assert.equal(verify(JSON.parse(json)), json)

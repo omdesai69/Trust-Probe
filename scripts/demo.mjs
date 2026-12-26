@@ -9,7 +9,9 @@ for (const file of JSON.parse(readFileSync(new URL('./files.json', import.meta.u
   files.set(path, readFileSync(new URL('.' + path, import.meta.url)))
 }
 export const server = createServer((request, response) => {
-  const path = request.url === '/Trust-Probe/' ? '/Trust-Probe/index.html' : request.url
+  // Preserve the exact allowlisted path, including any encoded characters.
+  const [target] = request.url.split('?', 1)
+  const path = target === '/Trust-Probe/' ? '/Trust-Probe/index.html' : target
   if (!files.has(path)) return response.writeHead(404).end()
   response.writeHead(200, { 'Content-Type': types[extname(path)] + '; charset=utf-8' })
   response.end(files.get(path))

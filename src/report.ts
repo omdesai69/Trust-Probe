@@ -105,7 +105,7 @@ export function html(value: ReturnType<typeof report>) {
     })
     return '<h3>Path · ' + path.mode + '</h3><p>Initial extra toggle ' + path.initial + ' · ' +
       path.actions.join(' → ') + '</p><table><caption>Visible prices and disclosures</caption>' +
-      '<thead><tr><th>Stage</th><th>Items</th><th>Disclosures</th><th>Total</th></tr></thead><tbody>' +
+      '<thead><tr><th scope="col">Stage</th><th scope="col">Items</th><th scope="col">Disclosures</th><th scope="col">Total</th></tr></thead><tbody>' +
       stages.join('') + '</tbody></table>'
   }).join('')
   const changes = pricing.comparisons.map(c =>
@@ -127,9 +127,10 @@ h1,h2,summary{color:#104a47}h2{border-top:2px solid #85b1ab;padding-top:1rem}
 table{border-collapse:collapse;width:100%;table-layout:fixed}
 th,td{padding:.5rem;border:1px solid #607681;text-align:left;vertical-align:top}
 thead,pre{background:#edf5f5}pre{padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
-summary{font-weight:bold;cursor:pointer;padding:.6rem}summary:focus{outline:3px solid #853600}
+summary{font-weight:bold;cursor:pointer;padding:.6rem}a:focus,summary:focus{outline:3px solid #853600}
 </style></head><body><main>
 <p>TrustProbe · Recorded results · ${value.status}</p><h1>${scope.id}</h1>
+<p><a href="#replay">Local run instructions</a></p>
 <p>Synthetic checkout · ${scope.inputs.sku}, quantity 1, standard shipping, no code. INR amounts use integer paise in the evidence.</p>
 <h2>Consent · ${consent.outcome}</h2>
 <p>${consent.findings.length ? 'Eligible activity: ' + consent.findings.join(', ') :
@@ -143,7 +144,7 @@ ${list(pricing.findings.map(f => f.stage + ' · ' + f.id + ' ' + rupees(f.amount
 ${list(basket.findings.map(f => f.id + ' ' + rupees(f.amount)))}
 <h2>Confirmed checkout observations</h2>${ledger}
 <h2>Coverage limits</h2>${list(value.limits)}<p>Screenshots withheld because pixels have not been reviewed.</p>
-<h2>Reproduce on contained Linux x64</h2><pre>${escape(value.replay.join('\n'))}</pre>${list(value.steps)}
+<h2 id="replay" tabindex="-1">Reproduce on contained Linux x64</h2><pre>${escape(value.replay.join('\n'))}</pre>${list(value.steps)}
 <details><summary>Complete versioned evidence in JSON</summary><pre id="evidence">${escape(json)}</pre></details>
 </main></body></html>
 `

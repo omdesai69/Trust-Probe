@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { html } from '../src/report.ts'
 import assert from 'node:assert/strict'
 
 const read = path => readFileSync(path, 'utf8')
@@ -9,9 +10,36 @@ for (const name of readdirSync('dist/assets')) {
   assert(/^index-[\w-]+\.(js|css)$/.test(name))
   files.push('assets/' + name)
 }
-for (const { id, provenance } of stores) {
-  const digest = createHash('sha256').update(read('reports/' + id + '.json')).digest('hex')
-  if (!(process.env.GITHUB_ACTIONS && process.argv.includes('--fixture-replay'))) assert.equal(digest, provenance.digest)
+for (const store of stores) {
+  const { id, provenance } = store
+  const source = read('reports/' + id + '.json')
+  const report = JSON.parse(source)
+  const digest = createHash('sha256').update(source).digest('hex')
+  const replay = process.env.GITHUB_ACTIONS === 'true' && process.argv.includes('--fixture-replay')
+  if (!replay) assert.equal(digest, provenance.digest)
+  assert.equal(report.scope.id, id)
+  assert.equal(html(report), read('reports/' + id + '.html'))
+
+  // Fresh fixture observations have different clock readings. Compare every
+  // projected field, retaining journey, phase, signal, ordering and multiplicity.
+  const { provenance: _source, id: _id, ...projection } = structuredClone(store)
+  const facts = projection.checks.consent.facts
+  const observed = report.checks.consent.facts
+  assert.equal(observed.length, facts.length)
+  if (replay) {
+    for (const fact of facts) {
+      delete fact.from
+      delete fact.to
+    }
+  }
+  const comparable = structuredClone(report)
+  comparable.checks.pricing.reason ??= null
+  assert.partialDeepStrictEqual(comparable, projection, id + ' differs from recorded evidence')
+  for (const path of report.checkout) {
+    for (const view of path.views) {
+      assert.equal(view.lines.reduce((total, line) => total + line.amount, 0), view.amount)
+    }
+  }
   files.push(id + '.html')
 }
 

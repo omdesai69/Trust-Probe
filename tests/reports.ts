@@ -24,7 +24,7 @@ function inspect() {
       .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
     const ledger = reconcile(value.checkout)
     if (html(value) !== page || evidence + '\n' !== source ||
-        /SEED_PRIVATE|<script|<img|href=|src=|url\(|@import|Set-Cookie/i.test(page) ||
+        /SEED_PRIVATE|<script|<img|href(?!="#replay")|src=|url\(|@import|Set-Cookie/i.test(page) ||
         JSON.stringify(score(ledger)) !== JSON.stringify(frozen[id])) throw Error()
     const altered = structuredClone(value)
     altered.checkout[0].views[0].notices = null

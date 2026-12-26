@@ -12,6 +12,7 @@ type Store = {
     basket: { outcome: string; reason: string; drops: number[]; findings: Finding[] }
   }
   checkout: { mode: string; initial: string; actions: string[]; views: { stage: string; amount: number; currency: string; lines: { id: string; type: string; amount: number; currency: string }[]; notices: { id: string; amount: number }[] | null }[] }[]
+  interpretation: string
   steps: string[]
   limits: string[]
   provenance: { run: string; sha: string; digest: string }
@@ -65,6 +66,7 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
   return <Disclosure title={`${store.id} · ${checkLabels[name]} · ${status}`}>
     {name === 'consent' && <>
       <p>{check.findings.length ? `Eligible activity: ${check.findings.join(', ')}.` : 'No eligible activity was observed in the recorded windows.'}</p>
+      <p>{store.interpretation} Before choice {store.scope.windowsMs.before} ms, after choice {store.scope.windowsMs.after} ms, acknowledgment limit {store.scope.windowsMs.ackLimit} ms.</p>
       <p className="font-semibold">Confirmed control observations</p>
       <ul className="list-disc space-y-1 pl-5">{(check.facts ?? []).map((fact, index) =>
         <li key={`${fact.journey}-${fact.signal}-${index}`}>{fact.journey}, {fact.phase}: {fact.signal}, {formatInterval(fact.from, fact.to)}.</li>)}</ul>
@@ -87,8 +89,9 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
         <p>Review: {money(delta.beforeReview)} − {money(delta.protection)} = {money(delta.afterReview)}.</p>
         <p>Both totals fell by {money(delta.protection)}. The separate {money(delta.retained)} handling fee remains in the review total.</p>
       </div>}
-      {store.id === 'FairKart' && <p>The paid-extras check found no default protection to remove in this recorded path.</p>}
+      {check.outcome === "no match within scope" && <p>The paid-extras check found no default protection to remove in this recorded path.</p>}
     </>}
+    <p><strong>Recorded scope:</strong> {store.scope.inputs.sku}, zone {store.scope.inputs.zone}. Run on contained Linux with <code>npm run audit -- scenarios/{store.id}.json</code>.</p>
     <p><strong>Limits:</strong> {store.limits.join('; ')}.</p>
     <div><strong>Reproduction steps</strong><ol className="mt-1 list-decimal space-y-1 pl-5">{store.steps.map(step => <li key={step}>{step}</li>)}</ol></div>
   </Disclosure>
@@ -171,6 +174,7 @@ export default function App() {
   return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <header className="mb-7 max-w-3xl">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{snapshots.label}</h1>
+      <p className="mt-3 text-base font-semibold">Recorded synthetic results · Screenshots withheld pending pixel review</p>
       <p className="mt-3 text-base leading-7 text-slate-800">Verified synthetic-store outcomes, followed by the recorded checkout totals.</p>
     </header>
     <VerdictTable stores={snapshots.stores} />
