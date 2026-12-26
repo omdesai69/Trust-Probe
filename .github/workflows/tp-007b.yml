@@ -24,4 +24,10 @@ jobs:
           chmod +x experiments/tp-007b.py
           dpkg-query -W libseccomp2
       - name: Local containment only
-        run: timeout 90s node experiments/tp-007b.cjs
+        run: |
+          timeout 90s python3 -I -c '
+          import subprocess
+
+          child = subprocess.run(["node", "experiments/tp-007b.cjs"], close_fds=True)
+          raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
+          '
