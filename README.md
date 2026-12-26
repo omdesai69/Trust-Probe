@@ -5,6 +5,8 @@ Open-source behavioral privacy and dark pattern auditing tool
 
 With Node 24.22.3, run `node demo.mjs` inside the extracted `release` directory. Open <http://127.0.0.1:4173/Trust-Probe/>. Stop with Ctrl+C. For offline use, open `Trust-Probe/FairKart.html` and `Trust-Probe/ShadyKart.html` directly. The dashboard needs the local server. Both HTML reports work without Node.
 
+The demo accepts a query such as `?utm_source=chatgpt.com` on the recorded URL. It ignores query values and serves only the exact packaged paths. Keep the trailing slash. If the preview shows 404 on a tracked link, stop the older preview with Ctrl+C and start the updated server from the new folder. If the port is occupied, check which preview is running before restarting it.
+
 ## Build the dashboard from source
 
 The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
@@ -54,6 +56,12 @@ JSON uses integer paise. A disclosure list of `[]` means the region was inspecte
 Coverage is limited to the named synthetic signals, fixed windows, one product and one checkout template. Screenshots are withheld pending pixel review. A flagged check calls for investigation. No match applies only to observed windows. Inconclusive means evidence was insufficient. Unsupported means the scenario exceeded coverage.
 
 ## Package and verify
+
+The recorded dashboard build needs only the checked-in snapshot. Packaging also requires the original JSON evidence and matching HTML from the current renderer. After setup, regenerate the two offline files from the pinned JSON with the command below if the HTML predates the local instructions link. It validates the reports first. Keep any previous copies you need separately.
+
+```sh
+node scripts/render-recorded.mjs
+```
 
 Run `npm run bundle` with both verified TP-009 HTML/JSON pairs in ignored `reports/`. This checks the build, reports, privacy and source digests. Run `npm run demo` from the repository. Keep the whole generated `release/` directory together. A clean clone includes the snapshot alone. Fresh audit timestamps can change hashes, so Linux CI tests a temporary package using its own validated reports. CI uploads no package.
 

@@ -6,6 +6,9 @@ These are short, sanitized excerpts from owner-supplied session captures or comm
 
 | Task | Instruction or decision preserved | Source and limit |
 | --- | --- | --- |
+| TP-012 release preparation | Owner accepted TP-011R within Linux and Windows static limits and requested branch delivery with an owner checkpoint. | Summary of the direct instruction. Earlier owner-reported routing preserved. |
+| TP-012 recorded preview | “Leave it running for my review.” | Owner requested a local recorded preview and offline report locations. The preview did not count toward the first-time Linux trial. |
+| TP-012 final QA | “Never fabricate manual testing or missing evidence.” | Owner skipped personal manual testing and authorized scoped fixes, branch commits and pushes, and Linux CI. No Windows live audits, main integration, deployment or submission. The review request supplied no separate model or effort. |
 | TP-001 / TP-002 | Define the MVP, then check isolation and target boundaries. | [Requirements](../docs/REQUIREMENTS.md) and [POC-01](../docs/FEASIBILITY.md). Original submitted prompts not archived here. |
 | TP-003 / TP-004 | Check consent requests and storage; then test pricing and optional add-ons, including negative and ambiguous cases. | [POC-02 and POC-03](../docs/FEASIBILITY.md). A suggested follow-up in the composer does not establish what was submitted. |
 | TP-005 | “I accept Stage 1 feasibility within documented limits and approve Stage 2” and “Skip network operations only. I will push manually.” | Owner capture and [plan](../PLANS.md). The manual push applied to that session only. |
