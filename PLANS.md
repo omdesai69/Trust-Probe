@@ -1,8 +1,12 @@
 # TrustProbe delivery plan
 
-**TP-007/008 · Stage 4 — Consent build · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
+**TP-009 · Stage 4 — Checkout review · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. Update status, blockers, owner decisions and links to actual results at each checkpoint.
 
 ## Progress and decisions
+
+- **TP-009.** Owner accepted supervised Linux TP-007/008 and approved checkout plus build-branch pushes and Linux Actions. [Both audits and containment passed](https://github.com/omdesai69/Trust-Probe/actions/runs/51969856264). Three distinct ShadyKart findings and zero FairKart findings. [Checkout evidence and corrections](evidence/README.md) · [Offline quick start](README.md). Owner review required before TP-010. Windows live browser execution remains blocked.
+
+### Consent checkpoint history
 
 - **Implementation checkpoint.** [Linux checks passed](https://github.com/omdesai69/Trust-Probe/actions/runs/51967112386) at `ad38733`. FairKart — no match within scope. ShadyKart — suspected issue. All three positive controls passed for both. D2 has no code commit. [TP-007 host and TP-008 consent evidence](evidence/README.md) covers the pinned launcher, three fresh paths, controls, correction history and reports. Both Windows CLI runs were blocked before launch. Owner review is the next gate.
 
