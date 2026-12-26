@@ -26,6 +26,7 @@ function consentInput(name: Consent): Trace[] {
     const accept = journey === 'accept' && name !== 'broken' && name !== 'unsettled'
     const reject = journey === 'reject'
     const starts: Trace['starts'] = [{ signal: 'health', at: 10, end: 20 }]
+    if (reject && name === 'silent') starts.push({ signal: 'health', at: 1700, end: 1750 })
     if (name === 'early') starts.push({ signal: 'metrics', at: 30, end: 50 })
     if (accept || (reject && name === 'ShadyKart')) starts.push({ signal: 'metrics', at: 1700, end: 1750 })
     const samples = [1,100,1000,1400,1500,1600,1700,2600,6000,7000].map(at => {
@@ -120,6 +121,10 @@ async function suite(browser?: Browser) {
       assert.equal(browser.contexts().length,0)
     }
     const result = decide(browser ? traces : consentInput(name),frame ? 'frame' : 'top')
+    if (name === 'silent') {
+      const reject = (browser ? traces : consentInput(name))[2]
+      assert(reject.starts.some(entry => entry.signal === 'health' && entry.at > reject.ack!))
+    }
     const facts = [...ids]
     if (name === 'early' || name === 'retained') {
       for (const journey of ['accept','reject'])

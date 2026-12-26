@@ -4,7 +4,7 @@ export type Variant = 'early' | 'decision' | 'retained' | 'broken' | 'unsettled'
   'redirect' | 'submit' | 'external' | 'frame' | 'timeout' | 'late' | 'writes' | 'silent'
 
 type Behavior = {
-  before?: boolean, retain?: boolean, accept?: boolean, reject?: boolean,
+  essentialAfterReject?: boolean, before?: boolean, retain?: boolean, accept?: boolean, reject?: boolean,
   during?: boolean, settle?: boolean, writes?: boolean, delay?: boolean,
   fault?: 'submit' | 'external' | 'timeout'
 }
@@ -21,7 +21,7 @@ const registry: Record<Store | Variant, Behavior> = {
   external: { fault: 'external' }, timeout: { fault: 'timeout' },
   late: { before: true, delay: true, accept: true },
   writes: { accept: true, reject: true, writes: true },
-  silent: { accept: true }
+  silent: { accept: true, essentialAfterReject: true }
 }
 
 // Only this reviewed template can execute. No scenario strings become markup.
@@ -52,6 +52,7 @@ function storefront(config: Behavior) {
             void measure()
             if (!config.retain) write()
           }
+          if (!accept && config.essentialAfterReject) void fetch('/health')
           if (!accept && config.reject) {
             void measure()
             if (config.writes) write()

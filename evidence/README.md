@@ -1,5 +1,13 @@
 # TrustProbe evidence log
 
+## TP-011R · Stage 5 · Release testing
+
+Owner authorized scoped corrections, release branch pushes and Linux CI. Git fetch origin, git status --short --branch, git rev-parse HEAD origin/build/tp-011 and gh run view 51978307675 verified a clean matching base and successful run. Branch created with git switch -c build/tp-011-release. Git history retains the dashboard work. No repeat of its presentation task.
+
+The rules and browser share independent expectations from 294d93f and ede5141, with the silent control frozen at 01f6adb before scoring. The initial harness at 2c3929f exposed a duplicate control during review. The corrected fixture requires an extra essential health request after rejection. The frame case now attaches a real frame and requires specific revocation before returning unsupported. No labels changed after scoring. The rules use hand-built traces and ledgers. Browser checks use the contained runner, fresh contexts and real checkout actions.
+
+Windows Node 24.22.3 and npm 11.19.1. npm ci hit EPERM on a loaded Lightning CSS binary in the existing workspace. A separate clean worktree passed npm ci. Restored missing modules from that install while preserving loaded files. The first clean build failed the snapshot digest after CRLF conversion. Pinned only the snapshot to LF, restored from Git and verified the original digest. Both recorded JSON and HTML pairs came from ignored local reports. npm test, npm run typecheck, npm run test:boundaries, npm run test:consent, npm run test:checkout, npm run test:reports, npm run build and npm run test:privacy passed. Seven static unit tests passed and three Linux tests skipped across boundaries, consent and checkout. Four build assets passed. git diff --check and git diff --cached --check passed with Windows line-ending notices. Used PowerShell, Node, npm, Git and gh.
+
 TP-011R routing correction. The owner confirmed GPT-6 Luna for both dashboard tasks. GPT-6.1 Terra Medium was prompted. The end screenshot shows High only at that point. Per-task effort and model selection rationale are unconfirmed. Original excerpts and prior commits are preserved.
 
 **26 December 2026 · Stage 4. Linux D4 passed. Windows browser execution remains blocked.**

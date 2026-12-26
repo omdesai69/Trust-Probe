@@ -1,5 +1,7 @@
 # TrustProbe delivery plan
 
+**TP-011R · Stage 5 release testing.** Owner approved release checks, scoped corrections, release-branch pushes and contained Linux Actions. See [release evidence](evidence/README.md). Live Windows and cross-host parity are blocked. First-time usability, full accessibility review and hosted validation remain pending. Owner review required before TP-012. Dashboard follow-up below is historical.
+
 TP-011R routing correction. The owner confirmed GPT-6 Luna for both dashboard tasks. GPT-6.1 Terra Medium was prompted. The end screenshot shows High only at that point. Per-task effort and model selection rationale are unconfirmed. Original excerpts and prior commits are preserved.
 
 **TP-011 follow-up · Stage 4 — Dashboard presentation · 26 December 2026.** Target submission readiness by **31 December 2026**, not a confirmed deadline. [Requirements and acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria) govern release. This authorization covers the requested dashboard presentation fixes and checks only.
