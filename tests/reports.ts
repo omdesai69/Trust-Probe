@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { verify } from '../src/report.ts'
 import { stores } from '../src/scenario.ts'
@@ -15,6 +16,10 @@ function inspect() {
         gaps.length || !controls.metrics || !controls.cookie || !controls.storage ||
         JSON.stringify([outcome, findings]) !== JSON.stringify(expected)) throw Error()
     console.log(file, outcome, JSON.stringify({ controls, findings, gaps, facts }))
+    // Only the validated synthetic projection crosses CI. Match the original
+    // file digest when replaying it on a host without a browser.
+    const sha256 = createHash('sha256').update(source).digest('hex')
+    console.log('Verified observations', JSON.stringify({ id, sha256, observations: value.observations }))
   }
 }
 

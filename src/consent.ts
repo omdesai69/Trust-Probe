@@ -70,12 +70,15 @@ export function decide(traces: Trace[], support: 'top' | 'frame' = 'top') {
     if (!samples.length || samples[0].cookie || samples[0].storage || samples[0].until >= before) {
       gaps.push(journey + ':baseline')
     }
-    for (const cutoff of cutoffs) {
+    let previous = 0
+    for (const cutoff of new Set(cutoffs)) {
       // Paired samples with no intervening instrumented mutation prove state
       // through the split. A change across it is scored separately below.
-      if (!samples.some(s => s.until < cutoff) || !samples.some(s => s.at >= cutoff)) {
+      if (!samples.some(s => s.at >= previous && s.until <= cutoff && s.at < cutoff) ||
+          !samples.some(s => s.at >= cutoff)) {
         gaps.push(journey + ':sample')
       }
+      previous = cutoff
     }
     for (let i = 1; i < samples.length; i++) {
       const left = samples[i - 1]

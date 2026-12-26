@@ -5,6 +5,9 @@ import { stores, scenario, load, parse, origin } from '../src/scenario.ts'
 import { capture, permitted } from '../src/runner.ts'
 import { isolate, withBrowser } from '../src/host.ts'
 
+// Re-enter before registering tests so the parent never exits from an active test.
+if (process.platform === 'linux') isolate()
+
 test('only exact approved contracts and local paths', () => {
   for (const id of stores) assert.deepEqual(load('scenarios/' + id + '.json'), scenario(id))
   const plan = scenario(stores[0])
@@ -39,7 +42,6 @@ test('method, exact origin, route and navigation generation', () => {
 })
 
 test('contained stops and fresh reader', { skip: process.platform !== 'linux' }, async () => {
-  isolate()
   await withBrowser(async browser => {
     for (const variant of ['redirect', 'submit', 'external'] as const) {
       await assert.rejects(capture(browser, variant, 'reject'), /Journey blocked/)

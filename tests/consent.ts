@@ -8,6 +8,9 @@ import { isolate, withBrowser } from '../src/host.ts'
 import { report, verify } from '../src/report.ts'
 import type { Sample, Trace } from '../src/observe.ts'
 
+// Re-enter before registering tests so the parent never exits from an active test.
+if (process.platform === 'linux') isolate()
+
 function sample(at: number, present = false): Sample {
   return { at, until: at, cookie: present, storage: present }
 }
@@ -36,7 +39,7 @@ test('fixed splits, excluded endpoints, uncertainty and late completion', () => 
   assert.equal(decide(traces).outcome, 'no match within scope')
   assert.equal(decide(traces, 'frame').outcome, 'unsupported')
   for (const change of [{ click: 6000 }, { ack: 6000 }, { ack: null }, { gap: true },
-    { samples: [sample(2601)] }, { starts: [] }, { click: 999 }]) {
+    { samples: [sample(1), sample(2601)] }, { samples: [sample(2601)] }, { starts: [] }, { click: 999 }]) {
     assert.equal(decide([idle, accept, { ...reject, ...change }]).outcome, 'inconclusive')
   }
   reject.starts.push({ signal: 'metrics', at: 1600, end: 1800 })
@@ -53,7 +56,7 @@ test('decision writes, straddles and retained state for each signal', () => {
     assert.equal(transition(reject, key, sample(1500), sample(1700, true)), 'unknown')
     assert.equal(transition(reject, key, sample(1610), sample(1700, true)), 'post')
     assert.equal(transition(reject, key, sample(1500, true), sample(1700, true)), null)
-    reject.samples = [sample(1), sample(1500), sample(1700, true), sample(2600, true)]
+    reject.samples = [sample(1), sample(1000), sample(1400), sample(1500), sample(1700, true), sample(2600, true)]
     assert.equal(decide(traces).outcome, 'inconclusive')
     assert.deepEqual(decide(traces).findings, [])
     accept.samples.splice(1, 0, sample(990), sample(995))
@@ -81,7 +84,6 @@ test('reconstruct safe evidence and reject tampering', () => {
 })
 
 test('Linux observations against frozen labels', { skip: process.platform !== 'linux' }, async () => {
-  isolate()
   await withBrowser(async browser => {
     for (const variant of [...stores, 'early', 'decision', 'retained', 'broken', 'unsettled',
       'writes', 'late', 'silent'] as const) {
@@ -102,6 +104,14 @@ test('Linux observations against frozen labels', { skip: process.platform !== 'l
         assert.deepEqual([result.outcome, result.findings], label)
       }
       if (variant === 'decision') {
+        // Replay the same browser observations after losing the decision samples.
+        const reject = traces[2]
+        const crossing = reject.samples.filter(s => s.at < reject.click! || s.at >= reject.ack!)
+        const partial = decide([traces[0], traces[1], { ...reject, samples: crossing }])
+        assert.equal(partial.outcome, 'inconclusive')
+        assert.deepEqual(partial.findings, [])
+        assert.ok(partial.gaps.includes('reject:unknown:cookie'))
+        assert.ok(partial.gaps.includes('reject:unknown:storage'))
         assert.deepEqual(result.facts.filter(f => f.journey === 'reject').map(f => f.phase), ['decision', 'decision'])
       }
       if (variant === 'retained') assert.deepEqual(result.controls, { metrics: true, cookie: false, storage: false })
