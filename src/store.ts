@@ -67,7 +67,7 @@ export function fixture(binding: Store | Variant) {
   if (!Object.hasOwn(registry, binding)) throw Error('Unknown fixture')
   const config = registry[binding]
   return {
-    redirect: binding === 'redirect',
+    status: binding === 'redirect' ? 302 : 200,
     delay: !!config.delay,
     html: `<!doctype html><html lang="en"><meta charset="utf-8">
       <title>Consent preferences</title><h1>Lamp</h1>

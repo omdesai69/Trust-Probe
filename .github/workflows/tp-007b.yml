@@ -37,7 +37,7 @@ jobs:
         run: |
           npm run typecheck
           npm run test:boundaries
-          npm run test:consent
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
           node tests/reports.ts
+          npm run test:consent

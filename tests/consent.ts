@@ -90,7 +90,17 @@ test('Linux observations against frozen labels', { skip: process.platform !== 'l
       for (const journey of journeys) traces.push(await capture(browser, variant, journey))
       const result = decide(traces)
       const label = labels[(variant + '-v1') as keyof typeof labels] ?? labels[variant as keyof typeof labels]
-      if (label) assert.deepEqual([result.outcome, result.findings], label)
+      if (variant === 'early' || variant === 'retained') {
+        // These two labels name idle facts. The same page also loads before both clicks.
+        const idle = result.findings.filter(id => id.startsWith('idle:'))
+        assert.deepEqual([result.outcome, idle], label)
+        const signals = variant === 'early' ? ['metrics'] : ['cookie', 'storage']
+        assert.deepEqual(result.findings, [
+          ...idle, ...signals.map(s => 'accept:pre:' + s), ...signals.map(s => 'reject:pre:' + s)
+        ])
+      } else if (label) {
+        assert.deepEqual([result.outcome, result.findings], label)
+      }
       if (variant === 'decision') {
         assert.deepEqual(result.facts.filter(f => f.journey === 'reject').map(f => f.phase), ['decision', 'decision'])
       }

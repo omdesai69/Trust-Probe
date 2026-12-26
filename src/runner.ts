@@ -63,7 +63,7 @@ export async function capture(browser: Browser, binding: Store | Variant, journe
         }
         if (!loaded) {
           loaded = true
-          if (instance.redirect) throw Error('Blocked 302')
+          if (instance.status !== 200) throw Error('Blocked response')
           await route.fulfill({ contentType: 'text/html', body: instance.html,
             headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:38128; form-action 'none'; base-uri 'none'" } })
         } else {
