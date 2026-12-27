@@ -2,6 +2,8 @@
   "name": "trustprobe-poc-01",
   "private": true,
   "scripts": {
+    "check:consent": "node scripts/check-consent.ts",
+    "test:developer-consent": "node tests/developer-consent.ts",
     "check:extras": "node scripts/check-extras.ts",
     "test:extras": "node tests/extras.ts",
     "check:fees": "node scripts/check-fees.ts",

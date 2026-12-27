@@ -33,6 +33,76 @@ function clean(): Trace[] {
   })
 }
 
+test('invalid choices cannot supply post findings or controls, even with later activity', () => {
+  for (const [click, ack] of [[999, 1250], [6000, 6050], [6001, 6050],
+    [5999, 6000], [1400, 6001], [1400, null], [null, null]] as const) {
+    for (const journey of ['accept', 'reject'] as const) {
+      const traces = clean()
+      const path = traces.find(t => t.journey === journey)!
+      path.click = click
+      path.ack = ack
+      const at = (ack ?? 1600) + 100
+      path.starts = [path.starts[0], { signal: 'metrics', at, end: at + 50 }]
+      path.samples = [sample(1), sample(at - 50), sample(at, true)]
+      const result = decide(traces)
+      assert.equal(result.outcome, 'inconclusive')
+      assert.deepEqual(result.findings, [])
+      assert.ok(result.gaps.includes(journey + ':timing'))
+      for (const key of ['metrics', 'cookie', 'storage'] as const) {
+        assert.ok(result.gaps.includes(journey + ':unknown:' + key))
+        assert.equal(result.controls[key], journey === 'reject')
+      }
+    }
+  }
+})
+
+test('opening dispatch and final timely acknowledgment keep the original post window', () => {
+  for (const [click, ack] of [[1000, 1200], [1001, 1200], [5998, 5999]] as const) {
+    const traces = clean()
+    const [, accept, reject] = traces
+    for (const path of [accept, reject]) {
+      path.click = click
+      path.ack = ack
+      path.samples = [...new Set([1, 1000, click, ack, ack + 1, ack + 1000])]
+        .map(at => sample(at, path === accept && at > ack))
+      path.starts = [path.starts[0], { signal: 'metrics', at: ack + 1000, end: ack + 1010 }]
+    }
+    accept.starts.push({ signal: 'metrics', at: ack + 999, end: ack + 1010 })
+    const result = decide(traces)
+    assert.deepEqual(result.controls, { metrics: true, cookie: true, storage: true })
+    assert.deepEqual(result.gaps, [])
+    assert.equal(result.outcome, 'no match within scope')
+    reject.starts.push({ signal: 'metrics', at: ack + 999, end: ack + 1010 })
+    for (const s of reject.samples) s.cookie = s.storage = s.at > ack
+    assert.deepEqual(decide(traces).findings, ['reject:post:metrics', 'reject:post:cookie', 'reject:post:storage'])
+  }
+})
+
+test('early dispatch truncates pre-choice proof and preserves separate evidence', () => {
+  const traces = clean()
+  const [, accept, reject] = traces
+  reject.click = 999
+  for (const at of [999, 1000, 1600, 1700]) reject.starts.push({ signal: 'metrics', at, end: 2000 })
+  reject.samples = [sample(1), sample(998), sample(999, true)]
+  assert.equal(decide(traces).outcome, 'inconclusive')
+  reject.samples.splice(1, 0, sample(997, true))
+  reject.starts.push({ signal: 'metrics', at: 998, end: 2000 })
+  const result = decide(traces)
+  assert.deepEqual(result.findings, ['reject:pre:metrics', 'reject:pre:cookie', 'reject:pre:storage'])
+  assert.ok(result.gaps.includes('reject:timing'))
+  assert.equal(result.outcome, 'suspected issue')
+
+  accept.click = 999
+  const independent = decide([traces[0], accept, clean()[2]])
+  assert.equal(independent.outcome, 'inconclusive')
+  const validReject = clean()[2]
+  validReject.starts.push({ signal: 'metrics', at: 1700, end: 1800 })
+  const limited = decide([traces[0], accept, validReject])
+  assert.deepEqual(limited.findings, ['reject:post:metrics'])
+  assert.ok(limited.gaps.includes('accept:timing'))
+  assert.equal(limited.outcome, 'suspected issue')
+})
+
 test('fixed splits, excluded endpoints, uncertainty and late completion', () => {
   const traces = clean()
   const [idle, accept, reject] = traces

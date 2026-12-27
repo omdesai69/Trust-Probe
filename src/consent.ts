@@ -13,7 +13,7 @@ export function phase(t: Pick<Trace, 'journey' | 'click' | 'ack'>, at: number): 
   if (at < 0 || at >= horizon) return 'excluded'
   if (t.journey === 'idle') return 'idle'
   if (at < Math.min(before, t.click ?? before)) return 'pre'
-  if (t.click === null || t.click >= deadline) return 'unknown'
+  if (t.click === null || t.click < before || t.click >= deadline) return 'unknown'
   if (at < t.click) return 'delay'
   if (t.ack === null || t.ack < t.click || t.ack >= deadline) return 'unknown'
   if (at < t.ack) return 'decision'

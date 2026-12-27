@@ -92,7 +92,9 @@ function orderInput(name: Case) {
 
 const counts = () => ({ TP:0, FP:0, TN:0, FN:0, inconclusive:0, unsupported:0, attempts:0, failures:0 })
 const totals = { consent:counts(), pricing:counts(), basket:counts(), overall:counts() }
+const scored = { consent: [] as string[], pricing: [] as string[], basket: [] as string[] }
 function record(check: Exclude<keyof typeof totals,'overall'>, name:string, expected:string, actual:string, exact:boolean) {
+  scored[check].push(name)
   const issue = (code:string) => !['clean','gap','unsupported'].includes(code)
   for (const row of [totals[check], totals.overall]) {
     row.attempts++
@@ -146,6 +148,14 @@ async function suite(browser?: Browser) {
 
 if (live) await withBrowser(suite)
 else await suite()
+
+// Freeze identities independently of iteration. Equal totals can conceal a repeated pair.
+assert.deepEqual(scored.consent, ['FairKart', 'ShadyKart', 'early', 'decision', 'retained',
+  'broken', 'unsettled', 'silent', 'frame'])
+const expectedOrders = ['hidden', 'service', 'visible', 'delivery', 'warranty', 'selected', 'gift',
+  'bundle', 'visiblePlus', 'badSum', 'discount', 'currency', 'account']
+assert.deepEqual(scored.pricing, expectedOrders)
+assert.deepEqual(scored.basket, expectedOrders)
 const rate = (n:number,d:number) => d ? (100*n/d).toFixed(2)+'%' : 'unavailable'
 for (const [check,row] of Object.entries(totals)) {
   const { TP,FP,TN,FN,inconclusive,unsupported,attempts } = row

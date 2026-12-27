@@ -62,9 +62,9 @@ summary{cursor:pointer;padding:1rem 0;font-weight:600}summary:focus-visible{outl
 </style>`
 }
 
-// Shared by the two local writers. Only a checked result may supply report content.
-function output(kind: 'fees' | 'extras') {
-  const root = kind === 'fees' ? '.trustprobe-fees' : '.trustprobe-extras'
+// Shared by local writers. Only a checked result may supply report content.
+function output(kind: 'fees' | 'extras' | 'consent') {
+  const root = '.trustprobe-' + kind
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const info = lstatSync(root)
   if (!info.isDirectory() || info.isSymbolicLink()) throw Error()

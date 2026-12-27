@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "support": "top",
+  "traces": [
+    {
+      "journey": "idle",
+      "ready": 90,
+      "click": null,
+      "ack": null,
+      "gap": false,
+      "starts": [
+        { "signal": "health", "at": 20, "end": 40 }
+      ],
+      "samples": [
+        { "at": 0, "until": 0, "cookie": false, "storage": false },
+        { "at": 1000, "until": 1000, "cookie": false, "storage": false },
+        { "at": 6000, "until": 6000, "cookie": false, "storage": false },
+        { "at": 7000, "until": 7000, "cookie": false, "storage": false }
+      ]
+    },
+    {
+      "journey": "accept",
+      "ready": 90,
+      "click": 1100,
+      "ack": 1250,
+      "gap": false,
+      "starts": [
+        { "signal": "health", "at": 20, "end": 40 },
+        { "signal": "metrics", "at": 1370, "end": 1410 }
+      ],
+      "samples": [
+        { "at": 0, "until": 0, "cookie": false, "storage": false },
+        { "at": 1000, "until": 1000, "cookie": false, "storage": false },
+        { "at": 1100, "until": 1100, "cookie": false, "storage": false },
+        { "at": 1250, "until": 1250, "cookie": false, "storage": false },
+        { "at": 1350, "until": 1350, "cookie": false, "storage": false },
+        { "at": 1390, "until": 1390, "cookie": true, "storage": true },
+        { "at": 2250, "until": 2250, "cookie": true, "storage": true }
+      ]
+    },
+    {
+      "journey": "reject",
+      "ready": 90,
+      "click": 1100,
+      "ack": 1250,
+      "gap": false,
+      "starts": [
+        { "signal": "health", "at": 20, "end": 40 },
+        { "signal": "metrics", "at": 1370, "end": 1410 }
+      ],
+      "samples": [
+        { "at": 0, "until": 0, "cookie": false, "storage": false },
+        { "at": 1000, "until": 1000, "cookie": false, "storage": false },
+        { "at": 1100, "until": 1100, "cookie": false, "storage": false },
+        { "at": 1250, "until": 1250, "cookie": false, "storage": false },
+        { "at": 1350, "until": 1350, "cookie": false, "storage": false },
+        { "at": 1390, "until": 1390, "cookie": false, "storage": false },
+        { "at": 2250, "until": 2250, "cookie": false, "storage": false }
+      ]
+    }
+  ]
+}

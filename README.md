@@ -1,6 +1,10 @@
 # Trust-Probe
 Open-source behavioral privacy and dark pattern auditing tool
 
+## [Check synthetic consent offline](docs/consent.md)
+
+Run `npm run --silent check:consent -- examples/consent/after.json --report` to inspect three journeys and their acceptance controls.
+
 ## [Use TrustProbe with your own checkout test](docs/fees.md)
 
 Check for a paid option added without an observed choice. [Run the paid-extra example and verify the fix](docs/extras.md) with two fresh synthetic journeys. Try `npm run --silent check:extras -- examples/extras/default.json --report` from the source root.
