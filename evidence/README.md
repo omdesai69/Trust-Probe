@@ -1,5 +1,20 @@
 # TrustProbe evidence log
 
+## TP-019R · Local Linux validation preparation
+
+Owner authorized “the smallest necessary local workflow change” and “Stop before any remote action”. After `git diff --cached --check`, committed the 23 scoped files on build/tp-019-paid-extras at 65737850995e01283689be4f3cd8e4428a906313. Verified empty porcelain status, then `git switch -c validation/tp-019-paid-extras 65737850995e01283689be4f3cd8e4428a906313`. The local workflow adds that exact push ref, runs `npm run test:extras` then `node tests/extras-browser.ts` after D4, and shares the unchanged fee and Linux regression commands with the earlier validation branch. Only the new branch gets the additional step.
+
+Local PASS. Node inline using existing Playwright core utilsBundle.yaml.parse compared parsed workflow to git show HEAD:.github/workflows/tp-007b.yml after reversing only the three intended changes. Git Bash bash -n passed on all run blocks. Stubbed npm and node in the extracted Bash step using the four rows below and synthetic launcher messages. Initial mutation used a nonexistent label on the first row and left it intact. Corrected the harness to mutate default. Final 11/11 checks passed including missing, duplicate, additional, reordered, skipped, wrong price, wrong verdict, wrong shop and propagated exits 17 and 23. Git diff --check passed. No actionlint available. Local syntax and simulated output only.
+
+| Layout | Action | Expected outcome | Cart delta | Review delta | Attributed paise |
+| --- | --- | --- | ---: | ---: | ---: |
+| print | default | suspected issue | 2500 | 2500 | 2500 |
+| print | opt-in | no match within scope | 2500 | 2500 | 0 |
+| trail | default | suspected issue | 4175 | 4175 | 4175 |
+| trail | opt-in | no match within scope | 4175 | 4175 | 0 |
+
+Browser rows are expectations. D4, eight new Linux journeys, fee browser repetitions, Linux catalog, fresh audits and CI NOT RUN. No push authorized. Owner review required before one exact push and automatic run. No run link available.
+
 ## TP-019R · Independent offline review
 
 Owner requested “Look for false positives and false negatives” and authorized conditional local checkpoints only. The first review stopped on a mistaken visual SHA comparison before edits. On “verify the comparison directly”, trimmed `git rev-parse --verify HEAD` equaled the supplied 40-character TP-018C value (both lengths 40). Verified origin, branch, log, status -uall, cached and working diffs and all new files. Earlier TP-019 settings remain unknown. Owner supplied Codex Desktop, GPT-6.2 Sol, High for this review. Selection rationale and token counts unavailable.

@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras']
 permissions:
   contents: read
 jobs:
@@ -32,8 +32,26 @@ jobs:
           raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
           '
 
+      - name: Validate paired paid extras
+        if: success() && github.ref == 'refs/heads/validation/tp-019-paid-extras'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run test:extras
+          # Layout, action, outcome, cart delta, review delta, attribution (paise).
+          expected='print default suspected issue 2500 2500 2500
+          print opt-in no match within scope 2500 2500 0
+          trail default suspected issue 4175 4175 4175
+          trail opt-in no match within scope 4175 4175 0'
+          actual=$(node tests/extras-browser.ts | sed -E '/^(wrapper ok [A-Za-z0-9_-]+|wrapper attempt exec|Playwright connected|pre-exec passed: local descriptors only, parent\/child TCP and UDP denied v4\/v6|Chromium [0-9.]+ pipe control)$/d')
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Paid-extra results differ from the four required cases"
+            exit 1
+          fi
+          printf '%s\n' "$actual"
+
       - name: Validate developer fees and Linux regressions
-        if: success() && github.ref == 'refs/heads/validation/tp-017-fees'
+        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras')
         shell: bash
         run: |
           set -euo pipefail
