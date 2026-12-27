@@ -28,11 +28,15 @@ export function offline(fields: Record<string, string | null>) {
   })
 }
 
-export async function replay(notice: string | null) {
+export async function capture(notice: string | null) {
   const screens = journal(notice)
-  return inspect({
+  return {
     product: await offline(screens.product),
     cart: await offline(screens.cart),
     review: await offline(screens.review)
-  })
+  }
+}
+
+export async function replay(notice: string | null) {
+  return inspect(await capture(notice))
 }

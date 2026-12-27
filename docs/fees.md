@@ -2,6 +2,18 @@
 
 This offline prototype checks one fixed mandatory handling fee using developer-supplied evidence. Your authorized synthetic test owns the page, actions and coverage. The checker trusts that mapping. It cannot verify an entire site, detect omitted UI, assess intent or decide legality.
 
+## Save your fee check
+
+1. From the source root with Node 24.22.3 and npm, choose a relative local v1 file from your authorized synthetic test. Try the mug below first. No dependencies or server needed for this check.
+2. Run `npm run --silent check:fees -- examples/fees/upfront.json --report`. Replace the example argument with your own evidence to check your checkout. Omit `--report` for ordinary stdout only.
+3. Open **only the path printed by this run** in your file manager. Each successful write creates `.trustprobe-fees/run-XXXXXX/report.html` and `result.json` under the working directory. The folder is ignored here. In your own repository ignore `.trustprobe-fees/` too. Keep both files local. No browser opens automatically.
+4. Compare **First observed** with **First charged** and inspect the three receipts. For the mug, ₹12.50 appears on product and enters the total at review. An empty inspected notice region differs from an unknown one. A suspected issue calls for earlier disclosure. For missing coverage, recapture the indicated region before drawing a conclusion.
+5. Fix the checkout, recapture product, cart and review through the same test, and repeat step 2. Compare the fresh pair with the previous pair. Rechecking old evidence only replays the old result.
+
+The CLI keeps its JSON on stdout and prints a fresh relative HTML location to stderr after both writes. Exit 0 means no match within scope, 1 suspected issue and 2 inconclusive, unsupported, invalid or unable to save. Inconclusive and unsupported checks generate explanations. Unsupported checks omit the INR receipts. Invalid input and write failures print no report location. Check the new result and permissions, and never select a previous folder as a fallback.
+
+The portable HTML includes the paired JSON under a keyboard-accessible disclosure. JSON v1 stores the fee rule ID, source, supported scope, limits, checker `result`, action and rerun guidance. Amounts are integer paise. The review change is the displayed review total minus the product total, even when the arithmetic is disputed. Only one fixed fee is evaluated. The files omit item tokens, page text, paths, browser state and screenshots. The recorded dashboard is independent of this workflow.
+
 ## Try a separate checkout offline
 
 Run `node tests/developer.ts` from the repository root with Node 24.22.3. It tests both shops and creates a separate temporary consumer. To see the results yourself, run this PowerShell block from the root. No install, browser or network needed.
@@ -10,14 +22,29 @@ Run `node tests/developer.ts` from the repository root with Node 24.22.3. It tes
 node -v
 $trial = New-Item -Type Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 New-Item -ItemType Directory -Path "$trial/Trust-Probe/src" | Out-Null
-Copy-Item fees.ts,package.json "$trial/Trust-Probe"
+Copy-Item fees.ts,fee-report.ts,package.json "$trial/Trust-Probe"
 Copy-Item src/fees.ts "$trial/Trust-Probe/src"
 Copy-Item examples/consumer "$trial/consumer" -Recurse
 Push-Location "$trial/consumer"
-try { node run.ts } finally { Pop-Location }
+try { node run.ts --report } finally { Pop-Location }
 ```
 
-The [local public module](../fees.ts) loads from the sibling Trust-Probe folder. If the import fails, check the capitalization, both TypeScript paths and Node version. Keep the private consumer's package.json for ES modules.
+Open `$trial/consumer` in your file manager and follow each printed path there. The three reports appear in run order for the late notice, the fix and missing coverage. This offline demonstration finishes with 0 when all three replays complete, including the deliberately flagged and uncertain cases. Use the single-case CLI for a regression gate. Run `node run.ts` for the original console-only replay.
+
+The [local public module](../fees.ts) loads from the sibling Trust-Probe folder. If the import fails, check capitalization, copied files and Node version. Keep the private consumer's package.json for ES modules.
+
+In your own Node test, pass the same captured observations to [reportFees](../fee-report.ts) in place of the ordinary check. The helper calls the existing detector once. It accepts v1 observations, rejects precomputed verdicts and returns the result with a fresh relative directory or null. It uses the Node process working directory. No raw file export is needed.
+
+```ts
+import { evidence } from './checkout.ts'
+import { reportFees } from '../Trust-Probe/fee-report.ts'
+import assert from 'node:assert/strict'
+
+const { result, directory } = reportFees(evidence({ product, cart, review }))
+assert.ok(directory, result.reason)
+console.log(directory + '/report.html')
+assert.equal(result.outcome, 'no match within scope', result.next)
+```
 
 The ₹189.75 journal uses a separate checkout with individual fields. [run.ts](../examples/consumer/run.ts) changes only the product notice in [journal.ts](../examples/consumer/journal.ts). Each replay prints the reason and next step. Amounts below are paise.
 

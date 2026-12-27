@@ -12,6 +12,10 @@ export function observe(screen: Screen) {
   }, { label: 'Linen journal × 1', token: 'JOURNAL', noticePrefix: 'Required binding ' })
 }
 
+export function evidence(views: FeeInput['views']): FeeInput {
+  return { version: 1, currency: 'INR', quantity: 1, signedOut: true, fixedInputs: true, views }
+}
+
 export function inspect(views: FeeInput['views']) {
-  return checkFees({ version: 1, currency: 'INR', quantity: 1, signedOut: true, fixedInputs: true, views })
+  return checkFees(evidence(views))
 }

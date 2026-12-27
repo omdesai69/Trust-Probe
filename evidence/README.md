@@ -1,5 +1,106 @@
 # TrustProbe evidence log
 
+## TP-017 · OFFLINE ONLY · local owner review
+
+**Scope and gate.** Owner prompt excerpts “OFFLINE ONLY” and “node tests/fees-browser.ts”. Owner authorized local validation, tests and evidence only. Read AGENTS, requirements, current guide, decisions, rules and tests. Checked `git remote -v`, `git status -sb -uall`, `git rev-parse HEAD refs/heads/build/tp-015-developer`, `git diff --cached --stat` and `git diff --check`. Expected omdesai69/Trust-Probe, `build/tp-016-developer-report`, TP-015 `e3bff507a43f413ab9e500a1782ba134f680f2cf`, empty index and 14 TP-016 paths agreed. The checkout already contained the reviewed TP-016 work. TP-017 adds only test coverage and these two evidence records. No checker, report, runner, dependency or workflow edits. Local review pending, no TP-017 commit or CI link.
+
+**Rehearsal.** Windows x64, PowerShell 7, Node v24.22.3, npm 11.19.1. Codex used Git, PowerShell, Node, npm, TypeScript, Vite and Python's standard HTML parser. Model, reasoning effort, routing rationale and token counts unknown. [Routing](model-routing.csv). Automated rehearsal only. No human trial. Used `git ls-files -c -o --exclude-standard`, new temporary directories, Copy-Item and Get-FileHash with reviewed pending files included. Excluded saved reports, dependencies, Git metadata, release and build output. Repeated with the final three test files included. The committed recorded snapshot is a build input. No saved result pairs were supplied.
+
+- Ran `npm run --silent check:fees -- examples/fees/upfront.json --report` from the fresh root. Exit 0, product disclosure, review charge, 1250 paise, total 33750. Also ran `npm run check:fees -- examples/fees/upfront.json`. For `Copy-Item examples/fees/upfront.json mine.json` followed by `npm run --silent check:fees -- mine.json` with product notices [], null and [1250], the observed codes were 1, 2 and 0. A separate control omitted the product base. Three `node scripts/check-fees.ts omitted.json --report` runs returned invalid, exit 2, zero paths or new pairs.
+- Executed the following developer-guide block using the documented sibling layout with no installed consumer packages or edits to internals.
+
+```powershell
+node -v
+$trial = New-Item -Type Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+New-Item -ItemType Directory -Path "$trial/Trust-Probe/src" | Out-Null
+Copy-Item fees.ts,fee-report.ts,package.json "$trial/Trust-Probe"
+Copy-Item src/fees.ts "$trial/Trust-Probe/src"
+Copy-Item examples/consumer "$trial/consumer" -Recurse
+Push-Location "$trial/consumer"
+try { node run.ts --report } finally { Pop-Location }
+```
+
+- All three journal reports were produced in order. Demo exit 0 represents completed replay. Ran `node run.ts` separately. Replaced the first empty notice in a temporary consumer script copy with the existing exact product notice and ran `node try-fix.ts`. The first result changed from suspected to clear with the same review receipt. Used the guide’s report/assertion snippet with `await capture(notice)` supplying the three views via `node --input-type=module`. Late, fixed and unknown returned **1, 0, 1** respectively. Both failures were the intended strict regression assertion after a report was written. A single assertion cannot distinguish an issue from incomplete coverage. Inspect outcome or use the CLI codes above.
+- Opened eight local HTML files as UTF-8 using Python `pathlib` and `html.parser` without launching a browser. One source mug and seven separate consumer runs. Each heading, three-stage layout, disclosed JSON and review total matched the corresponding result. No recorded store ID, seeded marker, item token, URL or external resource reference found. The first ad hoc parser used a relative URI then retained whitespace after closing tags. Resolving the file and resetting the active tag on close fixed the harness. Eight pairs passed. No visual, focus or keyboard result claimed for this revision.
+
+### Independent labels and observations
+
+`node tests/fee-readiness.ts` uses [test-owned labels](../tests/fee-controls.ts) declared separately from the check and [reads the actual CLI and files](../tests/fee-readiness.ts). Three synthetic layouts: mug receipt text, journal fields from a sibling consumer with an offline locator double, and a new tea tin with a key/value mapping designed independently of either shop. No DOM visibility claim. Each cell below is three new captures per layout, nine per row. Labels were fixed before execution. The same labels are reserved for the contained suite.
+
+| Condition | Expected outcome and exit | Observed | Mismatches |
+| --- | --- | ---: | ---: |
+| Review-only charge with empty earlier regions | suspected issue, 1 | 9 suspected | 0 |
+| Matching disclosure moved to product | no match within scope, 0 | 9 no match | 0 |
+| Unknown product region | inconclusive, 2 | 9 inconclusive | 0 |
+| No fee or notice | no match within scope, 0 | 9 no match | 0 |
+| Review sum short by one paise | inconclusive, 2 | 9 inconclusive | 0 |
+| Changing inputs declared | unsupported, 2 | 9 unsupported | 0 |
+
+**54 executions, 18 distinct combinations, zero label, code, evidence or repeat differences.** Within each combination all three HTML and JSON pairs were byte-identical in distinct folders. Supported observations produced 45 comparisons of three visible receipts each against independent expectations for base, fee, notice and total. Nine unsupported reports omitted the receipts. Checked stdout against JSON, the HTML answer, gap text and guidance. Counts for the labeled, decidable cases: 9 true positives, 18 true negatives, 0 false positives, 0 false negatives. Separately 18 inconclusive and 9 unsupported.
+
+**Sanitized excerpts in paise.** Product disclosure was the only field changed between late and fixed, verified by deep comparison. For all three shops first observed moved from review to product, first charged stayed review. Mug 32500 + 1250 = 33750, journal 18975 + 825 = 19800, tin 41000 + 1675 = 42675. Missing product notices stayed null with earliest known charge at review. Arithmetic controls showed 33749, 19799 and 42674. Changing-input scope was declared by the test, never inferred from a live shop.
+
+### Other Windows checks and blockers
+
+- `npm run test:fees` 6 passed, `node tests/developer.ts` 3 passed, `node tests/fee-report.ts` 4 passed, including forged result, no replacement, JSON parity and privacy cases. The guide and fee tests ran without package installation. No detector or setup correction was needed.
+- First `npm test` failed loading Playwright in the package-free copy. For broader repository checks only, exposed already installed node_modules by temporary junction. No downloads. `npm test` passed all 35 frozen rule cases with zero mismatches. Consent 3 positive, 3 negative, 2 uncertain, 1 unsupported. Pricing and basket each 2 positive, 7 negative, 2 uncertain, 2 unsupported. `npm run test:boundaries`, `npm run test:checkout`, `npm run test:consent` passed 2, 2 and 3 cases respectively and skipped one Linux test each. `npm run typecheck`, `npm run build` including snapshot verification, and `node tests/dashboard.ts` passed. Only temporary build output.
+- `npm run test:privacy` stopped with ENOENT on the required saved audit fixture. Full audit-report privacy remains blocked under the no-saved-reports condition. `npm run test:reports` also requires the two audit pairs. No archived pairs substituted. No TP-016 report mismatches found in the executed set.
+- **NOT RUN** D4, checkout capture (0 of 18), bundled live audits, browser rule replay, release repeatability, browser report, bundle and keyboard tests. Windows x64 lacks the approved contained Linux x64 profile. No uncontained browser launch, remote run, CI, publication, deployment or host change. No paid-extra expansion or consent changes. A developer must still confirm their own mandatory fee, mapping and notice-region coverage.
+
+### Workflow inspection and proposed Linux gate
+
+Read [the only workflow](../.github/workflows/tp-007b.yml) and package scripts locally. Its push allowlist is `[tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012']`. The current branch is excluded and uncommitted changes cannot appear in a push. No step calls `node tests/fees-browser.ts`. `npm run test:browser` invokes the frozen catalog via tests/accuracy.ts, gated to two older branches. No deploy, publish or artifact-upload step. It has contents read permission, disables persisted checkout credentials, downloads tools and the browser, installs packages on the runner, changes the launcher executable bit there, and runs D4. Existing build branches can run synthetic audits and write temporary reports and logs. Older release branches also have repeatability and packaging gates. No earlier run counts for this review.
+
+**Proposal only.** First review the exact local diff. For an already provisioned, authorized, non-root Ubuntu 24.04 x64 worker, use the existing D4 pins, Python 3, libseccomp2, executable launcher, required system libraries and default pinned shell cache. Fail closed on any D4 error. For hosted validation, use a new `validation/tp-017-fees` branch and only add that exact push filter and a branch-only step immediately after D4. A non-build branch avoids the product and release jobs. Retain all existing preparation, permissions and host controls. Scope is the reviewed 14 TP-016 paths plus tests/fee-controls.ts, tests/fee-readiness.ts, tests/fees-browser.ts, the two existing evidence files and the single proposed workflow hunk. No workflow edits made. Require separate owner approval to checkpoint the exact tree and workflow diff, then explicit approval for a push and the automatic CI run it triggers, including runner setup downloads. No release authorization implied.
+
+```sh
+set -e
+# Existing gate on a prepared host. In Actions reuse the existing step.
+timeout 90s python3 -I -c '
+import subprocess
+
+child = subprocess.run(["node", "experiments/tp-007b.cjs"], close_fds=True)
+raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
+'
+# Proposed validation step only after the gate passes
+npm run typecheck
+npm run test:fees
+node tests/developer.ts
+node tests/fee-report.ts
+node tests/fee-readiness.ts
+for run in 1 2 3; do node tests/fees-browser.ts; done
+```
+
+Expect 18 isolated contexts per browser pass and compare the three outcome sequences. Browser coverage is synthetic. The journal and tin replace in-memory views. The mug exercises local clicks. For a broader approved contained audit replay use `npm run test:boundaries`, `npm run test:checkout`, `npm run test:consent`, `npm run audit -- scenarios/FairKart.json`, `npm run audit -- scenarios/ShadyKart.json`, `npm run test:reports`, `npm run build`, `npm run test:privacy` and `npm run test:browser`. Stop on a containment or authorization failure. Owner review is pending.
+
+**Review limit.** Current Windows environment is win32/x64 10.0.26300. Linux validation should use the exact existing containment profile. Node 24.22.3, npm 11.19.1, Playwright 1.65.2, matching headless shell revision 1255 and Ubuntu x64 are prerequisites. The gate is required even if an earlier revision ran successfully. No real integration result was inferred from fixture parsing. The contained browser tests include offline contexts and service-worker blocking. Checkout readiness for a new human developer is still unverified.
+
+## TP-016 · Developer fee report · local review
+
+**Final recheck.** Uppercasing the outcome label in CSS broke the static test's case-sensitive rendered-text comparison. Updated the expectation for the displayed case. `node tests/fee-report-static.ts` then passed all nine file and viewport combinations again. The underlying JSON outcomes retain their original spelling. Rechecked `node tests/fee-report.ts` (4/4), `npm run typecheck`, `git diff --check` and the ignored output location.
+
+**Owner checkpoint.** “I approve the reviewed, tested TP-015 developer-check changes for a local checkpoint within their recorded limits.” Verified the expected origin, build/tp-015-developer, TP-014 tip against both evidence files, empty index, unused destination and exactly 14 paths via `git remote -v`, `git status -sb -uall`, `git rev-parse`, `git branch --list`, `git diff` and file inspection. Before staging, the offline suites below, typecheck, build with snapshot verification, dashboard render and privacy passed in a temporary copy. Compared copied sources to the working files with Get-FileHash. Staged just the 14 reviewed paths by name, checked the staged path list and each blob with `git hash-object` and `git rev-parse :path`. Working and staged diff checks passed. Local TP-015 commit `e3bff507a43f413ab9e500a1782ba134f680f2cf` passed parent, clean-tree and `git show --check` checks before `git switch -c build/tp-016-developer-report e3bff507a43f413ab9e500a1782ba134f680f2cf`.
+
+**Brief and decision.** “Let a developer generate and open a readable report from the fee check they ran.” “Leave TP-016 uncommitted.” Used Codex, PowerShell, Git, Node 24.22.3, npm 11.19.1, TypeScript, Vite and static Playwright. Model, effort, selection rationale, usage totals, run URL and TP-016 SHA unknown. [Routing](model-routing.csv). Reused the checker result for one optional local pair and the separate consumer. A packaged demo has no source checkout or local evidence access. Guidance stays in the [developer guide](../docs/fees.md#save-your-fee-check). Existing detector, static dashboard and release remain separate.
+
+**Windows replay.** Copied current source into fresh temporary folders, using installed tools via junction and copied canonical report pairs for static checks. Verified the guide's separate PowerShell setup there. No packages installed in the consumer. `node run.ts --report` created three distinct offline pairs from the journal fields. `npm run --silent check:fees -- examples/fees/upfront.json --report` wrote the mug pair and returned 0. Below are allowlisted excerpts. Amounts in paise. Only the product region changed.
+
+| Capture | Product notice | First observed | First charged | Fee | Review total | Outcome |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| Mug | inspected empty | review | review | 1250 | 33750 | suspected issue |
+| Mug | 1250 | product | review | 1250 | 33750 | no match within scope |
+| Mug | unknown | review | review | 1250 | 33750 | inconclusive |
+| Journal | inspected empty | review | review | 825 | 19800 | suspected issue |
+| Journal | 825 | product | review | 825 | 19800 | no match within scope |
+| Journal | unknown | review | review | 825 | 19800 | inconclusive |
+
+**Verification.** All executed locally. Temporary build and package output only.
+
+- `npm run test:fees` 6/6 and `node tests/developer.ts` 3/3 at both checkpoints. `node tests/fee-report.ts` 4/4 checked CLI stdout parity and 0/1/2 codes, notices, arithmetic, disclosure text, no fee, unsupported currency, malformed and oversized input, duplicate fields, output collision, forged fields, seed exclusion, matching escaped JSON and the separate consumer. Initial tests exposed an import shadowed by a destructured field and an assertion comparing escaped text directly to JSON. Aliased the import and decoded entities in the test. Reruns passed.
+- `node tests/fee-report-static.ts` opened all three journal files offline in fresh Chromium contexts at 320, 390 and 1280 CSS pixels. Checked reflow, no secondary requests, Tab focus, Enter and Space, DOM JSON equality and receipt values. Separately rendered three sanitized mug variants with the local API, checked visible text for seed and path patterns and inspected the flagged screenshot. Synthetic data only. No manual user study.
+- `npm run typecheck` and strict standalone NodeNext checking of copied consumer run.ts passed. `npm test` 35 cases, zero failures. `npm run test:boundaries`, `npm run test:checkout`, `npm run test:consent` passed 2, 2 and 3 offline cases respectively, one contained case skipped in each. `npm run bundle` passed snapshot, build, reports, dashboard, privacy and static packaging. `npm run test:bundle` passed at seven widths. `git diff --check` passed.
+- **NOT RUN** contained Linux `node tests/fees-browser.ts`, contained audit cases, remote CI, human usability and screen-reader trials. Windows static file checks do not verify checkout capture. Owner review pending. No publication or deployment.
+
 ## TP-015 · Local developer review
 
 **Approval and base.** Owner approved the previewed TP-014 design. Owner corrected the short SHA and approved the full TP-013 base. Checked `git remote -v`, `git status -sb -uall`, `git rev-parse HEAD refs/heads/build/tp-013`, the review record, empty index and absent destination branch. All three references matched 2df41b11a816d42b9de92bf485b9dd4881fd1de7. Reviewed `git diff -U0` including the seven paths below. No untracked files at that gate.

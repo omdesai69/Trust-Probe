@@ -1,7 +1,8 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { checkFees, failure } from '../src/fees.ts'
+import { reportFees } from '../fee-report.ts'
 
-function run(args: string[]) {
+function run(args: string[], evaluate = checkFees) {
   const [file] = args
   if (args.length !== 1 || file.length > 240 || !/^[\w. /\\-]+\.json$/i.test(file) ||
       /^[\\/]/.test(file)) return failure('Supply one relative local .json path')
@@ -20,7 +21,7 @@ function run(args: string[]) {
       // before and after parsing so a second notices key cannot hide a gap.
       const members = (json: string) => json.match(/"(?:[^"\\]|\\.)*"\s*:/g)?.length ?? 0
       if (members(source) !== members(JSON.stringify(input))) return failure('Duplicate JSON fields')
-      return checkFees(input)
+      return evaluate(input)
     } finally {
       closeSync(fd)
     }
@@ -29,6 +30,12 @@ function run(args: string[]) {
   }
 }
 
-const result = run(process.argv.slice(2))
+const args = process.argv.slice(2)
+const reporting = args.at(-1) === '--report'
+const result = reporting ? run(args.slice(0, -1), input => {
+  const { result, directory } = reportFees(input)
+  if (directory) console.error('Open ' + directory + '/report.html')
+  return result
+}) : run(args)
 console.log(JSON.stringify(result, null, 2))
 process.exitCode = result.outcome === 'no match within scope' ? 0 : result.outcome === 'suspected issue' ? 1 : 2

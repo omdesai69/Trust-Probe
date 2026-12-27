@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
 import { isolate, withBrowser } from '../src/host.ts'
-import { checkFees, visible } from '../fees.ts'
+import { checkFees, visible, type FeeInput } from '../fees.ts'
 import { rmSync } from 'node:fs'
 import { consumer } from './consumer.ts'
-import { observations, pottery, readMug } from '../examples/fees/pottery.ts'
+import { observations, readMug } from '../examples/fees/pottery.ts'
+
+import { compare, journalScreens, mugScreens, parseTea, scope, stages, tea, variants, type Variant } from './fee-controls.ts'
 
 async function capture(page: Page, heading: string) {
   await page.getByRole('heading', { name: heading, exact: true }).waitFor({ state: 'visible' })
@@ -16,9 +18,8 @@ async function capture(page: Page, heading: string) {
   return readMug(text, await visible(region))
 }
 
-async function journey(page: Page, upfront: boolean, missingRegion: boolean) {
-  const screens = pottery(upfront)
-  if (missingRegion) screens[0] = screens[0].replace('<aside></aside>', '')
+async function journey(page: Page, variant: Variant) {
+  const screens = mugScreens(variant)
   await page.setContent(`<style>aside { min-height: 1em }</style>
     <main>${screens[0]}</main>
     <template>${screens[1]}</template><template>${screens[2]}</template>
@@ -39,11 +40,10 @@ async function journey(page: Page, upfront: boolean, missingRegion: boolean) {
   return observations({ product, cart, review })
 }
 
-async function stationery(page: Page, notice: string | null) {
-  const { root, journal, observe, inspect } = await consumer()
+async function stationery(page: Page, variant: Variant) {
+  const { root, journal, observe, evidence } = await consumer()
   try {
-    const screens = journal(notice)
-    const stages = ['product', 'cart', 'review'] as const
+    const screens = journalScreens(journal, variant)
     const views = {} as ReturnType<typeof observations>['views']
     for (const stage of stages) {
       // The synthetic test owns each transition and ends before submission.
@@ -59,23 +59,45 @@ async function stationery(page: Page, notice: string | null) {
       }, screens[stage])
       views[stage] = await observe(page)
     }
-    assert.equal(views.review.total, 19800)
-    assert.equal(views.review.handling, 825)
-    return inspect(views)
+    return evidence(views) as FeeInput
   } finally {
     rmSync(root, { recursive: true })
   }
 }
 
+async function tins(page: Page, variant: Variant) {
+  const views = {} as FeeInput['views']
+  for (const stage of stages) {
+    await page.setContent('<style>dd { min-height: 1em }</style><dl></dl>')
+    await page.locator('dl').evaluate((list, rows) => {
+      for (const [key, value] of rows) {
+        const title = document.createElement('dt')
+        const text = document.createElement('dd')
+        title.textContent = key
+        text.textContent = value
+        list.append(title, text)
+      }
+    }, tea(stage, variant))
+    const pairs: string[][] = []
+    const names = await page.locator('dt').all()
+    assert.equal(names.length, await page.locator('dd').count())
+    for (const [index, title] of names.entries()) {
+      const key = await visible(title)
+      const value = await visible(page.locator('dd').nth(index))
+      if (key && value !== null) pairs.push([key, value])
+    }
+    views[stage] = parseTea(pairs)
+  }
+  return { version: 1, currency: 'INR', quantity: 1, signedOut: true, fixedInputs: true, views } satisfies FeeInput
+}
+
 isolate()
 await withBrowser(async browser => {
-  const cases = [
-    [false, false, 'suspected issue'],
-    [true, false, 'no match within scope'],
-    [false, true, 'inconclusive']
-  ] as const
-  for (const shop of ['pottery', 'stationery']) {
-    for (const [upfront, missing, expected] of cases) {
+  for (const [shop, collect, base, fee] of [
+    ['mug', journey, 32500, 1250], ['journal', stationery, 18975, 825], ['tin', tins, 41000, 1675]
+  ] as const) {
+    let before: FeeInput | undefined
+    for (const variant of variants) {
       const context = await browser.newContext({ serviceWorkers: 'block', offline: true })
       try {
         let contacted = false
@@ -84,17 +106,17 @@ await withBrowser(async browser => {
           return route.abort()
         })
         const page = await context.newPage()
-        if (shop === 'stationery') {
-          const result = await stationery(page, missing ? null : upfront ? 'Required binding ₹8.25' : '')
-          assert.equal(result.outcome, expected)
-          assert.equal(contacted, false)
-          continue
-        }
-        const data = await journey(page, upfront, missing)
+        const data = scope(await collect(page, variant), variant)
         assert.equal(contacted, false)
-        assert.equal(data.views.review.total, 33750)
-        assert.deepEqual(data.views.product.notices, missing ? null : upfront ? [1250] : [])
-        assert.equal(checkFees(data).outcome, expected)
+        if (variant === 'late') before = structuredClone(data)
+        if (variant === 'upfront') {
+          assert(before)
+          before.views.product.notices = [fee]
+          assert.deepEqual(data, before)
+        }
+        const result = checkFees(data)
+        compare(variant, data, result, base, fee)
+        console.log(shop, variant, result.outcome)
       } finally {
         await context.close()
       }

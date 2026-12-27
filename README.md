@@ -3,6 +3,8 @@ Open-source behavioral privacy and dark pattern auditing tool
 
 ## [Use TrustProbe with your own checkout test](docs/fees.md)
 
+Save your result with `npm run --silent check:fees -- examples/fees/upfront.json --report`. Open the new local HTML file printed by the command. [Generate and compare offline reports](docs/fees.md#save-your-fee-check).
+
 Check when a mandatory handling fee appears using sanitized developer-supplied evidence. Run `npm run check:fees -- examples/fees/upfront.json` from the source checkout.
 
 Run `node tests/developer.ts` with Node 24.22.3 to try two offline checkouts. It runs a separate consumer in a temporary folder. The [quick start](docs/fees.md#try-a-separate-checkout-offline) shows how to map your own Playwright fields.
