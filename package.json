@@ -2,6 +2,8 @@
   "name": "trustprobe-poc-01",
   "private": true,
   "scripts": {
+    "check:extras": "node scripts/check-extras.ts",
+    "test:extras": "node tests/extras.ts",
     "check:fees": "node scripts/check-fees.ts",
     "test:fees": "node tests/fees.ts",
     "demo": "node release/demo.mjs",

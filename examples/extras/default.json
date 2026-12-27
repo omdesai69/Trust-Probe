@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "currency": "INR",
+  "signedOut": true,
+  "quantity": 1,
+  "fixedInputs": true,
+  "untouched": {
+    "fresh": true,
+    "initial": "on",
+    "actions": [
+      "add",
+      "review"
+    ],
+    "product": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 0,
+      "extra": "none",
+      "total": 45000
+    },
+    "cart": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 0,
+      "extra": {
+        "id": "WRAP",
+        "amount": 2500
+      },
+      "total": 47500
+    },
+    "removed": null,
+    "review": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 1500,
+      "extra": {
+        "id": "WRAP",
+        "amount": 2500
+      },
+      "total": 49000
+    }
+  },
+  "replay": {
+    "fresh": true,
+    "initial": "on",
+    "actions": [
+      "add",
+      "remove",
+      "review"
+    ],
+    "product": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 0,
+      "extra": "none",
+      "total": 45000
+    },
+    "cart": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 0,
+      "extra": {
+        "id": "WRAP",
+        "amount": 2500
+      },
+      "total": 47500
+    },
+    "removed": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 0,
+      "extra": "none",
+      "total": 45000
+    },
+    "review": {
+      "item": "PRINT",
+      "base": 45000,
+      "mandatory": 1500,
+      "extra": "none",
+      "total": 46500
+    }
+  }
+}

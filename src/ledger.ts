@@ -134,6 +134,12 @@ function price(views: View[]) {
 }
 
 function basket(base: Path, pair?: Path) {
+  return compareBasket(base, pair, base.initial === 'absent' ? 'protection' : 'warranty', ['add', 'confirm'])
+}
+
+// Both callers validate their own receipt schema and scope before comparing paths.
+export function compareBasket(base: Path, pair: Path | undefined,
+  optionId: string, cartSteps: ['add', 'confirm'] | ['add']) {
   const [product, cart, review] = base.views
   const extras = paid(cart)
   const result = (outcome: string, reason: string, drops: number[] = [], findings: Row[] = []) =>
@@ -144,12 +150,12 @@ function basket(base: Path, pair?: Path) {
     ? result(gap, 'missing matched path') : result(clean, 'no separate paid extra')
   if (pair.initial !== base.initial || !equal(pair.views[0], product)) return result(gap, 'different baseline')
   const removal = pair.mode === 'remove'
-  const expected = removal ? ['add', 'confirm', 'remove', 'review'] : ['select', 'add', 'confirm', 'review']
+  const expected = removal ? [...cartSteps, 'remove', 'review'] : ['select', ...cartSteps, 'review']
   const [otherCart, otherReview] = pair.views.slice(-2)
   if (!equal(pair.actions, expected) || (removal ? !equal(pair.views[1], cart) || base.initial === 'off' :
       base.initial !== 'off' || extras.length)) return result(gap, 'unverified choice')
   const item = removal ? extras[0] : paid(otherCart)[0]
-  if (!item || (base.initial === 'absent' ? item.id !== 'protection' : item.id !== 'warranty')) {
+  if (!item || item.id !== optionId) {
     return result(gap, 'unverified option')
   }
   const drops = []

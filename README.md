@@ -3,6 +3,8 @@ Open-source behavioral privacy and dark pattern auditing tool
 
 ## [Use TrustProbe with your own checkout test](docs/fees.md)
 
+Check for a paid option added without an observed choice. [Run the paid-extra example and verify the fix](docs/extras.md) with two fresh synthetic journeys. Try `npm run --silent check:extras -- examples/extras/default.json --report` from the source root.
+
 Save your result with `npm run --silent check:fees -- examples/fees/upfront.json --report`. Open the new local HTML file printed by the command. [Generate and compare offline reports](docs/fees.md#save-your-fee-check).
 
 Check when a mandatory handling fee appears using sanitized developer-supplied evidence. Run `npm run check:fees -- examples/fees/upfront.json` from the source checkout.

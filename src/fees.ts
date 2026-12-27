@@ -29,7 +29,7 @@ export function failure(reason: string) {
   return { outcome: 'invalid', reason, next: next.invalid } as const
 }
 
-function exact(value: unknown, keys: string) {
+export function exact(value: unknown, keys: string) {
   if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return false
   const fields = keys.split(' ')
   return Reflect.ownKeys(value).length === fields.length &&
@@ -39,7 +39,7 @@ function exact(value: unknown, keys: string) {
     })
 }
 
-function money(value: unknown) {
+export function money(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < 1e13
 }
 

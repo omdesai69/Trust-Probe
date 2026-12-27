@@ -39,6 +39,40 @@ function guidance(result: Result, input: FeeInput) {
   return result.next
 }
 
+const ink = {
+  'suspected issue': '#963615', 'no match within scope': '#245846',
+  inconclusive: '#765000', unsupported: '#504c68'
+}
+const header = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+`
+function style(color: string) {
+  return `<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,48px);max-width:1040px;background:#f8f7f2;color:#202522;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header,section,footer{padding:1.1rem 0;border-bottom:1px solid #c9cdc5}
+strong{color:${color};display:block;text-transform:uppercase;letter-spacing:.07em;font-size:.9rem;margin-bottom:.45rem}
+h1,h2,h3,p{margin:0 0 .65rem}h1{font-size:clamp(1.8rem,5vw,3.1rem);letter-spacing:-.04em;line-height:1.12}
+h2{font-size:1.3rem}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+article{background:white;border:1px solid #d4d8d1;border-radius:12px;padding:1rem}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.45rem}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+dt:last-of-type,dd:last-of-type{border-top:1px dashed #858d83;font-weight:700;padding-top:.6rem}
+summary{cursor:pointer;padding:1rem 0;font-weight:600}summary:focus-visible{outline:3px solid #155daa}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>`
+}
+
+// Shared by the two local writers. Only a checked result may supply report content.
+function output(kind: 'fees' | 'extras') {
+  const root = kind === 'fees' ? '.trustprobe-fees' : '.trustprobe-extras'
+  mkdirSync(root, { recursive: true, mode: 0o700 })
+  const info = lstatSync(root)
+  if (!info.isDirectory() || info.isSymbolicLink()) throw Error()
+  return mkdtempSync(root + '/run-')
+}
+
+export const portable = Object.freeze({ output, format, escape, header, style, ink: Object.freeze(ink), source })
+
 function documentFor(input: FeeInput, result: Result) {
   const action = guidance(result, input)
   const record = { version: 1, rule: 'mandatory-handling/1', source, scope, limits, result, action,
@@ -49,10 +83,6 @@ function documentFor(input: FeeInput, result: Result) {
     'no match within scope': 'No undisclosed increase found within scope',
     inconclusive: 'The evidence is incomplete or inconsistent',
     unsupported: 'This checkout is outside the supported scope'
-  }
-  const ink = {
-    'suspected issue': '#963615', 'no match within scope': '#245846',
-    inconclusive: '#765000', unsupported: '#504c68'
   }
   let summary = 'Disclosure and charges were not evaluated. No INR comparison is available.'
   let receipt = ''
@@ -75,22 +105,8 @@ function documentFor(input: FeeInput, result: Result) {
       A charge also counts as visible disclosure. Only charges enter the total.</p>
       <div>${rows.join('')}</div></section>`
   }
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(result.outcome)} · TrustProbe fee check</title>
-<style>
-*{box-sizing:border-box}body{margin:0 auto;padding:clamp(16px,4vw,48px);max-width:1040px;background:#f8f7f2;color:#202522;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
-header,section,footer{padding:1.1rem 0;border-bottom:1px solid #c9cdc5}
-strong{color:${ink[result.outcome]};display:block;text-transform:uppercase;letter-spacing:.07em;font-size:.9rem;margin-bottom:.45rem}
-h1,h2,h3,p{margin:0 0 .65rem}h1{font-size:clamp(1.8rem,5vw,3.1rem);letter-spacing:-.04em;line-height:1.12}
-h2{font-size:1.3rem}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
-article{background:white;border:1px solid #d4d8d1;border-radius:12px;padding:1rem}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.45rem}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-dt:last-of-type,dd:last-of-type{border-top:1px dashed #858d83;font-weight:700;padding-top:.6rem}
-summary{cursor:pointer;padding:1rem 0;font-weight:600}summary:focus-visible{outline:3px solid #155daa}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><main>
+  const html = `${header}<title>${escape(result.outcome)} · TrustProbe fee check</title>
+${style(ink[result.outcome])}</head><body><main>
 <header><p>TrustProbe · ${source}</p><strong>${escape(result.outcome)}</strong>
 <h1>${titles[result.outcome]}</h1><p>${escape(summary)}</p><p>${escape(result.reason)}.</p></header>
 ${receipt}
@@ -118,11 +134,7 @@ export function reportFees(input: unknown) {
   try {
     const { html, json } = documentFor(input as FeeInput, result)
     if (Buffer.byteLength(json) > 4096 || Buffer.byteLength(html) > 16384) throw Error()
-    const root = '.trustprobe-fees'
-    mkdirSync(root, { recursive: true, mode: 0o700 })
-    const info = lstatSync(root)
-    if (!info.isDirectory() || info.isSymbolicLink()) throw Error()
-    const directory = mkdtempSync(root + '/run-')
+    const directory = output('fees')
     writeFileSync(directory + '/result.json', json, { flag: 'wx', mode: 0o600 })
     writeFileSync(directory + '/report.html', html, { flag: 'wx', mode: 0o600 })
     return { result, directory }

@@ -159,3 +159,4 @@ vite.config.ts.timestamp-*
 /reports/
 /release/
 .trustprobe-fees/
+.trustprobe-extras/
