@@ -1,5 +1,25 @@
 # TrustProbe evidence log
 
+## TP-018C · Owner acceptance of contained developer fee validation
+
+**Decision.** Owner approved the exact validation push and one automatic run in TP-018B, then “I accept TP-018B within its explicitly tested scope.” Local evidence checkpoint only. This supersedes TP-018's pending Linux status for the tested revision. Earlier entries describe their original execution limits.
+
+**Verification.** `git status -sb -uall`, `git remote -v`, `git rev-parse HEAD` and `git ls-remote --heads origin refs/heads/validation/tp-017-fees` matched the reviewed origin and clean validation/tp-017-fees at [b3e8d39e54311b873d7f5d4b965f29b035dbc896](https://github.com/omdesai69/Trust-Probe/commit/b3e8d39e54311b873d7f5d4b965f29b035dbc896). GitHub read-only run and attempt jobs API plus a new retrieval of the [job log](https://github.com/omdesai69/Trust-Probe/actions/runs/52085609624/job/161052244566) verify [run 52085609624](https://github.com/omdesai69/Trust-Probe/actions/runs/52085609624), push, exact branch and SHA, attempt 1, success. Ubuntu 24.04 x64 with the pinned setup. D4 passed before validation. Parent and child TCP/UDP denied on IPv4 and IPv6, zero sentinel and replacement hits and one revoked pending request aborted. No new run.
+
+**Browser evidence.** Verified the exact order and distinct rows between each start and completion line against the fixed workflow list. Three layouts × six cases. The mug uses local clicks. The journal and tin use successive in-memory views. Earlier disclosure alone changed the late result while keeping the charge at review. Empty inspected regions, missing evidence, arithmetic contradictions, absence of a charge and varying declared inputs retained their separate meanings.
+
+| Contained pass | Distinct matched | Suspected | No match within scope | Inconclusive | Unsupported | Missing / skipped / mismatched |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 18 | 3 | 6 | 6 | 3 | 0 / 0 / 0 |
+| 2 | 18 | 3 | 6 | 6 | 3 | 0 / 0 / 0 |
+| 3 | 18 | 3 | 6 | 6 | 3 | 0 / 0 / 0 |
+
+**Separate denominators.** 54 browser executions across **18 distinct controlled cases**. Separately `node tests/fee-readiness.ts` logged 18 groups × 3 identical offline pairs, 54 offline executions. Neither count includes the other. Typecheck, 6 fee, 3 developer and 4 report tests passed. Linux boundary 3, checkout 3 and consent 4 passed without skips. The frozen rule and browser catalogs each had 35 attempts, 7 TP, 17 TN, 6 inconclusive, 5 unsupported and zero mismatches. These store regressions are separate from the developer fee matrix.
+
+**Freshness and limits.** The step required an absent reports directory. Both contained `npm run audit` commands completed with three no-matches for the first controlled store and three suspected findings for the second. `npm run test:reports`, dashboard render, snapshot verification, build, `npm run test:privacy` on four built files and final diff check passed. This resolves the clean-copy missing-fixture blocker for this run. Product checks and Release gates skipped by branch policy. No release packaging, artifact publication, deployment or new browser trials on Windows. Fixed synthetic INR handling observations only. Field mapping and complete action coverage still belong to the developer. No general accuracy, first-time human trial, legal or production-readiness claim. This run predates TP-019.
+
+**Session.** Codex used Git and PowerShell for the gate and the GitHub read API and log reader to count actual rows and verify outcomes. Model ID, reasoning effort, selection rationale and usage counts unknown. [Routing](model-routing.csv). No raw logs retained in Git.
+
 ## TP-018 · Local checkpoint and contained Linux preparation
 
 **Owner gate.** Owner accepted the two prior stages within “OFFLINE ONLY” limits and requested “a local checkpoint of the reviewed work” and a separate local branch change. Reviewed AGENTS, requirements, current decisions, TP-017 evidence and the complete working diff including the five untracked files. `git remote -v`, `git status -sb -uall`, `git rev-parse HEAD refs/heads/build/tp-015-developer`, `git diff --cached --stat` and `git branch --list validation/tp-017-fees` confirmed the expected origin, build/tp-016-developer-report, e3bff507a43f413ab9e500a1782ba134f680f2cf, empty index, 16 reviewed paths and unused local destination. The new approval permits only local preparation.
