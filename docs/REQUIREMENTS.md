@@ -35,6 +35,8 @@ The proposed differentiator is a local regression workflow that combines consent
 
 ## MVP scope and non-goals
 
+**TP-013 local prototype.** The owner separately authorized offline FR-04 analysis of developer-supplied synthetic observations for one fixed handling fee. [Format and limits](fees.md). Browser permissions and release gates still apply.
+
 **P0** is the proposed release scope. Start with one desktop Chromium configuration, one locale and currency (proposed `en-IN` and `INR`), top-level consent controls, and one signed-out, single-item checkout. Under the TP-006 owner decision, bundled and compatible user-owned synthetic stores must use the [runner-controlled adapter](../ARCHITECTURE.md#scenario-and-execution-boundary). Independently listening services and remote targets are unsupported in the MVP.
 
 To adapt an owned store, wrap synthetic handlers and assets in a reviewed in-process factory with fresh state per context. Register the approved revision, virtual loopback origin, in-memory routes and action map. Reference the alias in a declarative scenario with markers, inputs, windows and signal definitions. Keep detector code unchanged. Keep expected answers outside the adapter, pages and scenario. Only the independent evaluator compares frozen predictions with those labels.

@@ -1,5 +1,21 @@
 # TrustProbe evidence log
 
+## TP-013 · Offline fee prototype · accepted offline only
+
+Owner accepted only the offline prototype and authorized this local checkpoint. Rechecked the 12 intended paths, `npm run test:fees` (6/6), `npm run --silent check:fees -- examples/fees/upfront.json` (no match within scope), `npm run snapshot:verify` and Git whitespace checks. Playwright NOT RUN. The earlier commands below describe the original prototype session.
+
+Owner attachment excerpts (sanitized) include “a developer supplies sanitized observations from their own authorized synthetic checkout test” and “Changing the disclosure on that checkout, not a label in the evidence, must change the result.” Local prototype and host-limited tests only. Codex used PowerShell, Git, Node 24.22.3, npm and TypeScript. [Routing](model-routing.csv) records missing session settings. Commit identified at the next checkpoint. No CI run.
+
+Before edits, `git status --porcelain -uall` was empty. `git remote -v` matched the requirements baseline omdesai69/Trust-Probe. `git branch -avv`, `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` tied build/tp-012, main and remote main to ee61ec59f8048c1dad46b57d301e3ebf1fd47a12. Ran `git switch -c build/tp-013 main`. The existing capture translates named rows and the ledger validates lamp at 100000 paise before pricing. Kept the offline rule isolated to protect report replay. Four paired earlier-notice cases agree with the ledger. This subset requires complete regions through review and rejects conflicting notices even after charging. It excludes other pricing components.
+
+Windows offline verification, 2026-12-27 UTC
+
+- `npm run test:fees` passed 6/6. Static Clay Studio HTML extraction with a fixed mapper and independent assertions found a 1250-paise increase at review (suspected issue). Restoring the product disclosure cleared it (no match within scope). Both totals ended at 33750 paise. Null earlier coverage was inconclusive. Tested cart persistence, no charge, conflicts, invalid input, unsupported currency, bounded CLI errors and parity. Added duplicate-field rejection because JSON parsing otherwise loses earlier values.
+- In a fresh temporary source subset without node_modules, `npm run check:fees -- examples/fees/upfront.json` exited 0 and `npm run test:fees` passed 6/6. Repeated `npm run --silent check:fees -- mine.json` with product notices [], null and [1250] produced suspected issue (1), inconclusive (2), no match within scope (0). Automated rehearsal only.
+- `npm run typecheck` initially failed after new assertions accessed evidence on potentially invalid results. Preserved literal outcomes for narrowing and reran successfully, including the Playwright example. `node_modules/.bin/tsc.cmd --noEmit --module nodenext --target es2024 --strict --allowImportingTsExtensions scripts/check-fees.ts` passed separately.
+- `npm run test:checkout` and `npm run test:boundaries` each passed two with one Linux skip. `npm test` matched 35/35 rules. `npm run test:reports` passed both existing pairs and static dashboard rendering. `npm run snapshot:verify` passed. `git diff --check` passed.
+- **Browser verification NOT RUN.** This Windows checkout lacks the approved contained Linux execution profile. [Playwright example](../tests/fees-browser.ts) awaits that verification. No human trial, remote CI, release change or publication. Owner subsequently accepted offline scope only.
+
 ## TP-012 final automated review
 
 Owner skipped personal manual testing and authorized fixes, local release checks, branch commits, pushes and contained Linux CI. See [prompt sources](prompts.md), [routing](model-routing.csv), [owner checklist](../docs/SUBMISSION.md) and [dependency notices](../docs/NOTICES.md). Git and GitHub CLI tied the clean build/tp-012 checkout to the successful TP-012 base at 7318c8ad9799bc05449ba662a677121394524a29. Node checked source integrity and served the package. PowerShell inspected status and compared allowlisted files. Playwright and Chromium checked the UI and accessibility tree on Linux. No additional model, effort or independent setting rationale was supplied for the preview or final QA. Earlier telemetry gaps remain open.
