@@ -1,5 +1,20 @@
 # TrustProbe evidence log
 
+## TP-019C · Recorded results
+
+Owner accepted TP-019B “within its tested synthetic scope” and authorized local evidence and TP-020 only. Read-only gh run view 52128638619 --json headSha,conclusion,jobs and gh run view 52128638619 --job 161189996435 --log verified [successful Linux job](https://github.com/omdesai69/Trust-Probe/actions/runs/52128638619/job/161189996435) and checkout [24f8835dfdff13177c071dad9f3b740fa60dfb06](https://github.com/omdesai69/Trust-Probe/commit/24f8835dfdff13177c071dad9f3b740fa60dfb06). git rev-parse HEAD and git ls-remote origin matched the supplied full ID on the clean validation branch. D4 passed before paired paid extras, including parent and child IPv4/IPv6 TCP and UDP denial.
+
+Actual stdout from node tests/extras-browser.ts (four pairs, eight fresh journeys, cart drop / review drop / attributed paise):
+
+    print default suspected issue 2500 2500 2500
+    print opt-in no match within scope 2500 2500 0
+    trail default suspected issue 4175 4175 4175
+    trail opt-in no match within scope 4175 4175 0
+
+Inferred from [review assertions](../tests/extras-browser.ts) and [fixture](../examples/extra-consumer/shops.ts), outside the printed columns, print postage 46500 − 45000 = 1500 and trail shipping 80025 − 78025 = 2000 persisted independently.
+
+Offline npm run test:extras passed four tests including 30 cases × 3 = 90 matrix executions. Separate fee CLI matrix 18 × 3 and fee browser 18 × 3 passed. Rule and browser regressions each scored 35 pairs (7 TP, 17 TN, 6 inconclusive, 5 unsupported, zero failures). Both store audits, report/dashboard checks, snapshot, build and privacy on four files passed. Product checks and Release gates skipped. Synthetic layouts only. No new CI or Windows browser run. TP-019B and checkpoint model, effort, selection rationale, time spent and tokens unknown. TP-019R settings apply only to review.
+
 ## TP-019R · Local Linux validation preparation
 
 Owner authorized “the smallest necessary local workflow change” and “Stop before any remote action”. After `git diff --cached --check`, committed the 23 scoped files on build/tp-019-paid-extras at 65737850995e01283689be4f3cd8e4428a906313. Verified empty porcelain status, then `git switch -c validation/tp-019-paid-extras 65737850995e01283689be4f3cd8e4428a906313`. The local workflow adds that exact push ref, runs `npm run test:extras` then `node tests/extras-browser.ts` after D4, and shares the unchanged fee and Linux regression commands with the earlier validation branch. Only the new branch gets the additional step.
