@@ -1,6 +1,6 @@
 const stages = ['product', 'cart', 'review'] as const
 type Stage = typeof stages[number]
-type Observation = {
+export type Observation = {
   item: string
   base: number
   handling: number | null

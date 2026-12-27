@@ -2,6 +2,33 @@
 
 This offline prototype checks one fixed mandatory handling fee using developer-supplied evidence. Your authorized synthetic test owns the page, actions and coverage. The checker trusts that mapping. It cannot verify an entire site, detect omitted UI, assess intent or decide legality.
 
+## Try a separate checkout offline
+
+Run `node tests/developer.ts` from the repository root with Node 24.22.3. It tests both shops and creates a separate temporary consumer. To see the results yourself, run this PowerShell block from the root. No install, browser or network needed.
+
+```powershell
+node -v
+$trial = New-Item -Type Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+New-Item -ItemType Directory -Path "$trial/Trust-Probe/src" | Out-Null
+Copy-Item fees.ts,package.json "$trial/Trust-Probe"
+Copy-Item src/fees.ts "$trial/Trust-Probe/src"
+Copy-Item examples/consumer "$trial/consumer" -Recurse
+Push-Location "$trial/consumer"
+try { node run.ts } finally { Pop-Location }
+```
+
+The [local public module](../fees.ts) loads from the sibling Trust-Probe folder. If the import fails, check the capitalization, both TypeScript paths and Node version. Keep the private consumer's package.json for ES modules.
+
+The ₹189.75 journal uses a separate checkout with individual fields. [run.ts](../examples/consumer/run.ts) changes only the product notice in [journal.ts](../examples/consumer/journal.ts). Each replay prints the reason and next step. Amounts below are paise.
+
+| Product terms | outcome | firstObserved | firstCharged | amount | total |
+| --- | --- | --- | --- | ---: | ---: |
+| Inspected, empty | suspected issue | review | review | 825 | 19800 |
+| Required binding ₹8.25 | no match within scope | product | review | 825 | 19800 |
+| Missing | inconclusive | review | review | 825 | 19800 |
+
+To try the fix yourself, change the first empty string in the copied `run.ts` to `'Required binding ₹8.25'` and rerun `node run.ts` from that consumer. The disclosure now precedes the same review charge. The demo prints all cases. Use the CLI below for single-case exit codes.
+
 ## Run a regression in a source checkout
 
 Use Node 24.22.3 and npm from the repository root. These two commands work offline without installing packages.
@@ -23,23 +50,29 @@ For a quick CLI replay, copy [upfront.json](../examples/fees/upfront.json) to a 
 
 ## Map your test once
 
-Use the [Playwright journey and capture](../tests/fees-browser.ts) and [text mapper](../examples/fees/pottery.ts) as examples. Replace the selectors, actions, synthetic token and strict price parsing in your test. Keep the same mapper, scope and expected result across reruns. Change your checkout disclosure and recapture. Stop at review before any order action.
+Copy [checkout.ts](../examples/consumer/checkout.ts) into your own test folder beside Trust-Probe as above. In `observe`, replace `#selection` (item and quantity), `#unit` (base), `#binding` (fee or explicit — for no fee), `#payable` (independent total) and `#terms` (complete notice region). Set the visible label, synthetic token and notice prefix including its trailing space. Confirm the scope in `inspect`. Keep the mapping fixed across reruns.
+
+Your existing test owns the isolated page and actions. Wait for settled views. Stop before submission. Use only reviewed synthetic in-memory fixtures under the approved Linux profile. See the [contained test](../tests/fees-browser.ts) for both layouts.
 
 ```ts
-import { checkFees } from './src/fees.ts'
+import { observe, inspect } from './checkout.ts'
 import assert from 'node:assert/strict'
 
-// In your existing test, capture each view after it settles.
-const result = checkFees({
-  version: 1, currency: 'INR', signedOut: true, quantity: 1, fixedInputs: true,
-  views: { product, cart, review }
-})
+const product = await observe(page)
+// Your test adds the item and waits for cart.
+const cart = await observe(page)
+// Your test opens and waits for pre-order review.
+const review = await observe(page)
+const result = inspect({ product, cart, review })
+console.log(result)
 assert.equal(result.outcome, 'no match within scope', result.next)
 ```
+
+Use one visible, dedicated plain-text element per field. Verify full coverage without clipping, overlays or hidden styling. The helper checks uniqueness, Playwright visibility and agreement between rendered text and text content. An inspected empty notice box needs nonzero dimensions. Missing, hidden, duplicated or unreadable notices give unknown coverage. A missing item, fee line region or price stops capture. Check selectors, stage readiness and exact ₹0.00 formatting without grouping. Never substitute zero. For combined receipts, split verified lines as in [pottery](../examples/fees/pottery.ts) and call `readFees`. For existing v1 objects import `checkFees` from the same public module.
 
 - Confirm one signed-out synthetic item, quantity one, INR throughout. Hold destination, shipping and other inputs fixed. Exclude taxes, discounts, extras, other charges and conditional fees. Set `fixedInputs` false for changing conditions. Stop if you cannot isolate this case.
 - At each stage verify the same visible item and map it to a stable synthetic token (uppercase letter followed by up to 23 uppercase letters, digits or hyphens). Read `base` from the item line, `handling` from the mandatory fee line or `null` for verified absence, and `total` independently from the displayed sum. Use integer paise below 10¹³, with positive base and fee. Stop on unreadable lines.
 - Record disclosure regions separately. Use `[1250]` for an exact ₹12.50 notice, `[]` for inspected and empty, `null` for unknown coverage. Never count a notice as a charge. In output, notice 0 means inspected and empty. Supply only the example fields. Keep personal data, URLs, sessions, raw text and expected results out of inputs.
 - The fee must explain the full increase and persist through review. An earlier matching notice explains it. A notice at the increase is too late. No fee or a fee already itemized at product also clears this check. Missing regions at **any** stage, contradictory notices, changing items or unreconciled totals are inconclusive. This is stricter than the bundled ledger's earlier-region requirement.
 
-Windows supports offline checks only. For the optional in-memory integration, use only the [approved contained Linux setup](../README.md#run-both-synthetic-audits-on-contained-linux) with its pinned shell and D4 prerequisites, then run `node tests/fees-browser.ts`. It uses fresh offline contexts and in-memory content. The offline tests exercise static markup only. Browser verification is pending.
+Windows supports offline checks only. For the optional in-memory integration, use only the [approved contained Linux setup](../README.md#run-both-synthetic-audits-on-contained-linux) with Playwright 1.65.2, its pinned shell and D4 prerequisites, then run `node tests/fees-browser.ts`. It uses fresh offline contexts and in-memory content. The offline examples use receipt text and a locator double. Browser verification is pending.

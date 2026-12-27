@@ -5,6 +5,8 @@ Open-source behavioral privacy and dark pattern auditing tool
 
 Check when a mandatory handling fee appears using sanitized developer-supplied evidence. Run `npm run check:fees -- examples/fees/upfront.json` from the source checkout.
 
+Run `node tests/developer.ts` with Node 24.22.3 to try two offline checkouts. It runs a separate consumer in a temporary folder. The [quick start](docs/fees.md#try-a-separate-checkout-offline) shows how to map your own Playwright fields.
+
 ## Try the recorded demo
 
 With Node 24.22.3, run `node demo.mjs` inside the extracted `release` directory. Open <http://127.0.0.1:4173/Trust-Probe/>. Stop with Ctrl+C. For offline use, open `Trust-Probe/FairKart.html` and `Trust-Probe/ShadyKart.html` directly. The dashboard needs the local server. Both HTML reports work without Node.
