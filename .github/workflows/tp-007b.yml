@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,53 @@ jobs:
           child = subprocess.run(["node", "experiments/tp-007b.cjs"], close_fds=True)
           raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
           '
+
+      - name: Validate developer fees and Linux regressions
+        if: success() && github.ref == 'refs/heads/validation/tp-017-fees'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run typecheck
+          npm run test:fees
+          node tests/developer.ts
+          node tests/fee-report.ts
+          node tests/fee-readiness.ts
+
+          # Freeze the full case list separately from the test's iteration and labels.
+          expected=$(
+            for shop in mug journal tin; do
+              echo "$shop late suspected issue"
+              echo "$shop upfront no match within scope"
+              echo "$shop missing inconclusive"
+              echo "$shop absent no match within scope"
+              echo "$shop arithmetic inconclusive"
+              echo "$shop varying unsupported"
+            done
+          )
+          for pass in 1 2 3; do
+            echo "Fee browser run $pass/3"
+            # Ignore only the shared launcher's diagnostics. Preserve the process status.
+            actual=$(node tests/fees-browser.ts | sed -E '/^(wrapper |Playwright connected$|pre-exec passed: |Chromium )/d')
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::Fee browser run $pass/3 did not match the required 18 cases"
+              exit 1
+            fi
+            printf '%s\n' "$actual"
+            echo "Fee browser run $pass/3 passed all 18 cases"
+          done
+
+          npm test
+          npm run test:boundaries
+          npm run test:checkout
+          npm run test:consent
+          npm run test:browser
+          test ! -e reports
+          npm run audit -- scenarios/FairKart.json
+          npm run audit -- scenarios/ShadyKart.json
+          npm run test:reports
+          npm run build
+          npm run test:privacy
+          git diff --check
 
       - name: Product checks
         if: startsWith(github.ref, 'refs/heads/build/')
