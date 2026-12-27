@@ -13,6 +13,8 @@ The demo accepts a query such as `?utm_source=chatgpt.com` on the recorded URL. 
 
 ## Build the dashboard from source
 
+In the TP-014 source preview, use Product, Cart and Review to compare receipts. Remove protection replays a second recording at cart and review. Restore original returns to the first path. Choose any outcome under Evidence to open its observations and steps. For developers explains the separate offline check. The TP-012 archive predates these controls.
+
 The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
 
 On Windows PowerShell, with Node 24.22.3 and npm installed:

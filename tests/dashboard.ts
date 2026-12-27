@@ -34,9 +34,57 @@ assert.equal(formatInterval(1146.11, 1146.29), '1,146.1 ms → 1,146.3 ms')
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {
-  const { default: App } = await vite.ssrLoadModule('/src/dashboard/view.tsx')
+  const { default: App, recordedView, disclosure, protectionDelta } = await vite.ssrLoadModule('/src/dashboard/view.tsx')
   const markup = renderToStaticMarkup(React.createElement(App))
-  assert.equal((markup.match(/>Recorded results<\/h1>/g) ?? []).length, 1)
+  assert.equal((markup.match(/<h1\b/g) ?? []).length, 1)
+  assert(markup.includes(data.label))
+  assert(markup.includes('Same ₹49.50 fee.'))
+  const feeCommand = readFileSync('docs/fees.md', 'utf8').match(/^npm run check:fees -- .+$/m)![0]
+  assert(markup.includes(feeCommand))
+  for (const store of data.stores) {
+    for (const fact of store.checks.consent.facts) {
+      for (const time of [fact.from, fact.to]) {
+        if (String(time).split('.')[1]?.length > 4) assert(!markup.includes(String(time)))
+      }
+    }
+  }
+  assert.deepEqual(disclosure(fair), { stage: 'product', amount: 4950 })
+  assert.deepEqual(disclosure(shady), { stage: 'review', amount: 4950 })
+  const incomplete = structuredClone(shady)
+  incomplete.checkout[0].views[0].notices = null
+  assert.equal(disclosure(incomplete), null)
+  const mismatch = structuredClone(fair)
+  mismatch.checkout[0].views[0].notices[0].amount++
+  assert.equal(disclosure(mismatch), null)
+  const absent = structuredClone(shady)
+  absent.checkout[0].views.pop()
+  assert.equal(recordedView(absent, 'review', false), undefined)
+  assert.equal(disclosure(absent), null)
+  assert.equal(protectionDelta(absent), null)
+  const broken = structuredClone(shady)
+  broken.checkout[1].views[2].amount++
+  assert.equal(protectionDelta(broken), null)
+  for (const [i, stage] of ['product', 'cart', 'review'].entries()) {
+    for (const store of [fair, shady]) {
+      const view = recordedView(store, stage, false)
+      assert.deepEqual(view, store.checkout[0].views[i])
+      assert.equal(view.amount, view.lines.reduce((sum: number, row: any) => sum + row.amount, 0))
+      assert.deepEqual(recordedView(store, stage, true), store === fair ? view : removal.views[[0, 2, 3][i]])
+      assert.deepEqual(recordedView(store, stage, false), view)
+    }
+  }
+  const reject = shady.checks.consent.facts.find((f: any) => f.journey === 'reject')
+  assert(markup.includes('reject:post:metrics'))
+  assert(markup.includes(formatInterval(reject.from, reject.to) + ' on the document clock'))
+  assert(!markup.includes(formatInterval(reject.from, reject.to) + ' after'))
+  assert.equal((markup.match(/<details id=/g) ?? []).length, 6)
+  for (const store of data.stores) {
+    for (const key of Object.keys(store.checks)) {
+      const id = store.id + '-' + key
+      assert(markup.includes('href="#' + id + '-summary"'))
+      assert(markup.includes('<details id="' + id + '"'))
+    }
+  }
   const table = markup.slice(markup.indexOf('<table'), markup.indexOf('</table>'))
   for (const text of ['Consent signals', 'Mandatory pricing', 'Paid extras', 'No match within scope', 'Suspected issue']) {
     assert(table.includes(text), `verdict table omitted ${text}`)

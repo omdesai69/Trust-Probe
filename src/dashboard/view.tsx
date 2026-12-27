@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import snapshotsFile from '../data/recorded.json'
 import { formatInterval, outcomeLabel, outcomeTone, summarizeOutcomes } from './presentation'
 
@@ -24,38 +25,98 @@ const checkNames: CheckName[] = ['consent', 'pricing', 'basket']
 const checkLabels: Record<CheckName, string> = {
   consent: 'Consent signals', pricing: 'Mandatory pricing', basket: 'Paid extras',
 }
-const dollars = new Intl.NumberFormat('en-IN', {
+const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 2,
 })
-const money = (paise: number) => dollars.format(paise / 100)
+const money = (paise: number) => inr.format(paise / 100)
 
-function journey(store: Store) {
-  const path = store.checkout.find(item => item.mode === 'untouched')!
-  return path.views.map(view => ({ stage: view.stage, amount: view.amount }))
+type View = Store['checkout'][number]['views'][number]
+const stages = ['product', 'cart', 'review'] as const
+type Stage = typeof stages[number]
+const stageNames: Record<string, string> = { product: 'Product', cart: 'Cart', review: 'Review' }
+const lineNames: Record<string, string> = {
+  lamp: 'Desk lamp', delivery: 'Delivery', handling: 'Handling fee', protection: 'Protection',
 }
 
-function protectionDelta(store: Store) {
-  const removal = store.checkout.find(item => item.mode === 'remove')
-  if (!removal) return null
-  const untouched = store.checkout.find(item => item.mode === 'untouched')!
-  const beforeCart = removal.views.find(view => view.stage === 'cart')!
-  const afterCart = removal.views.filter(view => view.stage === 'cart').at(-1)!
-  const beforeReview = untouched.views.find(view => view.stage === 'review')!
-  const afterReview = removal.views.at(-1)!
-  return {
-    protection: beforeCart.lines.find(line => line.id === 'protection')?.amount ?? 0,
-    beforeCart: beforeCart.amount,
-    afterCart: afterCart.amount,
-    beforeReview: beforeReview.amount,
-    afterReview: afterReview.amount,
-    retained: afterReview.lines.find(line => line.id === 'handling')?.amount ?? 0,
+function original(store: Store) {
+  return store.checkout.find(path => path.mode === 'untouched')?.views ?? []
+}
+
+export function recordedView(store: Store, stage: Stage, removed: boolean) {
+  const replay = removed && stage !== 'product' && protectionDelta(store)
+  const views = replay ? store.checkout.find(path => path.mode === 'remove')?.views : original(store)
+  return views?.filter(view => view.stage === stage).at(-1)
+}
+
+function line(view: View | undefined, id: string) {
+  return view?.lines.find(row => row.id === id)?.amount
+}
+
+export function protectionDelta(store: Store) {
+  const removal = store.checkout.find(path => path.mode === 'remove')
+  const [beforeCart, afterCart] = removal?.views.filter(view => view.stage === 'cart') ?? []
+  const beforeReview = original(store).find(view => view.stage === 'review')
+  const afterReview = removal?.views.find(view => view.stage === 'review')
+  const originalCart = original(store).find(view => view.stage === 'cart')
+  const protection = line(beforeCart, 'protection')
+  const retained = line(afterReview, 'handling')
+  if (!beforeCart || !afterCart || !beforeReview || !afterReview || !protection || !retained ||
+      originalCart?.amount !== beforeCart.amount || line(originalCart, 'protection') !== protection ||
+      !removal?.actions.includes('remove') ||
+      beforeCart.amount - afterCart.amount !== protection || beforeReview.amount - afterReview.amount !== protection ||
+      line(beforeReview, 'handling') !== retained || line(beforeReview, 'protection') !== protection ||
+      line(afterCart, 'protection') !== undefined || line(afterReview, 'protection') !== undefined ||
+      !store.checks.basket.findings.some(f => f.id === 'protection' && f.amount === protection)) return null
+  return { protection, retained, beforeCart: beforeCart.amount, afterCart: afterCart.amount,
+    beforeReview: beforeReview.amount, afterReview: afterReview.amount }
+}
+
+export function disclosure(store: Store) {
+  const views = original(store)
+  const charge = line(views.find(v => v.stage === 'review'), 'handling')
+  if (!charge) return null
+  for (const stage of stages) {
+    const view = views.find(v => v.stage === stage)
+    if (!view || !view.notices) return null
+    const amount = view.notices.find(n => n.id === 'handling')?.amount ?? line(view, 'handling')
+    if (amount !== undefined) return amount === charge ? { amount, stage } : null
   }
+  return null
 }
 
-function Disclosure({ title, children }: { title: string; children: import('react').ReactNode }) {
-  return <details className="rounded-xl border border-slate-300 bg-white">
-    <summary className="cursor-pointer px-4 py-3 font-semibold text-ink">{title}</summary>
-    <div className="space-y-3 border-t border-slate-200 px-4 py-4 text-sm leading-6">{children}</div>
+function explanation(store: Store, name: CheckName) {
+  const check = store.checks[name]
+  if (name === 'consent' && store.checks.consent.gaps.length) {
+    return 'Observation gaps limit this result. Repeat the missing windows with the accept controls enabled.'
+  }
+  if (check.outcome !== 'suspected issue' && check.outcome !== 'no match within scope') {
+    return 'This recording cannot settle the check. Review the limits and collect the missing evidence.'
+  }
+  if (name === 'pricing') {
+    const first = disclosure(store)
+    if (!first) return 'The first disclosure could not be established. Check the earlier notice regions.'
+    if (first.stage === 'product') return `${store.id}'s product notice lists the ${money(first.amount)} handling charge. It explains the increase at review. Keep the amount visible before shoppers add the item.`
+    return `${store.id}'s report flags the same ${money(first.amount)} handling line at ${first.stage} because its earlier inspected product and cart notices do not list that line. Show the amount on the product page.`
+  }
+  if (name === 'basket') {
+    const delta = protectionDelta(store)
+    if (delta) return `The cart added ${money(delta.protection)} protection without a selection. It stayed through review. Leave protection off until the shopper chooses it.`
+    return check.outcome === 'no match within scope' ? 'The recorded cart added no paid default. Keep paid extras opt-in.' : 'Check the recorded selection and removal evidence before drawing a conclusion.'
+  }
+  const consent = store.checks.consent
+  const start = consent.facts.find(f => f.journey === 'reject' && f.phase === 'post' && f.signal === 'metrics')
+  if (start && consent.findings.includes('reject:post:metrics')) {
+    return `The store acknowledged rejection. A metrics request then started at ${formatInterval(start.from, start.to)} on the document clock. The acknowledgment time is absent from this snapshot, so the elapsed delay is unknown. Check that rejection blocks new metrics requests.`
+  }
+  return check.outcome === 'no match within scope'
+    ? 'No covered signal appeared before a choice or after rejection in the recorded windows. Keep the accept path as a control when retesting.'
+    : 'Review the recorded signals and verify the choice before allowing measurement.'
+}
+
+function Disclosure({ id, title, children }: { id: string; title: string; children: import('react').ReactNode }) {
+  return <details id={id}>
+    <summary id={id + "-summary"}>{title}</summary>
+    <div className="proof">{children}</div>
   </details>
 }
 
@@ -63,11 +124,12 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
   const check = store.checks[name] as Check
   const status = outcomeLabel(check.outcome)
   const delta = name === 'basket' ? protectionDelta(store) : null
-  return <Disclosure title={`${store.id} · ${checkLabels[name]} · ${status}`}>
+  return <Disclosure id={store.id + "-" + name} title={`${store.id} · ${checkLabels[name]} · ${status}`}>
+    <p className="explain">{explanation(store, name)}</p>
     {name === 'consent' && <>
-      <p>{check.findings.length ? `Eligible activity: ${check.findings.join(', ')}.` : 'No eligible activity was observed in the recorded windows.'}</p>
-      <p>{store.interpretation} Before choice {store.scope.windowsMs.before} ms, after choice {store.scope.windowsMs.after} ms, acknowledgment limit {store.scope.windowsMs.ackLimit} ms.</p>
-      <p className="font-semibold">Confirmed control observations</p>
+      <p>{check.findings.length ? `Eligible activity: ${check.findings.join(', ')}.` : 'No qualifying finding in this recording.'}</p>
+      <p>{store.interpretation} Before choice {store.scope.windowsMs.before} ms, after acknowledgment {store.scope.windowsMs.after} ms, acknowledgment limit {store.scope.windowsMs.ackLimit} ms.</p>
+      <p className="font-semibold">Signal observations in document time</p>
       <ul className="list-disc space-y-1 pl-5">{(check.facts ?? []).map((fact, index) =>
         <li key={`${fact.journey}-${fact.signal}-${index}`}>{fact.journey}, {fact.phase}: {fact.signal}, {formatInterval(fact.from, fact.to)}.</li>)}</ul>
       <p>Accept controls: {Object.entries(check.controls ?? {}).map(([key, pass]) => `${key} ${pass ? 'passed' : 'missing'}`).join(' · ')}.</p>
@@ -83,7 +145,7 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
     {name === 'basket' && <>
       <p>Observation: {check.reason}. Cart and review reductions: {(check.drops ?? []).map(money).join(' and ') || 'none'}.</p>
       {check.findings.length > 0 && <p>Finding: {(check.findings as Finding[]).map(f => `${f.id}, ${money(f.amount)}`).join('; ')}. The same extra is counted once.</p>}
-      {delta && <div className="rounded-lg bg-teal-50 p-3">
+      {delta && <div className="math">
         <p className="font-semibold">After removing protection</p>
         <p>Cart: {money(delta.beforeCart)} − {money(delta.protection)} = {money(delta.afterCart)}.</p>
         <p>Review: {money(delta.beforeReview)} − {money(delta.protection)} = {money(delta.afterReview)}.</p>
@@ -91,103 +153,204 @@ function CheckDetail({ store, name }: { store: Store; name: CheckName }) {
       </div>}
       {check.outcome === "no match within scope" && <p>The paid-extras check found no default protection to remove in this recorded path.</p>}
     </>}
-    <p><strong>Recorded scope:</strong> {store.scope.inputs.sku}, zone {store.scope.inputs.zone}. Run on contained Linux with <code>npm run audit -- scenarios/{store.id}.json</code>.</p>
+    {check.gaps?.map(gap => <p key={gap}>{gap}</p>)}
+    <p><strong>Recorded scope:</strong> {store.scope.locale}, {store.scope.currency}, {store.scope.inputs.quantity} × {store.scope.inputs.sku}, {store.scope.inputs.shipping} shipping, zone {store.scope.inputs.zone}. Run on contained Linux with <code>npm run audit -- scenarios/{store.id}.json</code>.</p>
     <p><strong>Limits:</strong> {store.limits.join('; ')}.</p>
     <div><strong>Reproduction steps</strong><ol className="mt-1 list-decimal space-y-1 pl-5">{store.steps.map(step => <li key={step}>{step}</li>)}</ol></div>
   </Disclosure>
 }
 
-function VerdictTable({ stores }: { stores: Store[] }) {
-  return <section aria-labelledby="verdict-heading" className="mb-7">
-    <h2 id="verdict-heading" className="sr-only">All three recorded check verdicts</h2>
-    <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
-      <table className="w-full table-fixed border-collapse text-left">
-        <caption className="sr-only">Consent, mandatory pricing and paid extras outcomes for FairKart and ShadyKart</caption>
-        <colgroup><col className="w-[36%]" /><col className="w-[32%]" /><col className="w-[32%]" /></colgroup>
-        <thead className="bg-mist">
-          <tr>
-            <th scope="col" className="px-3 py-3 text-xs font-bold uppercase tracking-wide text-slate-700 sm:px-5">Check</th>
-            {stores.map(store => <th scope="col" key={store.id} className="px-2 py-3 align-top sm:px-4">
-              <span className="block text-sm font-bold sm:text-base">{store.id}</span>
-              <span className="mt-1 block text-xs font-medium leading-5 text-slate-700">{summarizeOutcomes(store.checks).label}</span>
-            </th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {checkNames.map(name => <tr key={name} className="border-t border-slate-300">
-            <th scope="row" className="px-3 py-3 text-sm font-semibold sm:px-5">{checkLabels[name]}</th>
-            {stores.map(store => {
-              const outcome = store.checks[name].outcome
-              return <td key={store.id} className="px-2 py-3 sm:px-4">
-                <span className={`status-pill status-${outcomeTone(outcome)}`}>{outcomeLabel(outcome)}</span>
-              </td>
-            })}
-          </tr>)}
-        </tbody>
-      </table>
+
+function Mark({ tone }: { tone: string }) {
+  const path = tone === 'clean' ? 'M6 10l3 3 5-6' : tone === 'issue' ? 'M10 5v6m0 3v.2' : 'M7 8a3 3 0 1 1 4 3l-1 1m0 2v.2'
+  return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none"
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="10" cy="10" r="8.5"/><path d={path}/>
+  </svg>
+}
+
+function Masthead() {
+  return <header><nav aria-label="Main">
+    <a className="brand" href="#compare">
+      <svg aria-hidden="true" width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 28V4l4 2 4-2 4 2 4-2 4 2v7M8 12h8M8 17h4m-9 11 4-2 4 2 2-1"/>
+        <circle cx="20" cy="21" r="6.5"/><path d="m25 26 5 5"/>
+      </svg>TrustProbe
+    </a>
+    <a href="#compare">Compare</a><a href="#evidence">Evidence</a><a href="#developers">For developers</a>
+  </nav></header>
+}
+
+function Shop({ issue }: { issue: boolean }) {
+  const shade = issue ? '#dc8754' : '#699b80'
+  return <svg className="shop" aria-hidden="true" width="68" height="60" viewBox="0 0 74 64"
+    stroke="#29312d" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill="#fffdf6">
+    <path d="M4 57h66M12 23h50v34H12z"/>
+    <path fill={shade} d="M13 8h48v7H13z"/>
+    <path fill={issue ? '#fce1cc' : '#dceedf'} d="M17 33h20v16H17zM43 33h13v24H43z"/>
+    <path d="M21 42l5-5m0 6 5-5M46 45v2M15 52h24"/>
+    {[0,1,2,3,4,5].map(i => <path key={i} fill={i % 2 ? '#fffaf0' : shade}
+      d={`M${13+i*8} 15h8l${(i-2)*2} 10a5 5 0 0 1-10 0Z`}/>)}
+    <path fill={shade} d="M3 48h9l-1.5 9h-6z"/>
+    <path fill="#9fbfa2" d="M7 48Q0 46 2 40q5 0 5 8 0-11 6-11 1 7-6 11z"/>
+  </svg>
+}
+
+function noticeAt(store: Store, view: View) {
+  const notice = view.notices?.find(n => n.id === 'handling')
+  const first = disclosure(store)
+  if (notice) return `Fee notice: ${money(notice.amount)} extra`
+  if (!view.notices) return 'Notice area unobserved'
+  if (!first) return 'Earlier evidence incomplete'
+  if (first.stage === 'product') {
+    return view.stage === 'cart' ? `Product notice: ${money(first.amount)}` : 'Fee disclosed on product page'
+  }
+  const current = stages.findIndex(s => s === view.stage)
+  return stages.indexOf(first.stage) <= current ? 'Fee first shown at ' + first.stage : 'No fee in notices yet'
+}
+
+function Receipt({ store, stage, removed }: { store: Store; stage: Stage; removed: boolean }) {
+  const view = recordedView(store, stage, removed)
+  const tone = view?.notices && disclosure(store) ? outcomeTone(store.checks.pricing.outcome) : 'unknown'
+  const notice = view && noticeAt(store, view)
+  const summary = summarizeOutcomes(store.checks)
+  const summaryTone = summary.flagged ? 'issue' :
+    Object.values(store.checks).every(check => outcomeTone(check.outcome) === 'clean') ? 'clean' : 'unknown'
+  const delta = protectionDelta(store)
+  const replay = delta && removed && stage !== 'product'
+  return <article className="receipt" aria-label={store.id}>
+    <div className="shopTitle">
+      <Shop issue={tone === 'issue'}/>
+      <div><h2>{store.id}</h2>
+        <p className={summaryTone}><Mark tone={summaryTone}/>{summary.label}</p>
+      </div>
     </div>
+    {view ? <>
+      <p className={'notice ' + tone}>
+        <Mark tone={tone}/>{notice}
+      </p>
+      <dl>
+        {['lamp', 'delivery', 'protection', 'handling'].map(id => {
+          const price = line(view, id)
+          return <div key={id} className={id}>
+            <dt>{lineNames[id]}</dt>
+            <dd>{price === undefined ? <span aria-label="Not charged">—</span> : money(price)}</dd>
+          </div>
+        })}
+        <div className="total"><dt>Total</dt><dd>{money(view.amount)}</dd></div>
+      </dl>
+      {replay && <p className="replay">Recorded removal · {money(delta.protection)} less</p>}
+    </> : <p>Missing stage evidence</p>}
+  </article>
+}
+
+function Compare() {
+  const [stage, setStage] = useState<Stage>('review')
+  const [removed, setRemoved] = useState(false)
+  const [fair, shady] = snapshots.stores
+  const early = disclosure(fair)
+  const late = disclosure(shady)
+  const delta = protectionDelta(shady)
+  const matched = early && late && early.amount === late.amount && early.stage !== late.stage
+  const replay = removed && stage !== 'product'
+  function selectStage(step: Stage) {
+    setStage(step)
+    if (step === 'product') setRemoved(false)
+  }
+  const summaries = snapshots.stores.map(store => {
+    const view = recordedView(store, stage, replay)
+    return store.id + ' ' + (view ? money(view.amount) + '. ' + noticeAt(store, view) : 'missing evidence')
+  })
+  return <section tabIndex={-1} id="compare" aria-labelledby="question">
+    <div className="intro">
+      <p className="recorded">Recorded demo · Two simulated stores · No live scan</p>
+      <h1 id="question">{matched ? <>Same {money(early.amount)} fee. <br/>When did you first see it?</> : 'When did the handling fee appear?'}</h1>
+      <p>TrustProbe checks consent, late fees and paid extras added by default.</p>
+    </div>
+    <div className="steps" role="group" aria-label="Checkout stage">
+      {stages.map((step, i) => <button key={step} aria-pressed={stage === step} onClick={() => selectStage(step)}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d={['M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4m-8 4v10M8 5l8 4',
+            'M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+            'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3'][i]}/>
+        </svg>{stageNames[step]}
+      </button>)}
+    </div>
+    <div className="papers">
+      {snapshots.stores.map(store => <Receipt key={store.id} store={store} stage={stage} removed={replay}/>)}
+    </div>
+    <div className="replayBar">
+      <p>{stage === 'product' ? 'The fee notice is separate from the total. Neither store includes the fee in its price yet.' :
+        replay && delta ? `Matched removal recording. The ${money(delta.retained)} review fee and original findings stay the same.` :
+        delta ? `${shady.id} added ${money(delta.protection)} protection by default. Replay the recorded removal.` :
+        'No matched removal is available.'}</p>
+      {delta && stage !== 'product' && <button onClick={() => setRemoved(!removed)}>
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d={removed ? 'M3 9a7 7 0 1 1 2 6M3 3v6h6' : 'M10 2 3 5v5q0 5 7 8 7-3 7-8V5zM7 10h6'}/>
+        </svg>{removed ? 'Restore original' : 'Remove protection'}
+      </button>}
+    </div>
+    <p role="status" className="sr-only">{stageNames[stage]}. {replay ? 'Recorded removal.' : 'Original recording.'} {summaries.join('. ')}</p>
   </section>
 }
 
-function StoreTotals({ store }: { store: Store }) {
-  const stages = journey(store)
-  return <article className="min-w-0 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-sm font-semibold uppercase tracking-wide text-muted">Synthetic store</p><h2 className="mt-1 text-2xl font-bold">{store.id}</h2></div>
-      <span className="rounded-full border border-slate-400 px-3 py-1 text-sm font-semibold">Recorded checkout</span>
-    </div>
-    <p className="mt-4 text-sm text-muted">{store.scope.inputs.sku} · quantity {store.scope.inputs.quantity} · standard shipping · {store.scope.currency}</p>
-    <h3 className="mt-5 text-base font-bold">Checkout journey</h3>
-    <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-      {stages.map((stage, i) => <li key={stage.stage} className="rounded-xl bg-mist p-3">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-muted">{i + 1}. {stage.stage}</span>
-        <span className="mt-1 block text-lg font-bold">{money(stage.amount)}</span>
-      </li>)}
-    </ol>
-    <p className="mt-4 break-all text-xs text-muted">Verified source run {store.provenance.run} · JSON SHA-256 {store.provenance.digest}</p>
-  </article>
-}
-
-function StoreDetails({ store }: { store: Store }) {
-  return <article className="min-w-0 rounded-2xl border border-slate-300 bg-white p-5 sm:p-6">
-    <h2 className="mb-4 text-xl font-bold">{store.id} · check details</h2>
-    <div className="space-y-2">{checkNames.map(name => <CheckDetail key={name} store={store} name={name} />)}</div>
-  </article>
-}
-
-function feeDisclosure(fair: Store, shady: Store) {
-  const fairProduct = fair.checkout.find(path => path.mode === 'untouched')?.views.find(view => view.stage === 'product')
-  const disclosed = fairProduct?.notices?.find(item => item.id === 'handling')
-  const finding = shady.checks.pricing.findings.find(item => item.id === 'handling')
-  if (!disclosed || !finding) return null
-  const shadyPath = shady.checkout.find(path => path.mode === 'untouched')
-  const earlierViews = shadyPath?.views.filter(view => view.stage !== finding.stage) ?? []
-  const earlierNotice = earlierViews.some(view => view.notices?.some(item => item.id === finding.id))
-  return <section aria-labelledby="fee-heading" className="mb-7 rounded-2xl border border-slate-300 bg-white p-5 sm:p-6">
-    <h2 id="fee-heading" className="text-lg font-bold">Handling charge disclosure</h2>
-    <p className="mt-2 leading-6">FairKart's product notice lists the {money(disclosed.amount)} handling charge. ShadyKart's report flags the same {money(finding.amount)} handling line at {finding.stage}; its earlier inspected product and cart notices {earlierNotice ? 'include that line' : 'do not list that line'}.</p>
+function Evidence() {
+  const stores = snapshots.stores
+  return <section tabIndex={-1} id="evidence">
+    <h2>Evidence</h2>
+    <p>Open a result to see what happened and what to check. Flags call for review. They cannot establish intent or guarantee safety.</p>
+    <table>
+      <caption className="sr-only">Recorded outcomes by check and store</caption>
+      <thead><tr><th scope="col">Check</th>{stores.map(store => <th scope="col" key={store.id}>{store.id}
+        <small>{summarizeOutcomes(store.checks).label}</small></th>)}</tr></thead>
+      <tbody>{checkNames.map(name => <tr key={name}>
+        <th scope="row">{checkLabels[name]}</th>
+        {stores.map(store => {
+          const outcome = store.checks[name].outcome
+          const id = store.id + '-' + name
+          return <td key={id}><a href={'#' + id + '-summary'} className={outcomeTone(outcome)}
+            aria-label={store.id + ' ' + checkLabels[name] + ' ' + outcomeLabel(outcome)}
+            onClick={() => {
+              const detail = document.getElementById(id) as HTMLDetailsElement
+              detail.open = true
+              detail.querySelector('summary')?.focus({ preventScroll: true })
+            }}><Mark tone={outcomeTone(outcome)}/>{outcomeLabel(outcome)}</a></td>
+        })}
+      </tr>)}</tbody>
+    </table>
+    {stores.map(store => <div key={store.id} className="group">
+      <h3>{store.id}</h3>
+      {checkNames.map(name => <CheckDetail key={name} store={store} name={name}/>)}
+    </div>)}
+    <section aria-label="Recorded checkout totals">
+      <h3>Recorded checkout totals</h3>
+      <div className="sources">{stores.map(store => <article key={store.id}>
+        <h4>{store.id}</h4>
+        <ol>{original(store).map(view => <li key={view.stage}>{stageNames[view.stage]} {money(view.amount)}</li>)}</ol>
+        <p>Source run {store.provenance.run} · Commit {store.provenance.sha}</p>
+        <p>JSON SHA-256 {store.provenance.digest}</p>
+      </article>)}</div>
+    </section>
   </section>
 }
 
 export default function App() {
-  const [fair, shady] = snapshots.stores
-  return <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <header className="mb-7 max-w-3xl">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{snapshots.label}</h1>
-      <p className="mt-3 text-base font-semibold">Recorded synthetic results · Screenshots withheld pending pixel review</p>
-      <p className="mt-3 text-base leading-7 text-slate-800">Verified synthetic-store outcomes, followed by the recorded checkout totals.</p>
-    </header>
-    <VerdictTable stores={snapshots.stores} />
-    <section aria-label="Recorded checkout totals" className="mb-7 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-      {snapshots.stores.map(store => <StoreTotals key={store.id} store={store} />)}
-    </section>
-    {feeDisclosure(fair, shady)}
-    <section aria-label="Detailed check evidence" className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-      {snapshots.stores.map(store => <StoreDetails key={store.id} store={store} />)}
-    </section>
-    <footer className="mt-7 border-t border-slate-300 pt-4 text-sm text-slate-700">
-      <p>Amounts come from verified JSON evidence in integer paise. No live scan is available; each result applies only within its recorded scope.</p>
-      <a className="mt-2 inline-flex font-semibold text-teal-950 underline decoration-2 underline-offset-4" href="./instructions.html">Local run instructions</a>
-    </footer>
-  </main>
+  return <>
+    <Masthead/>
+    <main>
+      <Compare/>
+      <Evidence/>
+      <section tabIndex={-1} id="developers">
+        <h2>For developers</h2>
+        <p>Try one offline handling fee check from the source checkout with Node 24.22.3 and npm.</p>
+        <pre><code>npm run check:fees -- examples/fees/upfront.json</code></pre>
+        <p>Expect “no match within scope”. The sample shows the fee on the product page and charges it at review.</p>
+        <p>Copy the example for your own authorized synthetic checkout. Keep one signed-out item, quantity one and fixed inputs. At product, cart and review, supply sanitized JSON with the same synthetic item code, base price, handling line and visible total in integer paise. Exclude other charges.</p>
+        <p>Record notices separately. Use an empty array for an inspected region with no notice and <code>null</code> for unknown coverage. See <code>docs/fees.md</code> in the source for the format.</p>
+        <p>The checker reads local evidence only. Windows supports offline checks and recorded results. Browser audits require contained Linux and bundled scenarios.</p>
+        <a href="./instructions.html">Local run instructions ↗</a>
+      </section>
+    </main>
+    <footer>{snapshots.label} · Synthetic observations only · Screenshots withheld pending pixel review</footer>
+  </>
 }

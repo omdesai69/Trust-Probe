@@ -117,6 +117,86 @@ async function checkLayout(page: Page) {
   assert.deepEqual(issues, [])
 }
 
+async function replayCheckout(page: Page) {
+  const stores = JSON.parse(readFileSync('src/data/recorded.json', 'utf8')).stores
+  const buttons = page.getByRole('group', { name: 'Checkout stage' }).locator('button')
+  const totals = page.locator('.receipt .total dd')
+  const money = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n / 100)
+  const remove = page.getByRole('button', { name: 'Remove protection' })
+  const restore = page.getByRole('button', { name: 'Restore original' })
+  async function verify(stage: number, replay = false) {
+    assert.equal(await buttons.nth(stage).getAttribute('aria-pressed'), 'true')
+    for (const [index, store] of stores.entries()) {
+      const path = replay && index === 1 ? store.checkout[1] : store.checkout[0]
+      const view = path.views[replay && index === 1 ? stage + 1 : stage]
+      assert.equal(await totals.nth(index).innerText(), money(view.amount))
+      const receipt = page.locator('.receipt').nth(index)
+      for (const line of view.lines) assert.equal(await receipt.locator('.' + line.id + ' dd').innerText(), money(line.amount))
+      assert.equal(await receipt.locator('.handling dd').innerText(), stage === 2 ? money(view.lines.find((l: any) => l.id === 'handling').amount) : '—')
+    }
+    const notices = await page.locator('.notice').allTextContents()
+    assert(notices[0].includes(stage === 2 ? 'product' : money(stores[0].checkout[0].views[0].notices[0].amount)))
+    assert(notices[1].includes(stage === 2 ? 'review' : 'No fee'))
+    await checkLayout(page)
+  }
+  await verify(2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert(await buttons.first().evaluate(button => getComputedStyle(button).transitionDuration === '0s'))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.keyboard.press('Tab')
+  await checkFocus(page)
+  for (const id of ['compare', 'evidence', 'developers']) {
+    await page.keyboard.press('Tab')
+    await checkFocus(page)
+    assert.equal(await page.locator(':focus').getAttribute('href'), '#' + id)
+  }
+  for (const id of ['developers', 'evidence', 'compare']) {
+    await page.locator('nav a[href="#' + id + '"]').last().focus()
+    await page.keyboard.press('Enter')
+    await page.waitForURL(url => url.hash === '#' + id)
+    assert(await page.locator('#' + id).evaluate(el => el === document.activeElement))
+  }
+  await page.keyboard.press('Tab')
+  await checkFocus(page)
+  await page.keyboard.press('Enter')
+  await verify(0)
+  assert.equal(await remove.count(), 0)
+  for (const n of [1, 2]) {
+    await page.keyboard.press('Tab')
+    await checkFocus(page)
+    await page.keyboard.press('Space')
+    await verify(n)
+  }
+  await page.keyboard.press('Tab')
+  await checkFocus(page)
+  await page.keyboard.press('Enter')
+  await verify(2, true)
+  assert(await restore.evaluate(el => document.activeElement === el))
+  await buttons.nth(1).click()
+  await verify(1, true)
+  await restore.click()
+  await verify(1)
+  await buttons.nth(2).click()
+  await verify(2)
+  await remove.click()
+  await verify(2, true)
+  await buttons.first().click()
+  await verify(0)
+  await buttons.last().click()
+  await verify(2)
+  assert.equal(await remove.count(), 1)
+  for (const link of await page.locator('tbody a').all()) {
+    await link.focus()
+    await page.keyboard.press('Enter')
+    const id = (await link.getAttribute('href'))!
+    await page.waitForURL(url => url.hash === id)
+    assert(await page.locator(id).evaluate(el => el === document.activeElement && el.parentElement?.hasAttribute('open')))
+    await page.keyboard.press('Space')
+    assert(await page.locator(id).evaluate(el => el === document.activeElement && !el.parentElement?.hasAttribute('open')))
+  }
+  await page.locator('tbody a').last().focus()
+}
+
 async function dashboard(page: Page) {
   const columns = page.getByRole('columnheader')
   assert.equal(await columns.count(), 3)
@@ -198,9 +278,14 @@ try {
   }
   const browser = await chromium.launch()
   try {
-    for (const width of [1440, 1024, 768, 390, 320]) {
+    for (const width of [1440, 1366, 1024, 768, 720, 390, 320]) {
       console.log('Testing CSS width', width)
-      const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' })
+      // 720 CSS pixels at 2x exercises 1440 × 900 reflow at effective 200% zoom.
+      const context = await browser.newContext({
+        viewport: { width, height: width === 720 ? 450 : width === 1366 ? 768 : 900 },
+        deviceScaleFactor: width === 720 ? 2 : 1,
+        serviceWorkers: 'block',
+      })
       const blocked: string[] = []
       context.on('request', req => {
         if (req.resourceType() === 'document' || req.resourceType() === 'stylesheet' || req.resourceType() === 'script') return
@@ -217,10 +302,11 @@ try {
       })
       const page = await context.newPage()
       await page.goto(base + '?utm_source=chatgpt.com')
-      await page.getByRole('heading', { name: 'Recorded results', exact: true }).waitFor()
+      await page.getByRole('heading', { level: 1, name: /fee/i }).waitFor()
       assert.equal(await page.getByRole('rowheader').count(), 3)
       assert.equal(await page.locator('table caption').count(), 1)
       await checkLayout(page)
+      await replayCheckout(page)
       await expand(page, 6)
       await dashboard(page)
       for (const store of ['FairKart', 'ShadyKart']) {
