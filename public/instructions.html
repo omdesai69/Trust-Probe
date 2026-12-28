@@ -10,13 +10,39 @@
     <main>
       <p><a href="./">Back to recorded results</a></p>
       <h1>Run TrustProbe locally</h1>
+      <h2>Recorded demo</h2>
+      <p>In the extracted release folder use Node 24.22.3 and run <code>node demo.mjs</code>. Open <code>http://127.0.0.1:4173/Trust-Probe/</code>. Stop with Ctrl+C. Or open Trust-Probe/FairKart.html and Trust-Probe/ShadyKart.html directly offline.</p>
       <p>TrustProbe uses bundled synthetic stores and stops at the pre-order review screen. Supported browser audits run only inside the documented Linux containment wrapper. Windows live browsing is not supported.</p>
-      <h2>Prerequisites</h2>
+      <h2>Offline checks from source</h2>
+      <p>Use the matching source revision from the owner. In its root, open the guide below in a Markdown viewer. Run the examples with Node 24.22.3 and npm 11.19.1 without installing packages. The extracted demo contains only the recorded comparison and reports.</p>
+      <p>Open the full guides from the source root in PowerShell. Each file includes a runnable collector and its failure cases.</p>
+      <pre>Get-Content docs/fees.md
+Get-Content docs/extras.md
+Get-Content docs/consent.md</pre>
+      <h3 id="fees.md">Mandatory fees · docs/fees.md</h3>
+      <p>Keep the same signed-out item, quantity and base. In the product view, [1250] records the visible handling notice in paise. Use [] when inspection found no notice. With an empty cart notice list, this example then flags the first disclosure at review. Unknown coverage cannot prove a late fee. Change the disclosure, collect fresh views and compare the new report.</p>
+      <pre>npm run --silent check:fees -- examples/fees/upfront.json --report</pre>
+      <h3 id="extras.md">Paid extras · docs/extras.md</h3>
+      <p>Record the untouched default and a fresh removal path. Require the same item and delivery charge. For print, compare 49000 with 46500 paise at both cart and review. Attribute 2500 once. Turn the default off and replay with deliberate selection. A missing pair cannot clear the checkout.</p>
+      <pre>npm run --silent check:extras -- examples/extras/default.json --report</pre>
+      <h3 id="consent.md">Consent · docs/consent.md</h3>
+      <p>Capture idle, accept and reject separately. In before.json a start at 1370 ms follows rejection confirmed at 1250 ms. Gate measurement on acceptance and capture again. The corrected sample retains acceptance controls. A missing confirmation cannot prove a clean post-choice window.</p>
+      <pre>npm run --silent check:consent -- examples/consent/after.json --report</pre>
+      <p>Run from the source root in order. Expect 0 for the upfront fee, 1 for default wrap and 0 for gated metrics. Inspect the fresh report path on stderr. Exit 2 requires checking gaps, unsupported inputs or errors.</p>
+      <h2>Linux audit prerequisites from source</h2>
       <p>Node 24.22.3, npm 11.19.1, Python 3, Linux x64, libseccomp2, Playwright system libraries and the pinned Chromium headless shell. The first install commands need network access; after setup, report generation is local.</p>
       <h2>Install and run both audits</h2>
-      <pre><code>npm ci
+      <pre><code>set -e
+npm ci
 ./node_modules/.bin/playwright install chromium --only-shell
 chmod +x experiments/tp-007b.py
+timeout 90s python3 -I -c '
+import subprocess
+
+child = subprocess.run(["node", "experiments/tp-007b.cjs"], close_fds=True)
+raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
+'
+# Stop on any failure, including containment.
 npm run typecheck
 npm run test:boundaries
 npm run test:consent
@@ -27,9 +53,6 @@ npm run build
 npm run test:reports
 npm run test:privacy
 npm run dev  # source preview on port 5173</code></pre>
-      <h2>Preview from the extracted release folder</h2>
-      <pre><code>node demo.mjs</code></pre>
-      <p>Open the local address printed by the demo, normally <code>http://127.0.0.1:4173/Trust-Probe/</code>. The dashboard reads generated static snapshots from verified reports; it does not scan stores. Raw reports remain ignored by Git. Do not share them.</p>
       <h2>Interpretation and limits</h2>
       <p>Each outcome applies only within the named synthetic scenario, one product, fixed INR inputs and documented coverage. Findings do not establish intent. Screenshots are withheld pending review. A clean report is not a broad accuracy claim.</p>
     </main>

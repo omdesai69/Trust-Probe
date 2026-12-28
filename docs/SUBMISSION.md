@@ -1,4 +1,15 @@
-# TP-012 owner review
+# TP-022 owner review
+
+- [ ] Verify the local revision, SHA-256 and ZIP with the [recorded quick start](../README.md#quick-start--recorded-zip). Retire the TP-012 video for this candidate. Its source predates the receipt controls and three guides.
+- [ ] Rehearse [the three source checks](../README.md#quick-start--developer-checks-from-source) separately. Record an independent human trial and any accessibility barriers.
+- [ ] Review the exact push and resulting job together. [Combined validation](../evidence/README.md) passed at the TP-020 source only. Require containment, all three integrations, both matrices, new reports, privacy, browser bundle tests and repeat timings at this revision. Product commands run in the combined step. CI replay uses fresh timings. The local ZIP requires pinned recordings.
+- [ ] Check redaction and permissions before distributing the evidence pack, guide, demo or source. Publication and submission require separate decisions.
+
+## Candidate coverage
+
+Only the exact candidate push adds this path. The combined step runs typecheck, boundaries, checkout, both store audits, consent, reports, build and privacy once under strict result checks. The separate Product step skips duplicate work. Release gates reuse both 35-pair scores from the combined step, package the fresh report pairs, test the bundle, then run three consecutive audits per store with a 60-second maximum per run. A failed prerequisite stops later steps. Timing on the developer host remains open.
+
+## TP-012 owner review (historical)
 
 - [x] Owner accepted TP-011R for contained Linux and Windows static reports. TP-012 covers branch work, local packaging and Linux checks.
 - [x] Recorded dashboard and two offline reports prepared locally. Review the [evidence index](../evidence/README.md), [model routing](../evidence/model-routing.csv), [agent instructions](../AGENTS.md), [notices](NOTICES.md) and [requirements](REQUIREMENTS.md).

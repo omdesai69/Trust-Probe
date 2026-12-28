@@ -89,7 +89,7 @@ assert.equal(result.outcome, 'no match within scope', result.next)
 // For an in-memory assertion instead: const result = checkExtras(input)
 ```
 
-See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](../README.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. No automatic CI step runs it yet. Linux execution requires separate review.
+See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](../README.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. TP-022 awaits validation.
 
 ## What to supply
 

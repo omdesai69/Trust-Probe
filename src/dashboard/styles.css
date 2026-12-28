@@ -99,6 +99,7 @@ details[open] summary { padding-inline: 16px; }
 .sources p { margin-top: 6px; }
 pre { user-select: all; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ink); color: white; width: fit-content; margin-top: 18px; padding: 16px 20px; border-radius: 8px; }
 code { font-size: .92em; }
+#developers h3 { font-size: 21px; margin: 30px 0 10px; }
 #developers a { margin-top: 14px; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 footer { font-size: 14px; padding: 22px 0; border-top: 1px solid var(--rule); color: var(--quiet); }
 @media (max-width: 900px) {

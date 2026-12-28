@@ -6,6 +6,7 @@ These are short, sanitized excerpts from owner-supplied session captures or comm
 
 | Task | Instruction or decision preserved | Source and limit |
 | --- | --- | --- |
+| TP-022 | “Never spoof GitHub Actions variables to bypass local digest checks.” “Do not invent usage” | Owner authorized local commits, release preparation and offline verification only. No remote write, run or submission. |
 | TP-020B | Owner approved one normal push of the accepted validation checkpoint and one automatic run. Inspect executed logs and stop on failure. | Sanitized summary of owner request. Linux validation only. No retry or additional remote write. |
 | TP-021 | “This is an automated usability rehearsal, not a human usability certification.” | Direct owner request for a clean-copy check and one local evidence checkpoint if successful. Owner retains integration and release decisions. |
 | TP-012 release preparation | Owner accepted TP-011R within Linux and Windows static limits and requested branch delivery with an owner checkpoint. | Summary of the direct instruction. Earlier owner-reported routing preserved. |

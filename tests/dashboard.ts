@@ -41,6 +41,17 @@ try {
   assert(markup.includes('Same ₹49.50 fee.'))
   const feeCommand = readFileSync('docs/fees.md', 'utf8').match(/^npm run check:fees -- .+$/m)![0]
   assert(markup.includes(feeCommand))
+  const instructions = readFileSync('public/instructions.html', 'utf8')
+  assert(instructions.includes(readFileSync('scripts/demo.mjs', 'utf8').match(/http:\/\/127[^']+/)![0]))
+  for (const name of ['fees', 'extras', 'consent']) {
+    const guide = readFileSync('docs/' + name + '.md', 'utf8')
+    assert(markup.includes('href="./instructions.html#' + name + '.md"'))
+    assert(instructions.includes('id="' + name + '.md"'))
+    const command = markup.match(new RegExp('check:' + name + ' -- ([^ <]+)'))![1]
+    assert(guide.includes(command))
+    assert(instructions.includes(command))
+    JSON.parse(readFileSync(command, 'utf8'))
+  }
   for (const store of data.stores) {
     for (const fact of store.checks.consent.facts) {
       for (const time of [fact.from, fact.to]) {

@@ -325,6 +325,15 @@ try {
       await page.keyboard.press('Enter')
       await page.waitForURL(base)
       await page.getByRole('table').waitFor()
+      for (const guide of ['fees', 'extras', 'consent']) {
+        const fragment = '#' + guide + '.md'
+        await page.locator('a[href="./instructions.html' + fragment + '"]').click()
+        await page.waitForURL(base + 'instructions.html' + fragment)
+        assert.equal(await page.locator(':target').count(), 1)
+        await page.locator('a[href="./"]').click()
+        await page.waitForURL(base)
+        await page.getByRole('table').waitFor()
+      }
       await context.setOffline(true)
       for (const { id, url } of reports) {
         await page.goto(url)

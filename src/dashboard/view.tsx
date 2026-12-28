@@ -342,13 +342,20 @@ export default function App() {
       <Evidence/>
       <section tabIndex={-1} id="developers">
         <h2>For developers</h2>
-        <p>Try one offline handling fee check from the source checkout with Node 24.22.3 and npm.</p>
-        <pre><code>npm run check:fees -- examples/fees/upfront.json</code></pre>
-        <p>Expect “no match within scope”. The sample shows the fee on the product page and charges it at review.</p>
-        <p>Copy the example for your own authorized synthetic checkout. Keep one signed-out item, quantity one and fixed inputs. At product, cart and review, supply sanitized JSON with the same synthetic item code, base price, handling line and visible total in integer paise. Exclude other charges.</p>
-        <p>Record notices separately. Use an empty array for an inspected region with no notice and <code>null</code> for unknown coverage. See <code>docs/fees.md</code> in the source for the format.</p>
-        <p>The checker reads local evidence only. Windows supports offline checks and recorded results. Browser audits require contained Linux and bundled scenarios.</p>
+        <p>Use the source repository with Node 24.22.3 and npm 11.19.1. The demo ZIP contains recorded results only. Run these examples from the source root, then replace each input path with sanitized observations from an authorized synthetic test.</p>
         <a href="./instructions.html">Local run instructions ↗</a>
+        <h3>Mandatory fees</h3>
+        <p>When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>
+        <pre><code>npm run check:fees -- examples/fees/upfront.json</code></pre>
+        <a href="./instructions.html#fees.md">Fee mapping guide ↗</a>
+        <h3>Preselected paid extras</h3>
+        <p>Was an option charged without a choice? Supply two fresh journeys with fixed inputs, recorded actions and paired totals at cart and review. The default example flags one charge.</p>
+        <pre><code>npm run --silent check:extras -- examples/extras/default.json --report</code></pre>
+        <a href="./instructions.html#extras.md">Paid extras mapping guide ↗</a>
+        <h3>Consent</h3>
+        <p>Did measurement continue after rejection? Supply idle, accept and reject observations with choice confirmations, request starts and storage samples. The corrected example shows measurement only after acceptance.</p>
+        <pre><code>npm run --silent check:consent -- examples/consent/after.json --report</code></pre>
+        <a href="./instructions.html#consent.md">Consent mapping guide ↗</a>
       </section>
     </main>
     <footer>{snapshots.label} · Synthetic observations only · Screenshots withheld pending pixel review</footer>
