@@ -31,6 +31,8 @@ try {
 
 Open the new printed `report.html` under the consumer folder for each capture. The consumer prints paths relative to its own working directory. Exit 1 is the expected flag for **on**. In shells that treat nonzero native exit codes as exceptions, run each command individually in that folder. To try different cases without reports, omit `--report`.
 
+For print, wrap raises the cart from ₹450 to ₹475. Postage first appears at review and adds ₹15 on both paths, giving ₹465 without wrap and ₹490 with it. Count the ₹25 difference once.
+
 | Fixture and only change | Untouched review | Matched review | What to inspect |
 | --- | ---: | ---: | --- |
 | Print · wrap on by default | ₹490.00 | ₹465.00 after removal | ₹25.00 once. Both reviews include ₹15.00 required postage. |
