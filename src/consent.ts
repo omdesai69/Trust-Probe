@@ -41,8 +41,9 @@ export function decide(traces: Trace[], support: 'top' | 'frame' = 'top') {
     }
   }
 
+  const supported = support === 'frame' ? [] : traces
   for (const journey of journeys) {
-    const paths = traces.filter(t => t.journey === journey)
+    const paths = supported.filter(t => t.journey === journey)
     if (paths.length !== 1) {
       gaps.push(journey + ':missing-or-duplicate')
       continue
@@ -67,7 +68,8 @@ export function decide(traces: Trace[], support: 'top' | 'frame' = 'top') {
     const cutoffs = idle ? [before, deadline, horizon] : [before]
     if (!idle && click !== null) cutoffs.push(click)
     if (!idle && verified && ack !== null) cutoffs.push(ack, ack + after)
-    if (!samples.length || samples[0].cookie || samples[0].storage || samples[0].until >= before) {
+    if (!samples.length || samples[0].cookie || samples[0].storage ||
+        samples[0].until > t.ready || samples[0].until >= before) {
       gaps.push(journey + ':baseline')
     }
     let previous = 0

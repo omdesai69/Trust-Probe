@@ -76,6 +76,7 @@ const contract = {
     }
   ]
 } as const
+Object.freeze(contract.windowsMs)
 export const { windowsMs, journeys } = contract
 export type Journey = typeof journeys[number]
 

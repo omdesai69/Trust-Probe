@@ -111,7 +111,10 @@ test('fixed splits, excluded endpoints, uncertainty and late completion', () => 
     ['pre', 'delay', 'decision', 'post', 'excluded'])
   for (const at of [1000, 1500, 2600]) reject.starts.push({ signal: 'metrics', at, end: 3000 })
   assert.equal(decide(traces).outcome, 'no match within scope')
-  assert.equal(decide(traces, 'frame').outcome, 'unsupported')
+  assert.equal(decide([], 'frame').outcome, 'unsupported')
+  const populated = structuredClone(traces)
+  populated[0].starts.push({ signal: 'metrics', at: 490, end: 500 })
+  assert.deepEqual(decide(populated, 'frame'), decide([], 'frame'))
   for (const change of [{ click: 6000 }, { ack: 6000 }, { ack: null }, { gap: true },
     { samples: [sample(1), sample(2601)] }, { samples: [sample(2601)] }, { starts: [] }, { click: 999 }]) {
     assert.equal(decide([idle, accept, { ...reject, ...change }]).outcome, 'inconclusive')

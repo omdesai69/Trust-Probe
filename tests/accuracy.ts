@@ -122,7 +122,7 @@ async function suite(browser?: Browser) {
       }
       assert.equal(browser.contexts().length,0)
     }
-    const result = decide(browser ? traces : consentInput(name),frame ? 'frame' : 'top')
+    const result = decide(frame ? [] : browser ? traces : consentInput(name), frame ? 'frame' : 'top')
     if (name === 'silent') {
       const reject = (browser ? traces : consentInput(name))[2]
       assert(reject.starts.some(entry => entry.signal === 'health' && entry.at > reject.ack!))

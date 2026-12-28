@@ -4,13 +4,86 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'n
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { checkConsent, type ConsentInput } from '../consent.ts'
+import { windowsMs, checkConsent, type ConsentInput } from '../consent.ts'
 import { collect, drawer, panel } from '../examples/consent/layouts.ts'
 import { reportConsent } from '../consent-report.ts'
 
 const clean = 'no match within scope'
 const issue = 'suspected issue'
 const fresh = () => collect('panel', false)
+
+test('empty baseline must finish by readiness', () => {
+  for (const key of ['cookie', 'storage'] as const) {
+    const input = fresh()
+    input.traces[0].samples[0][key] = true
+    const result = checkConsent(input)
+    assert('gaps' in result && result.gaps.includes('idle:baseline'))
+  }
+  for (const until of [89, 90, 91, 999, 1000]) {
+    const input = fresh()
+    const first = input.traces[0].samples[0]
+    first.at = until === 999 ? 999 : 0
+    first.until = until
+    const result = checkConsent(input)
+    assert('gaps' in result)
+    assert.equal(result.outcome, until <= 90 ? clean : 'inconclusive')
+    assert.equal(result.gaps.includes('idle:baseline'), until > 90)
+    input.traces[2].starts.push({ signal: 'metrics', at: 490, end: 510 })
+    assert.equal(checkConsent(input).outcome, issue)
+  }
+})
+
+test('unexpected actions truncate both layouts before the first interruption', () => {
+  for (const journey of ['accept', 'reject'] as const) {
+    const accept = journey === 'reject'
+    for (const wrong of [false, true]) {
+      for (const at of [700, 500, 490]) {
+        const times = [0, 490, 500, 700]
+        const paths = [
+          panel(journey, { opened: 90, tap: { button: wrong ? '?' : accept ? 'Allow' : 'Decline', time: 500 },
+            status: { text: accept ? 'Allowed' : 'Declined', time: 600 },
+            resources: [{ route: '/count', start: at, finish: 750 }],
+            reads: times.map(time => ({ time, cookies: time >= 500 ? ['counter'] : [], keys: [] })) }),
+          drawer(journey, { visible: 90, action: [wrong ? '?' : accept ? 'Enable' : 'Disable', 500],
+            preference: [accept, 600], transfers: [[at, 750, 'view']],
+            snapshots: times.map(time => [time, time >= 500, false]) })
+        ]
+        for (const path of paths) {
+          assert(path.samples.every(sample => sample.until < 500))
+          assert(path.starts.every(start => start.at < 500))
+          const input = fresh()
+          input.traces[journey === 'accept' ? 1 : 2] = path
+          const result = checkConsent(input)
+          assert('findings' in result)
+          assert.equal(result.outcome, at < 500 ? issue : 'inconclusive')
+          assert.deepEqual(result.findings, at < 500 ? [journey + ':pre:metrics'] : [])
+        }
+      }
+    }
+  }
+})
+
+test('an earlier preference interrupts an unrecognized action before a write', () => {
+  const paths = [
+    panel('reject', { opened: 90, tap: { button: '?', time: 500 },
+      status: { text: 'Allowed', time: 470 }, resources: [{ route: '/count', start: 480, finish: 710 }],
+      reads: [{ time: 0, cookies: [], keys: [] }, { time: 480, cookies: [], keys: ['counted'] }] }),
+    drawer('reject', { visible: 90, action: ['?', 500], preference: [true, 470],
+      transfers: [[480, 710, 'view']], snapshots: [[0, false, false], [480, false, true]] })
+  ]
+  for (const path of paths) {
+    assert.deepEqual(path.starts, [])
+    assert.equal(path.samples.length, 1)
+    const input = fresh()
+    input.traces[2] = path
+    assert.equal(checkConsent(input).outcome, 'inconclusive')
+  }
+})
+
+test('runtime timing metadata stays pinned', () => {
+  assert.equal(Reflect.set(windowsMs, 'before', 999), false)
+  assert.deepEqual(windowsMs, { before: 1000, ackLimit: 5000, after: 1000, stageLimit: 5000 })
+})
 
 test('a 999 ms rejection cannot authorize post-reject scoring', () => {
   const input = collect('panel', true)
@@ -171,6 +244,9 @@ test('coverage losses, precedence and unsupported frame', () => {
   input.traces[1].ack = null
   assert.equal(checkConsent(input).outcome, issue)
   input.support = 'frame'
+  assert.equal(checkConsent(input).outcome, 'invalid')
+  assert.equal(reportConsent(input).directory, null)
+  input.traces = []
   assert.equal(checkConsent(input).outcome, 'unsupported')
 })
 
@@ -229,13 +305,22 @@ test('CLI codes, paired evidence, no active content or secret echo', t => {
   run(JSON.stringify(seeded), 2, false)
   run(JSON.stringify(fresh()).replace('"health"', '"https://SEED.invalid/private"'), 2)
   assert.deepEqual(readdirSync(cwd), ['input.json'])
+  const populated = { ...collect('panel', true), support: 'frame' }
+  const previousFiles = readdirSync(cwd)
+  assert.equal(run(JSON.stringify(populated), 2).outcome, 'invalid')
+  assert.equal(run(JSON.stringify(populated), 2, false).outcome, 'invalid')
+  assert.deepEqual(readdirSync(cwd), previousFiles)
+  assert.deepEqual(readdirSync(cwd), ['input.json'])
+  const late = fresh()
+  late.traces[0].samples[0] = { ...late.traces[0].samples[0], at: 999, until: 999 }
+  assert.equal(run(JSON.stringify(late), 2, false).outcome, 'inconclusive')
   const early = collect('panel', true)
   early.traces[2].click = 999
   const independent = structuredClone(early)
   independent.traces[2].starts.push({ signal: 'metrics', at: 998, end: 1500 })
   const previous = new Set<string>()
   for (const [input, code] of [[fresh(), 0], [collect('panel', true), 1], [early, 2], [independent, 1],
-    [{ ...fresh(), traces: [] }, 2], [{ ...fresh(), support: 'frame' }, 2]] as const) {
+    [{ ...fresh(), traces: [] }, 2], [{ ...fresh(), support: 'frame', traces: [] }, 2]] as const) {
     const result = run(JSON.stringify(input), code)
     assert.deepEqual(result, checkConsent(input))
     const dir = readdirSync(root).find(name => !previous.has(name))!

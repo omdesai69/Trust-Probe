@@ -20,8 +20,8 @@ type Path = Trace['journey']
 const panelButtons = { idle: null, accept: 'Allow', reject: 'Decline' }
 const drawerButtons = { idle: null, accept: 'Enable', reject: 'Disable' }
 
-// An unexpected choice ends the untouched observation, even if the collector kept running.
-function interruptedIdle(trace: Trace, stop: number): Trace {
+// An unexpected choice ends the planned observation, even if the collector kept running.
+function interrupted(trace: Trace, stop: number): Trace {
   return { ...trace, gap: true,
     starts: trace.starts.filter(s => s.at < stop),
     samples: trace.samples.filter(s => s.until < stop) }
@@ -41,8 +41,8 @@ export function panel(journey: Path, screen: Panel): Trace {
   }))
   const idle = journey === 'idle'
   const trace = { journey, ready: screen.opened, click, ack, starts, samples, gap: !idle && ack === null }
-  if (idle && (screen.tap || screen.status)) {
-    return interruptedIdle(trace, Math.min(screen.tap?.time ?? Infinity, screen.status?.time ?? Infinity))
+  if (click === null && (screen.tap || screen.status)) {
+    return interrupted(trace, Math.min(screen.tap?.time ?? Infinity, screen.status?.time ?? Infinity))
   }
   return trace
 }
@@ -58,8 +58,8 @@ export function drawer(journey: Path, screen: Drawer): Trace {
   const samples: Sample[] = screen.snapshots.map(([at, storage, cookie]) => ({ at, until: at, cookie, storage }))
   const idle = journey === 'idle'
   const trace = { journey, ready: screen.visible, click, ack, starts, samples, gap: !idle && ack === null }
-  if (idle && (screen.action || screen.preference)) {
-    return interruptedIdle(trace, Math.min(screen.action?.[1] ?? Infinity, screen.preference?.[1] ?? Infinity))
+  if (click === null && (screen.action || screen.preference)) {
+    return interrupted(trace, Math.min(screen.action?.[1] ?? Infinity, screen.preference?.[1] ?? Infinity))
   }
   return trace
 }

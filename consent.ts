@@ -57,7 +57,7 @@ export function checkConsent(input: unknown) {
     if (!fields(input, 'version support traces')) return invalid()
     const { version, support, traces } = input as ConsentInput
     if (version !== 1 || (support !== 'top' && support !== 'frame') ||
-        !list(traces) || traces.length > 3 || !traces.every(valid)) return invalid()
+        !list(traces) || traces.length > (support === 'frame' ? 0 : 3) || !traces.every(valid)) return invalid()
     const evidence = structuredClone(traces)
     const decision = decide(evidence, support)
     const advice = {
