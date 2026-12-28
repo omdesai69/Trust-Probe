@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import React from 'react'
@@ -55,10 +56,17 @@ try {
   assert(markup.includes('href="#evidence">Show me what happened'))
   assert(markup.includes('npm run demo:fix'))
   assert(markup.includes('Same ₹49.50 fee.'))
-  const feeCommand = readFileSync('docs/fees.md', 'utf8').match(/^npm run check:fees -- .+$/m)![0]
-  assert(markup.includes(feeCommand))
+  const landing = readFileSync('README.md', 'utf8')
+  assert(landing.includes('npm run demo:fix'))
+  const packagedUrl = readFileSync('scripts/demo.mjs', 'utf8').match(/http:\/\/127[^']+/)![0]
+  assert(landing.includes(packagedUrl))
+  const printed = execFileSync(process.execPath, ['scripts/demo-fix.mjs'], { encoding: 'utf8' })
+  assert(landing.includes(printed.split(/\r?\n/)[0]))
+  for (const control of ['Remove protection', 'Restore original', 'Show me what happened', 'Try a fix', 'Gift wrap', 'Show the fix', 'For developers']) {
+    assert(landing.includes(control), control)
+  }
   const instructions = readFileSync('public/instructions.html', 'utf8')
-  assert(instructions.includes(readFileSync('scripts/demo.mjs', 'utf8').match(/http:\/\/127[^']+/)![0]))
+  assert(instructions.includes(packagedUrl))
   for (const name of ['fees', 'extras', 'consent']) {
     const guide = readFileSync('docs/' + name + '.md', 'utf8')
     assert(markup.includes('href="./instructions.html#' + name + '.md"'))
@@ -66,6 +74,8 @@ try {
     const command = markup.match(new RegExp('check:' + name + ' -- ([^ <]+)'))![1]
     assert(guide.includes(command))
     assert(instructions.includes(command))
+    const invocation = `npm run --silent check:${name} -- ${command} --report`
+    for (const source of [guide, landing, markup, instructions]) assert(source.includes(invocation), invocation)
     JSON.parse(readFileSync(command, 'utf8'))
   }
   for (const store of data.stores) {

@@ -1,5 +1,7 @@
 # Use TrustProbe with your own checkout test
 
+The [mug comparison](../README.md#run-a-developer-check) pairs [late disclosure](../examples/fees/late.json) with [upfront disclosure](../examples/fees/upfront.json). Both mugs cost ₹325 before the ₹12.50 fee and ₹337.50 at review. Only the product notice changes.
+
 This offline prototype checks one fixed mandatory handling fee using developer-supplied evidence. Your authorized synthetic test owns the page, actions and coverage. The checker trusts that mapping. It cannot verify an entire site, detect omitted UI, assess intent or decide legality.
 
 ## Save your fee check
@@ -102,4 +104,4 @@ Use one visible, dedicated plain-text element per field. Verify full coverage wi
 - Record disclosure regions separately. Use `[1250]` for an exact ₹12.50 notice, `[]` for inspected and empty, `null` for unknown coverage. Never count a notice as a charge. In output, notice 0 means inspected and empty. Supply only the example fields. Keep personal data, URLs, sessions, raw text and expected results out of inputs.
 - The fee must explain the full increase and persist through review. An earlier matching notice explains it. A notice at the increase is too late. No fee or a fee already itemized at product also clears this check. Missing regions at **any** stage, contradictory notices, changing items or unreconciled totals are inconclusive. This is stricter than the bundled ledger's earlier-region requirement.
 
-Windows supports offline checks only. For the optional in-memory integration, use only the [approved contained Linux setup](../README.md#run-both-synthetic-audits-on-contained-linux) with Playwright 1.65.2, its pinned shell and D4 prerequisites, then run `node tests/fees-browser.ts`. It uses fresh offline contexts and in-memory content. The offline examples use receipt text and a locator double. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. TP-022 awaits validation.
+Windows supports offline checks only. For the optional in-memory integration, use only the [approved contained Linux setup](MAINTAINERS.md#run-both-synthetic-audits-on-contained-linux) with Playwright 1.65.2, its pinned shell and D4 prerequisites, then run `node tests/fees-browser.ts`. It uses fresh offline contexts and in-memory content. The offline examples use receipt text and a locator double. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. TP-028 Linux validation is pending.

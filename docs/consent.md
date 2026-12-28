@@ -1,5 +1,7 @@
 # Did measurement continue after rejection?
 
+[Compare all three fixes](../README.md#run-a-developer-check) or run just this pair. The 120 ms delay belongs to this synthetic example. The recorded dashboard lacks the exact rejection confirmation time.
+
 From the source root with Node 24.22.3 and npm 11.19.1, run this offline command.
 
 ```sh
@@ -72,4 +74,4 @@ A configured idle, pre-choice or confirmed post-rejection observation can surviv
 
 TrustProbe cannot independently establish freshness, mapping accuracy, purpose, complete interception, truthful acknowledgment or absence of unobserved writers. Transient changes between reads, server-side activity, other keys, frames and activity outside the windows limit coverage. This check supports engineering review only.
 
-Run `npm run test:developer-consent` offline. [Separate browser regression](../tests/developer-consent-browser.ts) uses existing supervised stores and frozen labels. Only after explicit approval and successful D4 containment on the approved Linux host, run `node tests/developer-consent-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. TP-022 awaits validation.
+Run `npm run test:developer-consent` offline. [Separate browser regression](../tests/developer-consent-browser.ts) uses existing supervised stores and frozen labels. Only after explicit approval and successful D4 containment on the approved Linux host, run `node tests/developer-consent-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. TP-028 Linux validation is pending.

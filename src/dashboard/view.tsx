@@ -371,11 +371,11 @@ export default function App() {
         <h2>For developers</h2>
         <p>Use the source repository with Node 24.22.3 and npm 11.19.1. From the source root, compare all three pairs with the command below. The site and ZIP show saved results only. To check your own authorized synthetic fixture, replace the path in an individual command with a sanitized local file.</p>
         <pre><code>npm run demo:fix</code></pre>
-        <p>The three expected findings count as a successful demonstration. For individual checks, exit 1 flags a case and exit 2 needs inspection.</p>
+        <p>The demo exits 0 when all six decisions match, including three expected findings. Individual checks use 0 for no match within scope, 1 for a suspected issue and 2 for gaps or errors. Open only the new report.html path printed by each run and its sibling result.json.</p>
         <a href="./instructions.html">Local run instructions ↗</a>
         <h3 tabIndex={-1} id="local-fees">Mandatory fees</h3>
         <p>Compare <code>late.json</code> with <code>upfront.json</code>. When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>
-        <pre><code>npm run check:fees -- examples/fees/upfront.json</code></pre>
+        <pre><code>npm run --silent check:fees -- examples/fees/upfront.json --report</code></pre>
         <a href="./instructions.html#fees.md">Fee mapping guide ↗</a>
         <h3 tabIndex={-1} id="local-extras">Preselected paid extras</h3>
         <p>Compare <code>default.json</code> with <code>choice.json</code>. Was an option charged without a choice? Supply two fresh journeys with fixed inputs, recorded actions and paired totals at cart and review. The default example flags one charge.</p>
