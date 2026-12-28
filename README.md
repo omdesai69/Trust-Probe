@@ -6,9 +6,14 @@ Frontend and QA teams can replay an authorized synthetic checkout to find out wh
 
 Extract the whole ZIP. With Node 24.22.3, open a terminal in **release** beside **demo.mjs**. Run `node demo.mjs` and visit <http://127.0.0.1:4173/Trust-Probe/> with the trailing slash. Stop with Ctrl+C. No install or network needed. Without Node open **Trust-Probe/FairKart.html** and **Trust-Probe/ShadyKart.html** directly in a browser.
 
-Compare FairKart (0 flags) with ShadyKart (3). Choose Review, select **Remove protection** and look for the ₹49.50 fee that remains. Expand Evidence for observations, limits and reproduction. Use the current archive for these controls. The TP-012 demo predates receipt replay.
+Compare FairKart (0 flags) with ShadyKart (3). Choose Review, select **Remove protection** and look for the ₹49.50 fee that remains. Choose **Show me what happened** for observations, limits and reproduction. Use the current archive for these controls. The TP-012 demo predates receipt replay.
 
 ## Quick start · developer checks from source
+
+Run `npm run demo:fix` from the source root with the pinned Node and npm versions. No install is needed. The command checks the mug (late → upfront), print (default → choice) and consent (before → after) pairs. Exit 0 means all six decisions and controls matched, including the three expected findings. The dashboard and ZIP only display saved comparisons.
+
+To map your own authorized synthetic example, copy [the mug input](examples/fees/upfront.json) to `local.json`. Follow [the fee guide](docs/fees.md) to replace each price, charge, inspected notice and independent total with your own observations. Run `npm run check:fees -- local.json`, move disclosure earlier in your fixture, then capture fresh observations and repeat. Keep the fixed inputs and charge identical. Leave unobserved notices null. Individual checks keep their usual exit codes.
+
 
 From the repository root with Node 24.22.3 and npm 11.19.1, try each command separately. No install or recordings required. Each reads a synthetic example and prints the new offline HTML path on stderr alongside a local JSON result.
 

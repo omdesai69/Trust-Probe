@@ -33,7 +33,7 @@ nav a { display: flex; align-items: center; min-height: 44px; font-size: 15px; f
 .recorded { font-size: 14px; font-weight: 550; color: var(--quiet); }
 h1, h2, h3, h4 { line-height: 1.1; font-weight: 650; letter-spacing: -.045em; }
 h1 { font-size: clamp(38px, 4.55vw, 66px); letter-spacing: -.055em; margin: 12px 0 14px; line-height: 1.03; }
-.intro > p:last-child { font-size: 18px; color: var(--quiet); }
+.intro > p:nth-of-type(2) { font-size: 18px; color: var(--quiet); }
 .steps {
   margin: 0 auto 24px; background: #ebece5; padding: 4px; border-radius: 30px;
   width: min(100%, 404px); display: grid; grid-template-columns: repeat(3, 1fr);
@@ -115,7 +115,7 @@ footer { font-size: 14px; padding: 22px 0; border-top: 1px solid var(--rule); co
   .brand svg { width: 27px; }
   nav a { font-size: 13px; }
   .intro { padding: 22px 0 16px; }
-  .intro > p:last-child { font-size: 16px; }
+  .intro > p:nth-of-type(2) { font-size: 16px; }
   .recorded { font-size: 12px; }
   h1 { font-size: clamp(27px, 8.1vw, 39px); margin: 10px 0; text-wrap: balance; }
   .steps { margin-bottom: 15px; }
@@ -176,3 +176,44 @@ footer { font-size: 14px; padding: 22px 0; border-top: 1px solid var(--rule); co
   .total { padding-top: 8px; }
   .replayBar { margin-top: 22px; }
 }
+
+.story, #fix a, .exampleLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.story { margin-top: 5px; padding: 0 20px; border-radius: 24px; color: white; background: var(--ink); text-decoration: none; }
+.story:hover { background: #354a40; }
+#fix { border-top: 1px solid var(--rule); padding: 38px 0; }
+.fixLayout { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 4%; margin-top: 24px; }
+#fix .steps { width: 100%; margin: 0; }
+.fixActions { display: flex; gap: 8px; margin: 16px 0; align-items: center; }
+.fixActions button { font-weight: 600; min-height: 44px; padding: 0 15px; border: 1px solid var(--quiet); border-radius: 24px; }
+.fixActions button:last-child { border: none; text-decoration: underline; }
+.fixActions button[aria-pressed=true] { background: var(--ink); color: white; }
+.exampleResult { background: white; padding: 20px 24px; border-radius: 15px; min-width: 0; }
+.exampleResult > p:first-child { border-radius: 6px; width: fit-content; padding: 5px 10px; font-size: 15px; font-weight: 600; }
+.exampleResult .issue { background: var(--apricot); }
+.exampleResult .clean { background: var(--sage); }
+.exampleResult h3 { margin: 16px 0 8px; }
+.exampleResult .limit { margin-top: 10px; color: var(--quiet); font-size: 15px; }
+.pair { font-variant-numeric: tabular-nums; margin-top: 10px; font-weight: 600; }
+@media (max-width: 760px) {
+  .fixLayout { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #fix .steps { margin-left: 0; }
+  #fix { padding: 28px 0; }
+  .exampleResult { padding: 16px; }
+  .fixActions { margin: 8px 0 0; flex-wrap: wrap; }
+  .fixActions button { padding: 0 10px; font-size: 15px; }
+  #fix .steps button { line-height: 1.2; padding: 2px; }
+}
+
+tbody th small { color: var(--quiet); margin-top: 5px; line-height: 1.45; }
+@media (max-width: 700px) {
+  tbody th small { font-size: 13px; line-height: 1.4; }
+}
+
+/* Keep the selected text and background in sync. */
+#fix button { transition: none; }

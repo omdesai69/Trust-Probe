@@ -14,7 +14,9 @@
       <p>In the extracted release folder use Node 24.22.3 and run <code>node demo.mjs</code>. Open <code>http://127.0.0.1:4173/Trust-Probe/</code>. Stop with Ctrl+C. Or open Trust-Probe/FairKart.html and Trust-Probe/ShadyKart.html directly offline.</p>
       <p>TrustProbe uses bundled synthetic stores and stops at the pre-order review screen. Supported browser audits run only inside the documented Linux containment wrapper. Windows live browsing is not supported.</p>
       <h2>Offline checks from source</h2>
-      <p>Use the matching source revision from the owner. In its root, open the guide below in a Markdown viewer. Run the examples with Node 24.22.3 and npm 11.19.1 without installing packages. The extracted demo contains only the recorded comparison and reports.</p>
+      <p>Use the matching source revision from the owner. In its root, open the guide below in a Markdown viewer. Run the examples with Node 24.22.3 and npm 11.19.1 without installing packages. The ZIP and site display saved results. Run the checkers from source.</p>
+      <pre>npm run demo:fix</pre>
+      <p>Verify all six examples offline. Exit 0 includes three expected findings. Compare late.json with upfront.json, default.json with choice.json and before.json with after.json in their respective example folders.</p>
       <p>Open the full guides from the source root in PowerShell. Each file includes a runnable collector and its failure cases.</p>
       <pre>Get-Content docs/fees.md
 Get-Content docs/extras.md

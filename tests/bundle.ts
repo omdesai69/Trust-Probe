@@ -159,6 +159,15 @@ async function replayCheckout(page: Page) {
   await page.keyboard.press('Tab')
   await checkFocus(page)
   await page.keyboard.press('Enter')
+  await page.waitForURL(url => url.hash === '#evidence')
+  assert(await page.locator('#evidence').evaluate(el => document.activeElement === el))
+  await page.locator('nav a[href="#compare"]').last().focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  assert.equal(await page.locator(':focus').getAttribute('class'), 'story')
+  await page.keyboard.press('Tab')
+  await checkFocus(page)
+  await page.keyboard.press('Enter')
   await verify(0)
   assert.equal(await remove.count(), 0)
   for (const n of [1, 2]) {
@@ -171,11 +180,14 @@ async function replayCheckout(page: Page) {
   await checkFocus(page)
   await page.keyboard.press('Enter')
   await verify(2, true)
+  assert.equal(await page.locator('h1').innerText(), 'Same lamp. Same total.')
+  assert.equal(await totals.first().innerText(), await totals.last().innerText())
   assert(await restore.evaluate(el => document.activeElement === el))
   await buttons.nth(1).click()
   await verify(1, true)
   await restore.click()
   await verify(1)
+  assert.equal(await page.locator('h1').innerText(), 'Same lamp. Why does one cost more?')
   await buttons.nth(2).click()
   await verify(2)
   await remove.click()
@@ -195,12 +207,17 @@ async function replayCheckout(page: Page) {
     assert(await page.locator(id).evaluate(el => el === document.activeElement && !el.parentElement?.hasAttribute('open')))
   }
   await page.locator('tbody a').last().focus()
+  await page.keyboard.press('Tab')
+  await checkFocus(page)
+  assert.equal(await page.locator(':focus').getAttribute('href'), '#fix')
 }
 
 async function dashboard(page: Page) {
   const columns = page.getByRole('columnheader')
   assert.equal(await columns.count(), 3)
-  const rows = await page.getByRole('rowheader').allTextContents()
+  const rows = await page.locator('tbody th .sr-only').allTextContents()
+  assert.equal(rows.length, 3)
+  for (const text of await page.getByRole('rowheader').allInnerTexts()) assert(text.includes('?'))
   const totals = page.getByRole('region', { name: 'Recorded checkout totals' }).locator('article')
   const expected = JSON.parse(readFileSync('src/data/recorded.json', 'utf8'))
   for (const [index, store] of expected.stores.entries()) {
@@ -215,9 +232,10 @@ async function dashboard(page: Page) {
     })
     assert.equal(amounts.length, stages.length)
     stages.forEach((stage: { amount: number }, n: number) => assert(amounts[n].includes(money(stage.amount))))
-    for (const [n, key] of ['consent', 'pricing', 'basket'].entries()) {
+    for (const [n, key] of ['pricing', 'basket', 'consent'].entries()) {
       const check = store.checks[key]
       const summary = page.locator('summary').nth(index * 3 + n)
+      assert.equal(await summary.getAttribute('id'), store.id + '-' + key + '-summary')
       const label = (await summary.innerText()).trim().toLowerCase()
       assert(label.includes(store.id.toLowerCase()) && label.includes(rows[n].toLowerCase()) && label.endsWith(check.outcome))
       const cell = page.locator('tbody tr').nth(n).locator('td').nth(index)
@@ -240,6 +258,64 @@ async function dashboard(page: Page) {
       }
     }
   }
+}
+
+async function tryFix(page: Page) {
+  const fix = page.locator('#fix')
+  const original = await page.locator('.papers').innerText()
+  const verdicts = await page.locator('tbody').innerText()
+  await page.locator('.exampleLink').focus()
+  await page.keyboard.press('Enter')
+  assert(await fix.evaluate(el => el === document.activeElement))
+  const choices = fix.locator('.steps button')
+  const actions = fix.locator('.fixActions button')
+  const result = fix.locator('.exampleResult')
+  for (const [index, before, after] of [
+    [0, '₹12.50', 'product page'],
+    [1, '₹475.00', '₹450.00'],
+    [2, '120 ms after Reject', 'No metrics request'],
+  ] as const) {
+    if (index) await choices.first().focus()
+    if (index === 0) await page.keyboard.press('Tab')
+    for (let n = 0; n < index; n++) await page.keyboard.press('Tab')
+    await checkFocus(page)
+    assert(await choices.nth(index).evaluate(el => el === document.activeElement))
+    await page.keyboard.press('Space')
+    assert.equal(await choices.nth(index).getAttribute('aria-pressed'), 'true')
+    const text = await result.innerText()
+    assert(text.includes(before) && text.includes('Suspected issue'))
+    for (let n = index; n < 4; n++) await page.keyboard.press('Tab')
+    await checkFocus(page)
+    await page.keyboard.press('Enter')
+    assert.equal(await actions.nth(1).getAttribute('aria-pressed'), 'true')
+    assert((await result.innerText()).includes(after))
+    assert((await result.innerText()).includes('No match within scope'))
+    await checkLayout(page)
+    await contrast(page)
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Space')
+    assert.equal(await result.innerText(), text)
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    const target = await fix.locator('a').getAttribute('href')
+    assert.equal(target, '#local-' + ['fees', 'extras', 'consent'][index])
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await checkFocus(page)
+    await page.keyboard.press('Enter')
+    assert(await page.locator(target!).evaluate(el => el === document.activeElement))
+  }
+  await choices.last().click()
+  await actions.nth(1).click()
+  await actions.last().focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await choices.first().getAttribute('aria-pressed'), 'true')
+  assert.equal(await actions.first().getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.locator('.papers').innerText(), original)
+  assert.equal(await page.locator('tbody').innerText(), verdicts)
+  await page.locator('nav a[href="#developers"]').focus()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(url => url.hash === '#developers')
 }
 
 async function expand(page: Page, count: number) {
@@ -302,13 +378,14 @@ try {
       })
       const page = await context.newPage()
       await page.goto(base + '?utm_source=chatgpt.com')
-      await page.getByRole('heading', { level: 1, name: /fee/i }).waitFor()
+      await page.getByRole('heading', { level: 1, name: /same lamp/i }).waitFor()
       assert.equal(await page.getByRole('rowheader').count(), 3)
       assert.equal(await page.locator('table caption').count(), 1)
       await checkLayout(page)
       await replayCheckout(page)
       await expand(page, 6)
       await dashboard(page)
+      await tryFix(page)
       for (const store of ['FairKart', 'ShadyKart']) {
         assert.equal(await page.getByText(new RegExp('^' + store + ' · ')).and(page.locator('summary')).count(), 3)
       }

@@ -35,9 +35,25 @@ assert.equal(formatInterval(1146.11, 1146.29), '1,146.1 ms → 1,146.3 ms')
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {
   const { default: App, recordedView, disclosure, protectionDelta } = await vite.ssrLoadModule('/src/dashboard/view.tsx')
+  const { Example } = await vite.ssrLoadModule('/src/dashboard/TryFix.tsx')
+  const money = (n: number) => '₹' + (n / 100).toFixed(2)
+  for (const [choice, before, after] of [
+    ['fees', '₹12.50', '₹337.50'], ['extras', '₹475.00', '₹450.00'], ['consent', '120 ms after Reject', 'No metrics request'],
+  ]) {
+    const show = (fixed: boolean) => renderToStaticMarkup(React.createElement(Example, { choice, after: fixed, money }))
+    assert(show(false).includes(before) && show(false).includes('Suspected issue'))
+    assert(show(true).includes(after) && show(true).includes('No match within scope'))
+  }
   const markup = renderToStaticMarkup(React.createElement(App))
   assert.equal((markup.match(/<h1\b/g) ?? []).length, 1)
   assert(markup.includes(data.label))
+  for (const question of ['Did a fee appear late?', 'Was an extra selected for me?', 'Did measurement start after Reject?']) {
+    assert(markup.includes(question))
+  }
+  assert(markup.includes('Same lamp. Why does one cost more?'))
+  assert(markup.includes('Recorded results · Two fictional stores'))
+  assert(markup.includes('href="#evidence">Show me what happened'))
+  assert(markup.includes('npm run demo:fix'))
   assert(markup.includes('Same ₹49.50 fee.'))
   const feeCommand = readFileSync('docs/fees.md', 'utf8').match(/^npm run check:fees -- .+$/m)![0]
   assert(markup.includes(feeCommand))

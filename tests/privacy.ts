@@ -33,6 +33,7 @@ for (const path of built) {
     assert.equal(/(?:src|href)=["']https?:\/\//i.test(contents), false, `external asset reference found in ${path}`)
   }
   if (path.endsWith('.js')) {
+    assert.doesNotMatch(contents, /node:(?:fs|assert|util|path)|checkFees\(|checkConsent\(|checkExtras\(|SEED_PRIVATE|\bMUG\b|\bPRINT\b|\bWRAP\b|reject:post:metrics:3|[A-Z]:\\Users\\/, 'private demo inputs or checker code')
     assert.equal(/\bXMLHttpRequest\b|\bWebSocket\b|\bsendBeacon\s*\(/i.test(contents), false,
       `runtime network client found in ${path}`)
     const fetchCalls = contents.match(/\bfetch\s*\(/g) ?? []

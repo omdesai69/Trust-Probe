@@ -1,3 +1,4 @@
+import TryFix from './TryFix'
 import { useState } from 'react'
 import snapshotsFile from '../data/recorded.json'
 import { formatInterval, outcomeLabel, outcomeTone, summarizeOutcomes } from './presentation'
@@ -21,7 +22,12 @@ type Store = {
 const snapshots = snapshotsFile as { label: string; stores: Store[] }
 type CheckName = 'consent' | 'pricing' | 'basket'
 type Check = { outcome: string; findings: Finding[] | string[]; gaps?: string[]; facts?: { journey: string; phase: string; signal: string; from: number; to: number }[]; controls?: Record<string, boolean>; comparisons?: Comparison[]; reason?: string | null; drops?: number[] }
-const checkNames: CheckName[] = ['consent', 'pricing', 'basket']
+const checkNames: CheckName[] = ['pricing', 'basket', 'consent']
+const questions = {
+  pricing: 'Did a fee appear late?',
+  basket: 'Was an extra selected for me?',
+  consent: 'Did measurement start after Reject?',
+}
 const checkLabels: Record<CheckName, string> = {
   consent: 'Consent signals', pricing: 'Mandatory pricing', basket: 'Paid extras',
 }
@@ -252,6 +258,8 @@ function Compare() {
   const late = disclosure(shady)
   const delta = protectionDelta(shady)
   const matched = early && late && early.amount === late.amount && early.stage !== late.stage
+  const fairReview = recordedView(fair, 'review', false)
+  const originalGap = delta && fairReview && delta.beforeReview - fairReview.amount
   const replay = removed && stage !== 'product'
   function selectStage(step: Stage) {
     setStage(step)
@@ -263,9 +271,14 @@ function Compare() {
   })
   return <section tabIndex={-1} id="compare" aria-labelledby="question">
     <div className="intro">
-      <p className="recorded">Recorded demo · Two simulated stores · No live scan</p>
-      <h1 id="question">{matched ? <>Same {money(early.amount)} fee. <br/>When did you first see it?</> : 'When did the handling fee appear?'}</h1>
-      <p>TrustProbe checks consent, late fees and paid extras added by default.</p>
+      <p className="recorded">Recorded results · Two fictional stores · No live scan</p>
+      <h1 id="question">{replay ? 'Same lamp. Same total.' : 'Same lamp. Why does one cost more?'}</h1>
+      <p>{matched && delta && originalGap === delta.protection
+        ? <>Same {money(early.amount)} fee. {replay
+          ? `Removing protection reduces ${shady.id}’s total by ${money(originalGap)}.`
+          : `${shady.id} adds ${money(originalGap)} for protection you didn’t pick.`}</>
+        : 'Compare fee notices, paid extras and what happens after Reject.'}</p>
+      <a className="story" href="#evidence">Show me what happened ↓</a>
     </div>
     <div className="steps" role="group" aria-label="Checkout stage">
       {stages.map((step, i) => <button key={step} aria-pressed={stage === step} onClick={() => selectStage(step)}>
@@ -281,8 +294,8 @@ function Compare() {
     </div>
     <div className="replayBar">
       <p>{stage === 'product' ? 'The fee notice is separate from the total. Neither store includes the fee in its price yet.' :
-        replay && delta ? `Matched removal recording. The ${money(delta.retained)} review fee and original findings stay the same.` :
-        delta ? `${shady.id} added ${money(delta.protection)} protection by default. Replay the recorded removal.` :
+        replay && delta ? `Protection is gone. Both stores still charge ${money(delta.retained)} at review. The recorded findings stay the same.` :
+        delta ? `${shady.id} added ${money(delta.protection)} protection by default. Remove it to compare totals.` :
         'No matched removal is available.'}</p>
       {delta && stage !== 'product' && <button onClick={() => setRemoved(!removed)}>
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -296,15 +309,27 @@ function Compare() {
 
 function Evidence() {
   const stores = snapshots.stores
+  const [fair, shady] = stores
+  const extra = protectionDelta(shady)
+  const answers: Partial<Record<CheckName, string>> = {}
+  if (disclosure(fair)?.stage === 'product' && disclosure(shady)?.stage === 'review') {
+    answers.pricing = `${fair.id} disclosed handling on the product page. ${shady.id} first showed it at review.`
+  }
+  if (extra) answers.basket = `${shady.id} added ${money(extra.protection)} protection by default.`
+  if (shady.checks.consent.findings.includes('reject:post:metrics')) {
+    answers.consent = `${shady.id} started a metrics request after confirming rejection.`
+  }
   return <section tabIndex={-1} id="evidence">
-    <h2>Evidence</h2>
-    <p>Open a result to see what happened and what to check. Flags call for review. They cannot establish intent or guarantee safety.</p>
+    <h2>What happened in each shop?</h2>
+    <p>Open a result for the evidence. “No match within scope” applies only to this recording. It gives no safety or legal guarantee.</p>
     <table>
       <caption className="sr-only">Recorded outcomes by check and store</caption>
       <thead><tr><th scope="col">Check</th>{stores.map(store => <th scope="col" key={store.id}>{store.id}
         <small>{summarizeOutcomes(store.checks).label}</small></th>)}</tr></thead>
       <tbody>{checkNames.map(name => <tr key={name}>
-        <th scope="row">{checkLabels[name]}</th>
+        <th scope="row"><span className="sr-only">{checkLabels[name]} </span>
+          <strong>{questions[name]}</strong>{answers[name] && <small>{answers[name]}</small>}
+        </th>
         {stores.map(store => {
           const outcome = store.checks[name].outcome
           const id = store.id + '-' + name
@@ -318,6 +343,7 @@ function Evidence() {
         })}
       </tr>)}</tbody>
     </table>
+    <a className="exampleLink" href="#fix">Try a fix with example data ↓</a>
     {stores.map(store => <div key={store.id} className="group">
       <h3>{store.id}</h3>
       {checkNames.map(name => <CheckDetail key={name} store={store} name={name}/>)}
@@ -340,20 +366,23 @@ export default function App() {
     <main>
       <Compare/>
       <Evidence/>
+      <TryFix money={money}/>
       <section tabIndex={-1} id="developers">
         <h2>For developers</h2>
-        <p>Use the source repository with Node 24.22.3 and npm 11.19.1. The demo ZIP contains recorded results only. Run these examples from the source root, then replace each input path with sanitized observations from an authorized synthetic test.</p>
+        <p>Use the source repository with Node 24.22.3 and npm 11.19.1. From the source root, compare all three pairs with the command below. The site and ZIP show saved results only. To check your own authorized synthetic fixture, replace the path in an individual command with a sanitized local file.</p>
+        <pre><code>npm run demo:fix</code></pre>
+        <p>The three expected findings count as a successful demonstration. For individual checks, exit 1 flags a case and exit 2 needs inspection.</p>
         <a href="./instructions.html">Local run instructions ↗</a>
-        <h3>Mandatory fees</h3>
-        <p>When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>
+        <h3 tabIndex={-1} id="local-fees">Mandatory fees</h3>
+        <p>Compare <code>late.json</code> with <code>upfront.json</code>. When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>
         <pre><code>npm run check:fees -- examples/fees/upfront.json</code></pre>
         <a href="./instructions.html#fees.md">Fee mapping guide ↗</a>
-        <h3>Preselected paid extras</h3>
-        <p>Was an option charged without a choice? Supply two fresh journeys with fixed inputs, recorded actions and paired totals at cart and review. The default example flags one charge.</p>
+        <h3 tabIndex={-1} id="local-extras">Preselected paid extras</h3>
+        <p>Compare <code>default.json</code> with <code>choice.json</code>. Was an option charged without a choice? Supply two fresh journeys with fixed inputs, recorded actions and paired totals at cart and review. The default example flags one charge.</p>
         <pre><code>npm run --silent check:extras -- examples/extras/default.json --report</code></pre>
         <a href="./instructions.html#extras.md">Paid extras mapping guide ↗</a>
-        <h3>Consent</h3>
-        <p>Did measurement continue after rejection? Supply idle, accept and reject observations with choice confirmations, request starts and storage samples. The corrected example shows measurement only after acceptance.</p>
+        <h3 tabIndex={-1} id="local-consent">Consent</h3>
+        <p>Compare <code>before.json</code> with <code>after.json</code>. Did measurement continue after rejection? Supply idle, accept and reject observations with choice confirmations, request starts and storage samples. The corrected example shows measurement only after acceptance.</p>
         <pre><code>npm run --silent check:consent -- examples/consent/after.json --report</code></pre>
         <a href="./instructions.html#consent.md">Consent mapping guide ↗</a>
       </section>
