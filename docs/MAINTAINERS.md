@@ -19,7 +19,6 @@ Run `npm run demo:fix` before installing dependencies. It reads the six saved in
 
 ## Build the dashboard from source
 
-
 The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
 
 On Windows PowerShell, with Node 24.22.3 and npm installed:
@@ -36,10 +35,7 @@ To regenerate the snapshot from both ignored reports, place the canonical, TP-00
 
 ## Run both synthetic audits on contained Linux
 
-Stop on any failed prerequisite. The three developer browser integrations require the same approved containment. See the [command map](SUBMISSION.md#candidate-coverage).
-
-Run only after explicit browser approval. Never use an arbitrary URL. Stop on a failed prerequisite or unsupported host. Use the default cache and pinned versions. All developer browser checks, the frozen browser matrix and repeat audits require this same boundary. The launcher itself must continue to enforce the boundary on every run.
-
+Use only the authorized synthetic scenarios on a separately approved host. The launcher must enforce containment on every run. Stop at any failed prerequisite. The [candidate command map](SUBMISSION.md#candidate-coverage) covers developer integrations and release checks under the same boundary.
 
 Use the verified Linux x64 profile (Ubuntu 24.04, non-root, Python 3,
 libseccomp2, Playwright system libraries and Node 24.22.3).
@@ -95,19 +91,21 @@ Stop if either file is missing or differs. In the disposable copy only, render o
 
 ### Assemble the archive
 
-A clean clone omits ignored reports to keep captures local. After npm ci, npm run build uses the checked-in snapshot and the six tracked developer inputs. Packaging also requires the original JSON evidence and matching HTML from the current renderer. After setup, regenerate the two offline files from the pinned JSON with the command below if the HTML predates the local instructions link. It validates the reports first. Keep any previous copies you need separately.
+With a locked install in that disposable checkout, keep the two verified JSON files in ignored `reports/`. Reconstruct their offline HTML through the current renderer.
 
 ```sh
 node scripts/render-recorded.mjs
 ```
 
-In that same disposable copy, keep these inputs for the privacy and report tests. Run `npm run bundle` with both verified TP-009 HTML/JSON pairs in ignored `reports/`. This checks the examples, build, reports, privacy and source digests. For a static route check run `node tests/bundle.ts --routes-only`. Run `npm run demo` from the repository. Keep the whole generated `release/` directory together. A clean clone includes the snapshot alone. Fresh audit timestamps can change hashes, so Linux CI tests a temporary package using its own validated reports. CI uploads no package. Only the Actions fixture replay compares fresh reports against recorded projections with variable consent times. Keep the committed snapshot unchanged. For a local archive, ZIP the whole release folder including notices and manifest. Extract elsewhere and follow [the extracted demo steps](../README.md#extracted-demo).
+Run `npm run bundle` for the example check, snapshot guard, static build, report parity, privacy checks and packaging. Run `node tests/bundle.ts --routes-only` to test the exact allowlist locally. Leave the entire generated `release/` tree together. The [extracted demo](../README.md#extracted-demo) needs no owner files.
+
+A fresh audit changes timestamps. Only the established CI fixture replay compares new reports with the recorded projection while allowing timing variation. CI uploads no release files. Replaying a fixture cannot prove which bytes are in a local ZIP.
 
 Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [Codex Evidence Pack](../evidence/README.md), [dependency notices](NOTICES.md) and [owner checklist](SUBMISSION.md).
 
-### Keep the builds separate
+### Archive inspection
 
-For a source preview, use the URL printed by Vite. For the packaged preview, extract the entire ZIP, enter `release` and run `node demo.mjs`. The URL ends with the configured base and a trailing slash. The root outside that base should return 404. Inspect `files.json`, `NOTICES.txt`, `demo.mjs` and the allowlisted site files. Check that the dashboard, guide anchors, two recorded HTML reports and asset requests work offline. Do not include source inputs, raw JSON, reports directories or credentials. Hash the ZIP and verify every file after extraction before owner review.
+Inspect `files.json`, `NOTICES.txt`, `demo.mjs` and the allowlisted site files. Check that the dashboard, guide anchors, two recorded HTML reports and asset requests work offline. Do not include source inputs, raw JSON, reports directories or credentials. Hash the ZIP and verify every file after extraction before owner review.
 
 ## First-time trial
 

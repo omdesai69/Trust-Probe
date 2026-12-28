@@ -1,6 +1,6 @@
 # Did measurement continue after rejection?
 
-[Compare all three fixes](../README.md#run-a-developer-check) or run just this pair. The 120 ms delay belongs to this synthetic example. The recorded dashboard lacks the exact rejection confirmation time.
+[Compare all three fixes](../README.md#run-a-developer-check) or run just this pair. Only the synthetic pair supplies both timestamps. The store snapshot omits the rejection confirmation time.
 
 From the source root with Node 24.22.3 and npm 11.19.1, run this offline command.
 

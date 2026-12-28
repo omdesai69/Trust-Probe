@@ -1,8 +1,8 @@
 # TrustProbe
 
-FairKart and ShadyKart sell the same lamp. At review ShadyKart costs ₹75.25 more. Remove its preselected protection and both totals match at ₹1,049.50. Each includes ₹49.50 for handling. When did each shop tell you?
+FairKart and ShadyKart sell the same lamp. ShadyKart costs ₹75.25 more at review. Remove its preselected protection and both totals match at ₹1,049.50. Each includes ₹49.50 for handling. Who told you sooner?
 
-TrustProbe replays **Recorded results** from two fictional shops. Developers can run the rules locally on observations from authorized synthetic tests. No live URL scans or legal verdicts.
+TrustProbe replays **Recorded results** from two fictional stores. Developers can run the same rules offline on authorized synthetic evidence. No live URL scans or legal verdicts.
 
 **[See the demo](#see-the-demo)** · [Run a developer check](#run-a-developer-check)
 
@@ -38,7 +38,7 @@ Extract the ZIP. Open `release/Trust-Probe/FairKart.html` or `release/Trust-Prob
 
 ## Run a developer check
 
-From the source root with Node 24.22.3 and npm 11.19.1. No install needed.
+From the source root with Node 24.22.3 and npm 11.19.1, before installation:
 
 ```sh
 npm run demo:fix
@@ -62,7 +62,7 @@ npm run --silent check:extras -- examples/extras/default.json --report
 npm run --silent check:consent -- examples/consent/after.json --report
 ```
 
-Individual checks exit **0** for no match within scope, **1** for a suspected issue and **2** for gaps, unsupported inputs or errors. Follow only the new stderr path to `report.html` and its sibling `result.json`. Invalid input can leave no report.
+Individual checks exit **0** for no match within scope, **1** for a suspected issue and **2** for gaps, unsupported inputs or errors. Follow only the fresh stderr path to `report.html` and its sibling `result.json`. Invalid input can leave no report.
 
 Copy [the mug input](examples/fees/upfront.json) to `mine.json` in the root. Edit only `views.product.notices`. Run after each edit:
 
