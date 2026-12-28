@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras', 'validation/tp-020-consent']
 permissions:
   contents: read
 jobs:
@@ -33,11 +33,12 @@ jobs:
           '
 
       - name: Validate paired paid extras
-        if: success() && github.ref == 'refs/heads/validation/tp-019-paid-extras'
+        if: success() && (github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent')
         shell: bash
         run: |
           set -euo pipefail
-          npm run test:extras
+          # Consent validation checks the offline matrix once with the other counted suites.
+          if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent ]]; then npm run test:extras; fi
           # Layout, action, outcome, cart delta, review delta, attribution (paise).
           expected='print default suspected issue 2500 2500 2500
           print opt-in no match within scope 2500 2500 0
@@ -51,15 +52,45 @@ jobs:
           printf '%s\n' "$actual"
 
       - name: Validate developer fees and Linux regressions
-        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras')
+        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent')
         shell: bash
         run: |
           set -euo pipefail
           npm run typecheck
-          npm run test:fees
-          node tests/developer.ts
-          node tests/fee-report.ts
-          node tests/fee-readiness.ts
+          # Check the pinned Node runner's completed tests, including Linux-only cases.
+          suite() {
+            local count=$1 log cases
+            shift
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent ]]; then
+              "$@"
+              return
+            fi
+            log=$("$@")
+            printf '%s\n' "$log"
+            awk -v n="$count" '
+              /^✔ / { sub(/ \([0-9.]+ms\)$/, ""); if (seen[$0]++) exit 1; passed++ }
+              /^ℹ (tests|pass) / { if ($3 != n) exit 1; summary[$2]++ }
+              /^ℹ (fail|cancelled|skipped|todo) / && $3 != 0 { exit 1 }
+              END { if (passed != n || summary["tests"] != 1 || summary["pass"] != 1) exit 1 }
+            ' <<< "$log"
+            case "$*" in
+              'node tests/fee-readiness.ts')
+                cases=$(sed -En 's/ exit [012] 3 identical pairs$//p' <<< "$log")
+                [[ "$cases" == "$expected" ]] ;;
+              'npm run test:extras')
+                awk '/× 3$/ { if (seen[$0]++) exit 1; rows++ } END { if (rows != 30) exit 1 }' <<< "$log"
+                grep -Fq 'Repeated offline cases 201 {' <<< "$log" ;;
+              'npm run test:consent')
+                cases=$(awk '/^Observing / {print $2}' <<< "$log" | paste -sd, -)
+                [[ "$cases" == FairKart,ShadyKart,early,decision,retained,broken,unsettled,writes,late,silent ]] ;;
+              'npm run test:checkout')
+                cases=$(awk '/^Checking / {print $2}' <<< "$log" | paste -sd, -)
+                [[ "$cases" == FairKart,ShadyKart,hidden,visible,missing,conflict,hiddenPlus,visiblePlus,missingPlus,conflictPlus,service,warranty,selected,gift,bundle,delivery,tax,badSum,discount,currency,account ]] ;;
+            esac
+          }
+          suite 6 npm run test:fees
+          suite 3 node tests/developer.ts
+          suite 4 node tests/fee-report.ts
 
           # Freeze the full case list separately from the test's iteration and labels.
           expected=$(
@@ -72,6 +103,7 @@ jobs:
               echo "$shop varying unsupported"
             done
           )
+          suite 1 node tests/fee-readiness.ts
           for pass in 1 2 3; do
             echo "Fee browser run $pass/3"
             # Ignore only the shared launcher's diagnostics. Preserve the process status.
@@ -84,11 +116,48 @@ jobs:
             echo "Fee browser run $pass/3 passed all 18 cases"
           done
 
-          npm test
-          npm run test:boundaries
-          npm run test:checkout
-          npm run test:consent
-          npm run test:browser
+          if [[ "$GITHUB_REF" == refs/heads/validation/tp-020-consent ]]; then
+            suite 5 npm run test:extras
+            suite 12 npm run test:developer-consent
+            expected='FairKart idle,accept,reject no match within scope none metrics+cookie+storage gaps=0
+          ShadyKart idle,accept,reject suspected issue reject:post:metrics metrics+cookie+storage gaps=0'
+            actual=$(node tests/developer-consent-browser.ts | sed -E '/^(wrapper ok [A-Za-z0-9_-]+|wrapper attempt exec|Playwright connected|pre-exec passed: local descriptors only, parent\/child TCP and UDP denied v4\/v6|Chromium [0-9.]+ pipe control)$/d')
+            [[ "$actual" == "$expected" ]] || { echo "::error::Consent evidence differs from the six required journeys"; exit 1; }
+            printf '%s\n' "$actual"
+          fi
+
+          # The scorer asserts exact case identities and labels. Require its complete summary too.
+          matrix() {
+            local mode=$1 log
+            shift
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent ]]; then
+              "$@"
+              return
+            fi
+            log=$("$@")
+            printf '%s\n' "$log"
+            node -e '
+              const assert = require("node:assert/strict")
+              const mode = process.argv[1]
+              const lines = require("node:fs").readFileSync(0, "utf8").split("\n")
+              assert(!lines.some(line => /skip|# todo/i.test(line)))
+              const scores = lines.filter(line => line.startsWith(mode + " ")).map(line => {
+                const [,check,json] = line.match(/^\w+ (\w+) (.+)$/)
+                const { TP, FP, TN, FN, inconclusive, unsupported, attempts, failures } = JSON.parse(json)
+                assert.deepEqual([FP, FN, failures], [0, 0, 0])
+                return [check, TP, TN, inconclusive, unsupported, attempts]
+              })
+              assert.deepEqual(scores, [
+                ["consent", 3, 3, 2, 1, 9], ["pricing", 2, 7, 2, 2, 13],
+                ["basket", 2, 7, 2, 2, 13], ["overall", 7, 17, 6, 5, 35]
+              ])
+            ' "$mode" <<< "$log"
+          }
+          matrix rules npm test
+          suite 3 npm run test:boundaries
+          suite 3 npm run test:checkout
+          suite 7 npm run test:consent
+          matrix browser npm run test:browser
           test ! -e reports
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
