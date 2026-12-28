@@ -1,5 +1,22 @@
 # TrustProbe evidence log
 
+## TP-026 · Local accuracy corrections
+
+Sanitized owner excerpts: “I approve this specific local implementation, local offline testing, and scoped local commits.” “Do not create or modify any tag”. Owner supplied the GitHub comparison and approved the exact SHA in place of the missing local tag. The first read-only lookup failed DNS. No online retry. Checked origin, release branch, clean index and worktree including untracked paths, cached origin/main and absent target locally. Created `build/tp-026-accuracy` at `3f1013e45eb2261c3bbe43f064b1cd5235d88deb`. No separate TP-025 audit found in tracked files. Used the supplied cases and local contracts.
+
+Codex used Git and PowerShell for inspection and scoped history, Python for local edits, Node for synthetic counterexamples and CLI checks, and npm for existing offline scripts. Model and reasoning effort unknown. No session export or external run for this checkpoint.
+
+- Consent and mapping commit `0dbce88bada558ecbee8e8ffde36469608ea7f70`. The late empty read returned no match and the opposite action produced a false pre-choice finding. Both now yield inconclusive. Readiness equality passes, collection before application code still requires external evidence. Both layouts retain independent earlier starts. Timing rejects mutation. Populated frame requests are invalid without reports, empty frame requests are unsupported.
+- Checkout and evidence commit `861f7954a5300acd2ccf93f5141c507d6151ee6d`. Accessor notices passed validation, reordered receipts lost the paid finding, the detector missed a ₹59 disclosure contradicting a persistent ₹49.50 charge, and USD rendered as INR. Ordinary notice controls pass without executing getters on invalid arrays. Reordered lines retain the matched finding. Contradictions now mark uncertainty while unrelated proven increases survive. Unsupported amounts are withheld in HTML with currency preserved in JSON.
+- Instructions commit `341f44bd999bc51ef743defec4d92158c187f498`. Compared the print example with its receipt generator, Vite config, package scripts and demo listener. Cart ₹475 → ₹450, review ₹490 → ₹465. Source uses the printed URL and the package uses 4173. Static inspection only.
+
+### Local checks
+
+- RED before production edits: `node tests/developer-consent.ts`, `node tests/fees.ts`, `node tests/checkout.ts` with new assertions failed on timing, layout mapping, metadata, populated frame, getter and order cases. A separate `node --input-type=module` probe using the checkout test paths reproduced the contradiction and currency errors. Existing frozen expectations retained.
+- PASS `node --test tests/developer-consent.ts tests/consent.ts tests/checkout.ts tests/fees.ts tests/fee-report.ts tests/fee-readiness.ts tests/developer.ts tests/extras.ts tests/boundaries.ts` (46 passed, three Linux cases skipped). Fresh temporary CLI runs exercised exits 0, 1 and 2. Separate `node --input-type=module` replay of after, before, idle baseline at 999 ms and populated frame via `node scripts/check-consent.ts case.json --report` checked JSON, HTML and absence of stale output on rejection.
+- PASS `npm test` (35 frozen decisions, zero failures), `npm run typecheck`, `npm run build` including snapshot digest verification, `npm run test:reports`, `npm run test:privacy`. Compared `Get-FileHash reports/*.json` with both pinned source digests in scripts/snapshot-reports.ts before report replay. Git diff checks before and after scoped staging passed for the three changes.
+- NOT RUN Linux, browsers, CI, packaged server, publishing or deployment. No missing report inputs. Local scope only. Owner review required for the next stage.
+
 ## TP-022 · Local candidate review
 
 The owner requested a clean developer rehearsal, dashboard and documentation corrections, one future automatic validation path and local judge materials. Git status --porcelain -uall, git log, git rev-parse, git ls-remote, git rev-list --left-right --count, git diff HEAD~1 HEAD and read-only gh run view verified the evidence-only checkpoint 2ea13c370ea25c8353e80a7dac0557f08930a1c5, parent 5d8ad67f32b3ad34c5cab5715bc7b8253ce9aa42, 0 behind and 12 ahead of main, and [prior success](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846). GitHub jobs API confirmed containment. Created build/tp-022-release at the checkpoint with git switch -c. The previous job skipped Product checks and Release gates.
