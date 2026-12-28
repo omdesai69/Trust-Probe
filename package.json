@@ -8,6 +8,7 @@
     "test:extras": "node tests/extras.ts",
     "check:fees": "node scripts/check-fees.ts",
     "test:fees": "node tests/fees.ts",
+    "demo:fix": "node scripts/demo-fix.mjs",
     "demo": "node release/demo.mjs",
     "bundle": "npm run build && npm run test:reports && npm run test:privacy && node scripts/bundle.mjs",
     "test:bundle": "node tests/bundle.ts",
@@ -23,8 +24,8 @@
     "snapshot:reports": "node scripts/snapshot-reports.ts",
     "snapshot:verify": "node scripts/verify-snapshot.ts",
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run snapshot:verify && vite build",
-    "test:reports": "node tests/reports.ts && node tests/dashboard.ts",
+    "build": "npm run demo:fix && npm run snapshot:verify && vite build",
+    "test:reports": "node --test tests/fix-pairs.ts && node tests/reports.ts && node tests/dashboard.ts",
     "test:privacy": "node tests/privacy.ts",
     "audit": "node src/cli.ts"
   },

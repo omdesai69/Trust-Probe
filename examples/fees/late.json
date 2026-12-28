@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "currency": "INR",
+  "signedOut": true,
+  "quantity": 1,
+  "fixedInputs": true,
+  "views": {
+    "product": {
+      "item": "MUG",
+      "base": 32500,
+      "handling": null,
+      "total": 32500,
+      "notices": []
+    },
+    "cart": {
+      "item": "MUG",
+      "base": 32500,
+      "handling": null,
+      "total": 32500,
+      "notices": []
+    },
+    "review": {
+      "item": "MUG",
+      "base": 32500,
+      "handling": 1250,
+      "total": 33750,
+      "notices": []
+    }
+  }
+}

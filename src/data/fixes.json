@@ -1,0 +1,50 @@
+{
+  "fees": [
+    {
+      "outcome": "suspected issue",
+      "first": "review",
+      "fee": 1250,
+      "total": 33750
+    },
+    {
+      "outcome": "no match within scope",
+      "first": "product",
+      "fee": 1250,
+      "total": 33750
+    }
+  ],
+  "extras": [
+    {
+      "outcome": "suspected issue",
+      "cart": 47500,
+      "review": 49000,
+      "pairedCart": 45000,
+      "pairedReview": 46500,
+      "wrap": 2500,
+      "postage": 1500
+    },
+    {
+      "outcome": "no match within scope",
+      "cart": 45000,
+      "review": 46500,
+      "pairedCart": 47500,
+      "pairedReview": 49000,
+      "wrap": 2500,
+      "postage": 1500
+    }
+  ],
+  "consent": [
+    {
+      "outcome": "suspected issue",
+      "rejectDelay": 120,
+      "acceptDelay": 120,
+      "controls": 3
+    },
+    {
+      "outcome": "no match within scope",
+      "rejectDelay": null,
+      "acceptDelay": 120,
+      "controls": 3
+    }
+  ]
+}
