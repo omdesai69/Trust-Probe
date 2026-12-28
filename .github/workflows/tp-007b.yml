@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras', 'validation/tp-020-consent', 'build/tp-022-release']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras', 'validation/tp-020-consent', 'build/tp-022-release', 'build/tp-028-release']
 permissions:
   contents: read
 jobs:
@@ -33,12 +33,12 @@ jobs:
           '
 
       - name: Validate paired paid extras
-        if: success() && (github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release')
+        if: success() && (github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release')
         shell: bash
         run: |
           set -euo pipefail
           # Consent validation checks the offline matrix once with the other counted suites.
-          if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release ]]; then npm run test:extras; fi
+          if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release ]]; then npm run test:extras; fi
           # Layout, action, outcome, cart delta, review delta, attribution (paise).
           expected='print default suspected issue 2500 2500 2500
           print opt-in no match within scope 2500 2500 0
@@ -52,7 +52,7 @@ jobs:
           printf '%s\n' "$actual"
 
       - name: Validate developer fees and Linux regressions
-        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release')
+        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release')
         shell: bash
         run: |
           set -euo pipefail
@@ -61,7 +61,7 @@ jobs:
           suite() {
             local count=$1 log cases
             shift
-            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release ]]; then
               "$@"
               return
             fi
@@ -88,7 +88,14 @@ jobs:
                 [[ "$cases" == FairKart,ShadyKart,hidden,visible,missing,conflict,hiddenPlus,visiblePlus,missingPlus,conflictPlus,service,warranty,selected,gift,bundle,delivery,tax,badSum,discount,currency,account ]] ;;
             esac
           }
-          suite 6 npm run test:fees
+          # TP-026 added one fee test and four developer consent tests.
+          fee_tests=6
+          consent_tests=12
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release ]]; then
+            fee_tests=7
+            consent_tests=16
+          fi
+          suite "$fee_tests" npm run test:fees
           suite 3 node tests/developer.ts
           suite 4 node tests/fee-report.ts
 
@@ -116,9 +123,9 @@ jobs:
             echo "Fee browser run $pass/3 passed all 18 cases"
           done
 
-          if [[ "$GITHUB_REF" == refs/heads/validation/tp-020-consent || "$GITHUB_REF" == refs/heads/build/tp-022-release ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/validation/tp-020-consent || "$GITHUB_REF" == refs/heads/build/tp-022-release || "$GITHUB_REF" == refs/heads/build/tp-028-release ]]; then
             suite 5 npm run test:extras
-            suite 12 npm run test:developer-consent
+            suite "$consent_tests" npm run test:developer-consent
             expected='FairKart idle,accept,reject no match within scope none metrics+cookie+storage gaps=0
           ShadyKart idle,accept,reject suspected issue reject:post:metrics metrics+cookie+storage gaps=0'
             actual=$(node tests/developer-consent-browser.ts | sed -E '/^(wrapper ok [A-Za-z0-9_-]+|wrapper attempt exec|Playwright connected|pre-exec passed: local descriptors only, parent\/child TCP and UDP denied v4\/v6|Chromium [0-9.]+ pipe control)$/d')
@@ -130,7 +137,7 @@ jobs:
           matrix() {
             local mode=$1 log
             shift
-            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release ]]; then
               "$@"
               return
             fi
@@ -161,14 +168,20 @@ jobs:
           test ! -e reports
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
-          npm run test:reports
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release ]]; then
+            # test:reports runs the three fix-pair tests, report replay and dashboard assertions.
+            suite 3 npm run test:reports
+          else
+            npm run test:reports
+          fi
+          # The build verifies demo:fix and the recorded snapshot before Vite.
           npm run build
           npm run test:privacy
           git diff --check
 
       # The candidate already ran every Product command above with stricter output validation.
       - name: Product checks
-        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release'
+        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release' && github.ref_name != 'build/tp-028-release'
         run: |
           npm run typecheck
           npm run test:boundaries
@@ -180,14 +193,14 @@ jobs:
           if [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ] || [ "$GITHUB_REF_NAME" = build/tp-011-release ] || [ "$GITHUB_REF_NAME" = build/tp-012 ]; then npm run build && npm run test:privacy; fi
 
       - name: Release gates
-        if: github.ref_name == 'build/tp-011-release' || github.ref_name == 'build/tp-012' || github.ref_name == 'build/tp-022-release'
+        if: github.ref_name == 'build/tp-011-release' || github.ref_name == 'build/tp-012' || github.ref_name == 'build/tp-022-release' || github.ref_name == 'build/tp-028-release'
         run: |
-          if [ "$GITHUB_REF_NAME" = build/tp-012 ] || [ "$GITHUB_REF_NAME" = build/tp-022-release ]; then
+          if [ "$GITHUB_REF_NAME" = build/tp-012 ] || [ "$GITHUB_REF_NAME" = build/tp-022-release ] || [ "$GITHUB_REF_NAME" = build/tp-028-release ]; then
             node scripts/bundle.mjs --fixture-replay
             npm run test:bundle
           fi
-          # TP-022 runs both scored matrices and all Product checks in the strict combined step.
-          if [ "$GITHUB_REF_NAME" != build/tp-022-release ]; then
+          # TP-022 and TP-028 run both scored matrices and all Product checks in the strict combined step.
+          if [ "$GITHUB_REF_NAME" != build/tp-022-release ] && [ "$GITHUB_REF_NAME" != build/tp-028-release ]; then
             npm test
             npm run test:browser
           fi
