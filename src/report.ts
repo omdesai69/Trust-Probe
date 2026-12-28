@@ -94,14 +94,17 @@ export function html(value: ReturnType<typeof report>) {
     if (!items.length) return ''
     return '<ul>' + items.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul>'
   }
+  function display(row: { currency: string, amount: number }) {
+    return row.currency === 'INR' ? rupees(row.amount) : row.currency + ' (amount withheld)'
+  }
   const ledger = checkout.map(path => {
     const stages = path.views.map((view, index) => {
       const beforeRemoval = path.mode === 'remove' && index === 1
-      const lines = view.lines.map(row => row.id + ' (' + row.type + ') ' + rupees(row.amount))
-      const notices = view.notices?.map(n => n.id + ' ' + n.type + ' ' + rupees(n.amount) + ' ' + n.condition)
+      const lines = view.lines.map(row => row.id + ' (' + row.type + ') ' + display(row))
+      const notices = view.notices?.map(n => n.id + ' ' + n.type + ' ' + display(n) + ' ' + n.condition)
       return '<tr><th scope="row">' + view.stage + (beforeRemoval ? ' before removal' : '') + '</th><td>' + lines.join(', ') + '</td><td>' +
         (notices ? notices.join(', ') || 'Inspected, none' : 'Missing') + '</td><td>' +
-        rupees(view.amount) + '</td></tr>'
+        display(view) + '</td></tr>'
     })
     return '<h3>Path · ' + path.mode + '</h3><p>Initial extra toggle ' + path.initial + ' · ' +
       path.actions.join(' → ') + '</p><table><caption>Visible prices and disclosures</caption>' +

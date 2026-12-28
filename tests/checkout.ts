@@ -34,6 +34,13 @@ test('missing stages, ambiguous actions, tampered lines and pair drift', () => {
       ['add', 'confirm', 'remove', 'review'] : ['add', 'confirm', 'review'] })
   }
   assert.deepEqual(score(reconcile(paths)), labels.ShadyKart)
+  for (const index of [1, 3]) {
+    const reordered = structuredClone(paths)
+    reordered[1].views[index].lines.reverse()
+    const original = structuredClone(reordered)
+    assert.deepEqual(score(reconcile(reordered)), labels.ShadyKart)
+    assert.deepEqual(reordered, original)
+  }
   assert.deepEqual(score(reconcile(paths.slice(0, 1))), ['review:handling:4950', 'gap'])
   for (const index of [2, 3]) {
     const copy = structuredClone(paths)
@@ -58,6 +65,21 @@ test('missing stages, ambiguous actions, tampered lines and pair drift', () => {
       }
       const result = reconcile(copy)
       assert.deepEqual(score(result), labels[withExtra ? key + 'Plus' as keyof typeof labels : key])
+      if (key === 'visible' && !withExtra) {
+        const stable = structuredClone(copy)
+        const cart = stable[0].views[1]
+        cart.lines.push({ ...cart.lines[0], id: 'handling', type: 'mandatory', amount: 4950 })
+        cart.amount += 4950
+        cart.notices = [{ ...cart.lines[0], id: 'handling', type: 'fixed', amount: 4950 }]
+        assert.equal(reconcile(stable).pricing.outcome, 'no match within scope')
+        cart.notices[0].amount = 5900
+        assert.equal(reconcile(stable).pricing.outcome, 'inconclusive')
+        const review = stable[0].views[2]
+        review.lines.push({ ...review.lines[0], id: 'service', type: 'mandatory', amount: 2500 })
+        review.amount += 2500
+        // The unrelated fee still explains the full review increase.
+        assert.deepEqual(score(reconcile(stable)).slice(0, 1), ['review:service:2500'])
+      }
       const recorded = report('FairKart', '159.0.8154.6', [], true, copy)
       const page = html(recorded)
       assert.ok(page.includes(verify(recorded)))
@@ -70,6 +92,23 @@ test('missing stages, ambiguous actions, tampered lines and pair drift', () => {
       assert.deepEqual(result.basket.drops, withExtra ? [7525, 7525] : [])
     }
   }
+  for (const field of ['total', 'line', 'notice']) {
+    const mixed = structuredClone(paths)
+    const product = mixed[0].views[0]
+    if (field === 'total') product.currency = 'USD'
+    if (field === 'line') product.lines[0].currency = 'USD'
+    if (field === 'notice') product.notices = [{ ...product.lines[0], id: 'handling', type: 'fixed', currency: 'USD' }]
+    const record = report('FairKart', '159.0.8154.6', [], true, mixed)
+    assert.equal(record.checks.pricing.outcome, 'unsupported')
+    assert(html(record).includes('USD (amount withheld)'))
+    if (field === 'line') assert(html(record).includes('lamp (base) USD (amount withheld)'))
+    if (field === 'notice') assert(html(record).includes('handling fixed USD (amount withheld)'))
+    if (field === 'total') assert(html(record).includes('<td>USD (amount withheld)</td>'))
+    assert(html(record).includes(verify(record)))
+  }
+  const duplicated = structuredClone(paths)
+  duplicated[1].views[1].lines.push({ ...duplicated[1].views[1].lines[0], amount: 0 })
+  assert.equal(reconcile(duplicated).basket.outcome, 'inconclusive')
   const missingCart = structuredClone(paths)
   for (const path of missingCart) path.views[1].notices = null
   assert.deepEqual(score(reconcile(missingCart)), ['gap', 'protection:7525'])

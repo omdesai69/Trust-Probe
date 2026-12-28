@@ -106,11 +106,16 @@ test('programmatic reporting rejects forged verdicts and changing notice data', 
   Object.defineProperty(data.views.product.notices, '0', {
     get() { return ++reads === 1 ? 1250 : '<script>SEED</script>' }
   })
-  for (const value of [data, { ...sample, outcome: 'no match within scope' }]) {
+  const stable = structuredClone(sample)
+  Object.defineProperty(stable.views.product.notices, '0', {
+    enumerable: true, get() { reads++; return 1250 }
+  })
+  for (const value of [stable, data, { ...sample, outcome: 'no match within scope' }]) {
     const report = reportFees(value)
     assert.equal(report.result.outcome, 'invalid')
     assert.equal(report.directory, null)
     assert.doesNotMatch(JSON.stringify(report), /SEED/)
+    assert.equal(reads, 0)
   }
 })
 

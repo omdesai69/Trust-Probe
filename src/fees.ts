@@ -1,3 +1,5 @@
+import { types } from 'node:util'
+
 const stages = ['product', 'cart', 'review'] as const
 type Stage = typeof stages[number]
 export type Observation = {
@@ -30,7 +32,8 @@ export function failure(reason: string) {
 }
 
 export function exact(value: unknown, keys: string) {
-  if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return false
+  if (!value || typeof value !== 'object' || types.isProxy(value) ||
+      Object.getPrototypeOf(value) !== Object.prototype) return false
   const fields = keys.split(' ')
   return Reflect.ownKeys(value).length === fields.length &&
     fields.every(key => {
@@ -43,15 +46,22 @@ export function money(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < 1e13
 }
 
+function validNotices(list: Observation['notices']) {
+  if (list === null) return true
+  if (types.isProxy(list) || !Array.isArray(list) || Object.getPrototypeOf(list) !== Array.prototype ||
+      list.length > 1 || Reflect.ownKeys(list).length !== list.length + 1) return false
+  if (!list.length) return true
+  const entry = Object.getOwnPropertyDescriptor(list, '0')
+  return entry?.enumerable && Object.hasOwn(entry, 'value') && money(entry.value) && entry.value > 0
+}
+
 function valid(view: Observation) {
   if (!exact(view, 'item base handling total notices')) return false
   const { item, base, handling, total, notices } = view
   return typeof item === 'string' && /^[A-Z][A-Z0-9-]{0,23}$/.test(item) &&
     money(base) && base > 0 && money(total) &&
     (handling === null || (money(handling) && handling > 0)) &&
-    (notices === null || (Array.isArray(notices) && notices.length <= 1 &&
-      Reflect.ownKeys(notices).length === notices.length + 1 &&
-      (!notices.length || (money(notices[0]) && notices[0] > 0))))
+    validNotices(notices)
 }
 
 export function checkFees(input: unknown) {

@@ -132,3 +132,19 @@ test('local CLI returns safe JSON and three distinct exit codes', () => {
     rmdirSync(cwd)
   }
 })
+
+test('notice arrays must be dense ordinary data without getter calls', () => {
+  let reads = 0
+  const accessor = Object.defineProperty([], 0, { enumerable: true, get() {
+    reads++
+    return 1250
+  } })
+  for (const notices of [accessor, Array(1), Object.setPrototypeOf([1250], null),
+    new Proxy([1250], {}), Object.defineProperty([], 0, { value: 1250 })]) {
+    const input = structuredClone(sample)
+    input.views.product.notices = notices
+    assert.equal(checkFees(input).outcome, 'invalid')
+    assert.equal(reads, 0)
+  }
+  assert.equal(checkFees(sample).outcome, clean)
+})

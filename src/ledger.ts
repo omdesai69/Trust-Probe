@@ -95,16 +95,25 @@ function price(views: View[]) {
     const candidates: Row[] = []
     const reasons: string[] = []
     let coverageGap = false
+    let conflictingDisclosure = false
     for (const row of to.lines) {
       const prior = line(from, row.id)
-      if (row.type !== 'mandatory' || prior?.amount === row.amount || !row.amount) continue
+      if (row.type !== 'mandatory') continue
       const notices = earlier.flatMap(v => v.notices ?? []).filter(n => n.id === row.id)
       const quote = row.id === 'delivery' || row.id === 'tax'
+      const consistent = notices.every(n => n.amount === row.amount && n.type === (quote ? 'quote' : 'fixed'))
+      if (prior?.amount === row.amount) {
+        if (!consistent) {
+          conflictingDisclosure = true
+          reasons.push('conflicting amount or condition')
+        }
+        continue
+      }
+      if (!row.amount) continue
       if (earlier.some(v => v.notices === null)) {
         coverageGap = true
         reasons.push('missing earlier disclosure region')
-      } else if (notices.length && notices.every(n => n.amount === row.amount &&
-          n.type === (quote ? 'quote' : 'fixed')) &&
+      } else if (notices.length && consistent &&
           (quote ? !from.confirmed && to.confirmed : !prior)) {
         explained += row.amount - (prior?.amount ?? 0)
         reasons.push(row.id + (quote ? ' quote reconciled after confirmation' : ' disclosed upfront'))
@@ -124,7 +133,7 @@ function price(views: View[]) {
       findings.push({ id: candidates[0].id, stage: to.stage, amount: residual })
       reasons.push('new mandatory line accounts for the unexplained increase')
     }
-    const uncertain = coverageGap || !stable || (!proven && (residual !== 0 || candidates.length > 0))
+    const uncertain = conflictingDisclosure || coverageGap || !stable || (!proven && (residual !== 0 || candidates.length > 0))
     if (!reasons.length) reasons.push(uncertain ? 'unreconciled change' : 'no new mandatory increase')
     comparisons.push({ from: from.stage, to: to.stage, regions, delta, optional, explained,
       residual, reasons, uncertain })
@@ -135,6 +144,19 @@ function price(views: View[]) {
 
 function basket(base: Path, pair?: Path) {
   return compareBasket(base, pair, base.initial === 'absent' ? 'protection' : 'warranty', ['add', 'confirm'])
+}
+
+// Validated IDs are unique. Preserve the original display and action order.
+function sameRows(left: Row[], right: Row[]) {
+  return left.length === right.length && left.every(row => equal(row, right.find(r => r.id === row.id)))
+}
+
+function sameView(left: View, right: View) {
+  const { lines, notices, ...fields } = left
+  const { lines: otherLines, notices: otherNotices, ...otherFields } = right
+  if (!equal(fields, otherFields) || !sameRows(lines, otherLines)) return false
+  if (notices === null || otherNotices === null) return notices === otherNotices
+  return sameRows(notices, otherNotices)
 }
 
 // Both callers validate their own receipt schema and scope before comparing paths.
@@ -148,11 +170,11 @@ export function compareBasket(base: Path, pair: Path | undefined,
       !equal(line(cart, 'discount'), line(review, 'discount'))) return result(gap, 'ambiguous history')
   if (!pair) return extras.length || base.initial !== 'absent'
     ? result(gap, 'missing matched path') : result(clean, 'no separate paid extra')
-  if (pair.initial !== base.initial || !equal(pair.views[0], product)) return result(gap, 'different baseline')
+  if (pair.initial !== base.initial || !sameView(pair.views[0], product)) return result(gap, 'different baseline')
   const removal = pair.mode === 'remove'
   const expected = removal ? [...cartSteps, 'remove', 'review'] : ['select', ...cartSteps, 'review']
   const [otherCart, otherReview] = pair.views.slice(-2)
-  if (!equal(pair.actions, expected) || (removal ? !equal(pair.views[1], cart) || base.initial === 'off' :
+  if (!equal(pair.actions, expected) || (removal ? !sameView(pair.views[1], cart) || base.initial === 'off' :
       base.initial !== 'off' || extras.length)) return result(gap, 'unverified choice')
   const item = removal ? extras[0] : paid(otherCart)[0]
   if (!item || item.id !== optionId) {
@@ -164,7 +186,7 @@ export function compareBasket(base: Path, pair: Path | undefined,
     const drop = withItem.amount - without.amount
     drops.push(drop)
     if (!equal(paid(withItem), [item]) || drop !== item.amount ||
-        !equal(withItem.lines.filter(r => r.id !== item.id), without.lines)) {
+        !sameRows(withItem.lines.filter(r => r.id !== item.id), without.lines)) {
       return result(gap, 'other lines or totals changed', drops)
     }
   }
