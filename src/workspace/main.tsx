@@ -6,6 +6,8 @@ import { corrected, preset, scenarioText, type Settings } from './scenarios.ts'
 import { comparable, compare, summary, type Run } from './report.ts'
 import { Controls, Importer } from './Controls'
 import { Results } from './Results'
+import { Lab } from './Lab'
+import { Guide } from './Guide'
 import './styles.css'
 
 type Saved = Run & { settings?: Settings }
@@ -120,6 +122,8 @@ function Experiment({ kind, developer }: { kind: Kind, developer: boolean }) {
 function Workspace() {
   const developer = location.hash === '#evidence'
   const [kind, select] = useState<Kind>('fees')
+  const shop = location.hash === '#shop'
+  const guide = location.hash === '#guide'
   return <>
     <header className="screen"><nav>
       <a className="brand" href="./">TrustProbe</a>
@@ -127,23 +131,26 @@ function Workspace() {
       <a href={developer ? './workspace.html' : './workspace.html#evidence'}>{developer ? 'Playground' : 'Check your own evidence'}</a>
     </nav></header>
     <main>
+      {shop ? <Lab/> : guide ? <Guide/> : <>
       <div className="lead screen">
         <p className="eyebrow">Local only · No upload or live scan</p>
         <h1>{developer ? 'Check your own evidence' : 'Playground'}</h1>
         <p>{developer ? 'Analyze a v1 detector input in this tab. Switching checks clears your data.' :
           'Start with a sample problem. Try the correction or change the details and run your own check.'}</p>
+        {developer && <a href="#guide">Check my test checkout without JSON</a>}
         <div className="tabs" role="group" aria-label="Choose a check">
           {(Object.keys(labels) as Kind[]).map(k => <button key={k} aria-pressed={kind === k}
             onClick={() => select(k)}>{labels[k]}</button>)}
         </div>
       </div>
       <Experiment key={kind} kind={kind} developer={developer}/>
+      </>}
     </main>
   </>
 }
 
 const root = createRoot(document.getElementById('root')!)
-function render() { root.render(<Workspace key={location.hash === '#evidence' ? 'import' : 'play'}/>) }
+function render() { root.render(<Workspace key={location.hash}/>) }
 render()
 window.addEventListener('hashchange', render)
 window.addEventListener('pagehide', () => flushSync(() => root.render(null)))

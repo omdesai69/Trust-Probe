@@ -2,6 +2,10 @@
 
 **TP-006A · Stage 3 design only · 26 December 2026 UTC · Awaiting independent re-review.** The owner approved the [TP-005 plan](PLANS.md), not the build. This is a proposal for TP-007 onward. Examples, walkthroughs, pins and tests below are not implementation or execution evidence. [Requirements](docs/REQUIREMENTS.md) take precedence; [Windows feasibility](docs/FEASIBILITY.md) does not establish release readiness or Linux parity.
 
+## TP-035 local checkout
+
+The dashboard links to two in-memory workspace views. The shop records receipt snapshots on forward navigation, drops superseded stages on Back and preserves option actions. A replay retains the first completed visit while starting with clean defaults. The visitor’s mixed receipt stays separate from the isolated handling run and two fresh option controls. Only compatible rule results enter the existing comparison export. Guided observations use fixed synthetic aliases, explicit scope confirmation and independently entered totals. Edits invalidate results. Both paths reuse the v1 parser, rule projection and CLI input format.
+
 ## TP-033 local replay
 
 Only the Playground retains typed settings alongside a result. The input download regenerates the v1 example from that snapshot, using After for a comparison. The report remains a separate projection. Imported runs cannot enter the editable download path. Automatic correction requires a complete current finding and no different saved baseline. Checkout files share a plain unsigned integer token check before numeric conversion. Consent still permits fractional document times. The detector decisions and frozen labels are unchanged.

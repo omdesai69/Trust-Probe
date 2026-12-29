@@ -8,6 +8,7 @@ TrustProbe helps shoppers and developers spot late fees, unwanted paid extras an
 
 | In the dashboard | What you can do |
 | --- | --- |
+| Try a checkout | Shop for a fictional teapot, inspect the bill at review and replay with earlier disclosure or opt-in wrap. |
 | Compare stores | Explore **Recorded results** and remove protection in the saved checkout. **Try a fix** replays three separate, saved examples. |
 | Try it yourself | Run the Playground. Change what a shopper sees, compare two results and print the evidence. |
 | Check your own evidence | Choose a v1 format, load a generated example or supply a sanitized local JSON file. No installation needed in a running demo. |
@@ -20,6 +21,10 @@ TrustProbe helps shoppers and developers spot late fees, unwanted paid extras an
 | Measurement follows Reject | ShadyKart confirms rejection, then starts a metrics request. Accept provides the positive controls. | Wait for confirmed acceptance. |
 
 ## See the demo
+
+**Try a checkout.** From the dashboard, choose **Try a checkout** → **Add to cart** → **Review bill** → **Why did the price change?** Open each receipt, choose one or both fixes and replay. The separate rule checks use fresh synthetic controls.
+
+**Developer path.** Open **Check your own evidence** → **Check my test checkout without JSON**. Choose a rule and **Enter my observations**. Copy totals from authorized synthetic receipts. Open **Turn this into a test** on a complete result for the editable input and source command. **Download result JSON** saves the sanitized report.
 
 **Current source.** Start beside `package.json` with Node 24.22.3 and npm 11.19.1. Use PowerShell or Bash. Installation needs downloads or cache.
 

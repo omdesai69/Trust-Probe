@@ -26,7 +26,7 @@ export function paise(text: string, field: string, zero = false) {
   return n
 }
 
-const checkout = { version: 1, signedOut: true, quantity: 1, currency: 'INR', fixedInputs: true } as const
+export const checkout = { version: 1, signedOut: true, quantity: 1, currency: 'INR', fixedInputs: true } as const
 function feeInput(s: Settings, base: number): FeeInput {
   const amount = paise(s.charge, 'Handling')
   function view(stage: string, charged: boolean): Observation {

@@ -184,7 +184,8 @@ function Masthead() {
       </svg>TrustProbe
     </a>
     <a href="#compare">Compare stores</a><a href="#evidence">Evidence</a><a href="#developers">For developers</a>
-    <a className="try" href="./workspace.html">Try it yourself</a>
+    <a className="try" href="./workspace.html#shop">Try a checkout</a>
+    <a className="own" href="./workspace.html">Try it yourself</a>
     <a className="own" href="./workspace.html#evidence">Check your own evidence</a>
   </nav></header>
 }

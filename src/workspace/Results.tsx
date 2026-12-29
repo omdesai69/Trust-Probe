@@ -87,16 +87,16 @@ export function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function Replay({ run, settings, paired }: { run: Run, settings: Settings, paired: boolean }) {
+function Replay({ run, settings, paired, input }: { run: Run, settings?: Settings, input?: string, paired: boolean }) {
   const { kind, result } = run.review
   const file = 'trustprobe-' + kind + '-input-v1'
   const exit = result.outcome === 'no match within scope' ? 0 : result.outcome === 'suspected issue' ? 1 : 2
   return <details className="test">
     <summary>Turn this into a test</summary>
-    <p>Save the editable synthetic {paired ? 'After' : 'Playground'} input. The result report below is for reading and printing.</p>
+    <p>Save the editable synthetic {paired ? 'After' : input ? 'checkout' : 'Playground'} input. The result report below is for reading and printing.</p>
     <button className="primary" onClick={() => {
-      const input = JSON.parse(scenarioText(kind, settings))
-      download(file, JSON.stringify(input, null, 2))
+      const raw = input ?? scenarioText(kind, settings!)
+      download(file, JSON.stringify(JSON.parse(raw), null, 2))
     }}>Download editable input</button>
     <h3>Use this in my tests</h3>
     <p>Place <code>{file}.json</code> in the TrustProbe source root. Run with Node 24.22.3 and npm 11.19.1.</p>
@@ -107,7 +107,7 @@ function Replay({ run, settings, paired }: { run: Run, settings: Settings, paire
   </details>
 }
 
-export function Results({ run, before, settings }: { run: Run, before?: Run, settings?: Settings }) {
+export function Results({ run, before, settings, editable }: { run: Run, before?: Run, settings?: Settings, editable?: string }) {
   const data = report(run, before)
   const { verify, scope } = project(run)
   const json = JSON.stringify(data, null, 2)
@@ -124,8 +124,8 @@ export function Results({ run, before, settings }: { run: Run, before?: Run, set
       <p>{scope} {limits}</p>
     </div>
     <div className="screen">
-      {run.source === 'Playground' && settings && <Replay run={run} settings={settings} paired={!!before}/>}
-      {run.source === 'Supplied evidence' && <p>Imported inputs stay private. Keep your original file or use Download example input for a separate synthetic template.</p>}
+      {(editable || (run.source === 'Playground' && settings)) && <Replay input={editable} run={run} settings={settings} paired={!!before}/>}
+      {!editable && run.source === 'Supplied evidence' && <p>Imported inputs stay private. Keep your original file or use Download example input for a separate synthetic template.</p>}
       <div className="actions">
         <button onClick={() => download(before ? 'trustprobe-comparison-v1' : 'trustprobe-result-v1', json)}>Download result JSON</button>
         <button onClick={() => window.print()}>Print / Save as PDF</button>
