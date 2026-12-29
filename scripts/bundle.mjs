@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { siteFiles } from './static-policy.mjs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { html } from '../src/report.ts'
 import assert from 'node:assert/strict'
@@ -6,11 +7,7 @@ import assert from 'node:assert/strict'
 const read = path => readFileSync(path, 'utf8')
 const { stores } = JSON.parse(read('src/data/recorded.json'))
 const storeIds = stores.map(store => store.id)
-const files = ['index.html', 'instructions.html']
-for (const name of readdirSync('dist/assets')) {
-  assert(/^index-[\w-]+\.(js|css)$/.test(name))
-  files.push('assets/' + name)
-}
+const files = siteFiles()
 for (const store of stores) {
   const { id, provenance } = store
   const source = read('reports/' + id + '.json')

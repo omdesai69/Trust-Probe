@@ -74,5 +74,6 @@ export default function TryFix({ money }: { money: (amount: number) => string })
       </div>
       <Example choice={choice} after={after} money={money}/>
     </div>
+    <a href="./workspace.html">Build your own comparison in the Playground →</a>
   </section>
 }

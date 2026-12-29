@@ -183,7 +183,9 @@ function Masthead() {
         <circle cx="20" cy="21" r="6.5"/><path d="m25 26 5 5"/>
       </svg>TrustProbe
     </a>
-    <a href="#compare">Compare</a><a href="#evidence">Evidence</a><a href="#developers">For developers</a>
+    <a href="#compare">Compare stores</a><a href="#evidence">Evidence</a><a href="#developers">For developers</a>
+    <a className="try" href="./workspace.html">Try it yourself</a>
+    <a className="own" href="./workspace.html#evidence">Check your own evidence</a>
   </nav></header>
 }
 
@@ -271,7 +273,7 @@ function Compare() {
   })
   return <section tabIndex={-1} id="compare" aria-labelledby="question">
     <div className="intro">
-      <p className="recorded">Recorded results · Two fictional stores · No live scan</p>
+      <p className="recorded">Recorded results · Two fictional stores · No live scan · Your checks stay in this browser</p>
       <h1 id="question">{replay ? 'Same lamp. Same total.' : 'Same lamp. Why does one cost more?'}</h1>
       <p>{matched && delta && originalGap === delta.protection
         ? <>Same {money(early.amount)} fee. {replay
@@ -369,10 +371,11 @@ export default function App() {
       <TryFix money={money}/>
       <section tabIndex={-1} id="developers">
         <h2>For developers</h2>
-        <p>Use the source repository with Node 24.22.3 and npm 11.19.1. From the source root, compare all three pairs with the command below. The site and ZIP show saved results only. To check your own authorized synthetic fixture, replace the path in an individual command with a sanitized local file.</p>
+        <p>Use the source repository with Node 24.22.3 and npm 11.19.1. From the source root, compare all three pairs with the command below. The two stores and Try a fix show saved results. The separate workspace runs the checks in your browser. To check your own authorized synthetic fixture, replace the path in an individual command with a sanitized local file.</p>
         <pre><code>npm run demo:fix</code></pre>
         <p>The demo exits 0 when all six decisions match, including three expected findings. Individual checks use 0 for no match within scope, 1 for a suspected issue and 2 for gaps or errors. Open only the new report.html path printed by each run and its sibling result.json.</p>
         <a href="./instructions.html">Local run instructions ↗</a>
+        <a href="./workspace.html#evidence">Analyze a local JSON file without installing anything →</a>
         <h3 tabIndex={-1} id="local-fees">Mandatory fees</h3>
         <p>Compare <code>late.json</code> with <code>upfront.json</code>. When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>
         <pre><code>npm run --silent check:fees -- examples/fees/upfront.json --report</code></pre>

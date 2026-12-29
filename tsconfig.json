@@ -10,5 +10,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
   "include": ["src", "tests"],
-  "exclude": ["src/dashboard", "src/data"]
+  "exclude": ["src/dashboard", "src/workspace/*.tsx", "src/data"]
 }

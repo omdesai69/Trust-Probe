@@ -1,3 +1,5 @@
+import { preset, paise, scenarioText, corrected, type Settings } from '../src/workspace/scenarios.ts'
+import { compare, report, type Run } from '../src/workspace/report.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -63,4 +65,52 @@ test('strict local text boundary and projection', () => {
     '{"cookies":[{"value":"SEED_PRIVATE"}]}', JSON.stringify(analyze('fees', source).result)]) {
     assert.throws(() => analyze('fees', bad), error => !String(error).includes('SEED_PRIVATE'))
   }
+})
+
+function simulate(kind: Kind, settings: Partial<Settings> = {}): Run {
+  return { source: 'Playground', review: analyze(kind, scenarioText(kind, { ...preset, ...settings })) }
+}
+
+test('editable prices are exact and ambiguous amounts fail', () => {
+  for (const bad of ['0','-1','001','1.234','1e3','₹25','25.',' 2','1,000','1000000000','NaN','Infinity',''])
+    assert.throws(() => paise(bad, 'Amount'))
+  assert.equal(paise('0.01','Amount'), 1)
+  assert.equal(paise('0','Postage', true), 0)
+  assert.equal(paise('999999999.99','Amount'), 99999999999)
+  for (const applied of ['product','cart','review']) {
+    const data = JSON.parse(scenarioText('fees', { ...preset, applied, disclosure: applied }))
+    parity('fees', data, applied === 'product' ? clean : issue)
+    data.views.product.notices = null
+    parity('fees', data, 'inconclusive')
+  }
+})
+
+test('comparisons keep identity private and reject losses, unsupported scope and incompatible evidence', () => {
+  for (const kind of ['fees','extras','consent'] as const) {
+    const a = simulate(kind), b = simulate(kind, corrected(kind, preset))
+    const result = report(b, a)
+    assert('comparison' in result && result.comparison)
+    assert.equal(result.before.result.outcome, issue)
+    assert.equal(result.after.result.outcome, clean)
+    assert(!/TEAPOT|GIFT|settings|"key"/.test(JSON.stringify(result)))
+    assert(!compare(a, { ...b, source: 'Supplied evidence' }).ok)
+    const uncertain = simulate(kind, { ...corrected(kind, preset), coverage: false, actions: false, control: false })
+    assert.equal(uncertain.review.result.outcome, 'inconclusive')
+    assert.throws(() => report(uncertain, a))
+    const data = JSON.parse(scenarioText(kind, preset))
+    if (kind === 'consent') { data.support = 'frame'; data.traces = [] }
+    else data.currency = 'USD'
+    const outside = { ...b, review: analyze(kind, JSON.stringify(data)) }
+    assert.throws(() => report(outside, a))
+    if (kind !== 'consent') {
+      const changed = scenarioText(kind, preset).replaceAll('TEAPOT', 'DIFFERENT')
+      assert(!compare(a, { ...b, review: analyze(kind, changed) }).ok)
+      assert(!compare(a, simulate(kind, { price: '499' })).ok)
+    }
+  }
+  assert(!compare(simulate('fees'), simulate('fees', { charge: '48' })).ok)
+  assert(!compare(simulate('extras'), simulate('extras', { postage: '14' })).ok)
+  assert(!compare(simulate('extras'), simulate('extras', { wrap: '10' })).ok)
+  assert(!compare(simulate('consent'), simulate('consent', { complete: false })).ok)
+  assert(!compare(simulate('fees'), simulate('extras')).ok)
 })
