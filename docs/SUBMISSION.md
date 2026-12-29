@@ -1,4 +1,4 @@
-# TP-028 local owner review
+# TP-033 local owner review
 
 - [ ] Review the exact candidate commit, outgoing branch history, private checksums and distribution boundaries. Recheck the remote tip and candidate availability only with separate permission.
 - [ ] Verify the [runnable ZIP](../README.md#extracted-demo) and [source checks](../README.md#run-a-developer-check). Use the [first-use trial](MAINTAINERS.md#first-time-trial). TP-012 video and TP-022 package are historical.
@@ -7,16 +7,16 @@
 
 ## Candidate coverage
 
-The only new push trigger is `build/tp-028-release`. The original read permission, timeout, pinned runtime, containment wrapper, shell diagnostics and frozen labels apply. Each gate needs the prior steps to succeed. No outputs are uploaded.
+The only proposed additional push branch is `build/tp-033-release`. It inherits the strict TP-028 profile. The original read permission, timeout, pinned runtime, containment wrapper, shell diagnostics and frozen labels apply. Each gate needs the prior steps to succeed. No outputs are uploaded.
 
 | Gate | What runs once unless noted |
 | --- | --- |
 | Setup and D4 | Existing pinned checkout, Node, npm, locked install, headless shell, wrapper and descriptor isolation experiment. No browser suites if that fails. |
 | Paid extras | Four paired comparisons. The combined step owns the five offline tests. |
-| Developer validation | Typecheck, seven fee tests, three consumer tests, four report tests, readiness (18 × 3), fee integration (18 × 3), five paid-extra tests, sixteen consent tests, six consent journeys. |
+| Developer validation | Typecheck, seven fee tests, three consumer tests, four report tests, four workspace tests, four CLI replay tests, static fee reports at three widths, readiness (18 × 3), fee integration (18 × 3), five paid-extra tests, sixteen consent tests, six consent journeys. |
 | Product coverage in combined step | `npm test`, boundaries (3), checkout (3), consent (7), `test:browser`. Both modes must match every identity and outcome over 35 decisions each. Require an absent reports folder, both scenario audits, `test:reports` (3 pair tests, report checks, dashboard), `build` (demo:fix, snapshot and Vite), privacy and diff check. |
 | Duplicate handling | The standalone Product step skips this exact ref. The combined commands include its typecheck, boundaries, store audits, consent and reports plus checkout, build and privacy. Reuse the two scored matrices at release. |
-| Release gates | Package fresh pairs with the established fixture replay, run bundle tests, then verify:release (three consecutive runs per store, maximum 60 seconds each) and diff check. The local archive needs both original pinned recordings. |
+| Release gates | Package fresh pairs with the established fixture replay, check all ten paths and root, seven dashboard widths and seven workspace widths including six editable download loops (1440 and 390 × three checks), then verify:release (three consecutive runs per store, maximum 60 seconds each) and diff check. The local archive needs both original pinned recordings. |
 
 ## TP-012 owner review (historical)
 

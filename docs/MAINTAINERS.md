@@ -35,13 +35,13 @@ To regenerate the snapshot from both ignored reports, place the canonical, TP-00
 
 ## Verify the local workspace
 
-Run `node --test tests/workspace.ts` for public checker parity, input rejection, pricing and comparison guards. Use `npm run typecheck`, `npm test`, the developer suites above and the build. The workspace shares the v1 decisions and accepts a bounded subset of their serialized inputs. The Node entry points retain runtime object protections.
+Run `node --test tests/workspace.ts tests/replay.ts` for public checker parity, input rejection, pricing, comparison guards and CLI regressions. Use `npm run typecheck`, `npm test`, the developer suites above and the build. The workspace shares the v1 decisions and accepts a bounded subset of their serialized inputs. The Node entry points retain runtime object protections.
 
 For production preview use `npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort` after building. The workspace production document blocks network connections. The Vite development server uses hot reload and is for editing. Do not expose either server to the network.
 
 After packaging in a **fresh disposable copy**, run `node tests/workspace-static.ts` with the pinned installed Chromium. It fulfills only the package manifest in isolated offline contexts, tests seven widths and never launches a live checkout. Keep generated releases separate. Packaging does not remove older assets from pre-existing release directories. Only the ten manifest files are served.
 
-For a future authorized combined validation, add both workspace commands to the [contained release sequence](SUBMISSION.md#candidate-coverage), retain D4 and all fresh audit gates and review the effective branch selection first. TP-032 adds no workflow trigger.
+The proposed [contained release sequence](SUBMISSION.md#candidate-coverage) counts both four-test groups separately, then checks the packaged workspace and actual input downloads after the fresh audits and packaging. Only the exact TP-033 release branch adds these gates. A local rehearsal does not verify Linux.
 
 ## Run both synthetic audits on contained Linux
 
