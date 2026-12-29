@@ -35,12 +35,13 @@ function Experiment({ kind, developer }: { kind: Kind, developer: boolean }) {
     confirm(false)
   }
   function attempt(evaluate: () => Saved) {
-    invalidate()
-    try { show(evaluate()) }
-    catch (e) { fail(e instanceof InputError ? e.message : 'Check the selected rule and input fields.') }
-    requestAnimationFrame(() => {
-      if (matchMedia('(max-width: 800px)').matches) output.current?.focus()
+    // Commit the result before moving focus. A later frame can steal the next Tab.
+    flushSync(() => {
+      invalidate()
+      try { show(evaluate()) }
+      catch (e) { fail(e instanceof InputError ? e.message : 'Check the selected rule and input fields.') }
     })
+    if (matchMedia('(max-width: 800px)').matches) output.current?.focus()
   }
   function clear() {
     invalidate()

@@ -65,6 +65,17 @@ try {
     assert(await button('Try a corrected version').evaluate(el => el.getBoundingClientRect().bottom < innerHeight))
     await preview('playground')
     const count = requests
+    if (width === 390) {
+      // A reviewer can move to another control before the next animation frame.
+      assert(await button('Run check').evaluate(async el => {
+        const button = el as HTMLButtonElement
+        button.click()
+        const next = document.querySelector<HTMLElement>('details.test summary')!
+        next.focus()
+        await new Promise(requestAnimationFrame)
+        return document.activeElement === next
+      }))
+    }
     await page.locator('.tabs button').first().focus()
     await page.keyboard.press('Tab')
     await checkFocus(page)
@@ -106,6 +117,7 @@ try {
             assert(await details.locator('summary:focus').count())
             await checkFocus(page)
             await page.keyboard.press('Enter')
+            await details.locator('button').waitFor({ state: 'visible' })
           }
           const command = 'npm run --silent check:' + kind + ' -- ' + filename
           assert.equal(await details.locator('code').last().innerText(), command)
