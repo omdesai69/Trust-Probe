@@ -25,7 +25,7 @@ node -v
 $trial = New-Item -Type Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 New-Item -ItemType Directory -Path "$trial/Trust-Probe/src" | Out-Null
 Copy-Item fees.ts,fee-report.ts,package.json "$trial/Trust-Probe"
-Copy-Item src/fees.ts "$trial/Trust-Probe/src"
+Copy-Item src/fees.ts,src/fee-rule.ts "$trial/Trust-Probe/src"
 Copy-Item examples/consumer "$trial/consumer" -Recurse
 Push-Location "$trial/consumer"
 try { node run.ts --report } finally { Pop-Location }

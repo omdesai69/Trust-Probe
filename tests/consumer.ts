@@ -8,7 +8,7 @@ export async function consumer() {
   const root = mkdtempSync(join(tmpdir(), 'fee-test-'))
   const checkout = join(root, 'Trust-Probe')
   mkdirSync(join(checkout, 'src'), { recursive: true })
-  for (const file of ['fees.ts', 'fee-report.ts', 'src/fees.ts', 'package.json']) {
+  for (const file of ['fees.ts', 'fee-report.ts', 'src/fees.ts', 'src/fee-rule.ts', 'package.json']) {
     copyFileSync(file, join(checkout, file))
   }
   const cwd = join(root, 'consumer')

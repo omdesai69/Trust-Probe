@@ -1,5 +1,5 @@
-import { journeys, windowsMs } from './scenario.ts'
-import type { Journey } from './scenario.ts'
+import { journeys, windowsMs } from './windows.ts'
+import type { Journey } from './windows.ts'
 import type { Trace, Sample } from './observe.ts'
 
 const { before, ackLimit, after } = windowsMs

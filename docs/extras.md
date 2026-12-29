@@ -13,7 +13,7 @@ $work=New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) (
 $target=New-Item -ItemType Directory -Path "$work/Trust-Probe"
 New-Item -ItemType Directory -Path "$target/src","$target/scripts" | Out-Null
 Copy-Item package.json,fees.ts,extras.ts,fee-report.ts,extra-report.ts "$target"
-Copy-Item src/fees.ts,src/extras.ts,src/ledger.ts "$target/src"
+Copy-Item src/fees.ts,src/fee-rule.ts,src/extra-rule.ts,src/basket.ts,src/extras.ts,src/ledger.ts "$target/src"
 Copy-Item scripts/check-extras.ts,scripts/local-check.ts "$target/scripts"
 Copy-Item examples/extra-consumer "$work/consumer" -Recurse
 Push-Location "$work/consumer"
@@ -97,7 +97,7 @@ See the [complete Playwright test](../tests/extras-browser.ts) for two fresh con
 
 ## What to supply
 
-Use [the public module](../extras.ts) from your own test. `captureExtras` takes five Playwright locators and a mapping. `readExtras` accepts corresponding inspected plain-text regions. `checkExtras` and `reportExtras` accept observations only. The [v1 input types](../src/extras.ts) and [complete example](../examples/extras/default.json) define the exact required keys. Keep verdicts and expected amounts in your independent tests.
+Use [the public module](../extras.ts) from your own test. `captureExtras` takes five Playwright locators and a mapping. `readExtras` accepts corresponding inspected plain-text regions. `checkExtras` and `reportExtras` accept observations only. The [v1 input types](../src/extra-rule.ts) and [complete example](../examples/extras/default.json) define the exact required keys. Keep verdicts and expected amounts in your independent tests.
 
 - Settings: `version: 1, currency: 'INR', signedOut: true, quantity: 1, fixedInputs: true`. Signed-out, one unit, one fixed optional line, one stable item and one independently mapped required amount per receipt. Declare a changing checkout with `fixedInputs: false`. Hold item, destination, discounts, quantity, locale and shipping constant. Exclude bundles, conditional promotions, additional options and mixed-currency receipts. The two cart states must differ only in the option. Required amounts may appear at review if identical across corresponding views.
 - `untouched` and `replay` are separate fresh journeys. Each needs `fresh`, `initial`, `actions`, `product`, `cart`, `removed` and `review`. Use null for an unknown initial state, action history or missing capture. Record verified on, off or `absent` (inspected and no control). Never infer an untouched path from a missing log. Declare freshness only for fully reset, isolated state. The helper checks context reuse, but cannot establish that an arbitrary caller supplied complete history, mapped every line correctly or reset server state.

@@ -1,3 +1,5 @@
+import { journeys, windowsMs } from './windows.ts'
+export { journeys, windowsMs, type Journey } from './windows.ts'
 import { isDeepStrictEqual } from 'node:util'
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs'
 
@@ -19,11 +21,7 @@ const contract = {
     "zone": "A",
     "shipping": "standard"
   },
-  "journeys": [
-    "idle",
-    "accept",
-    "reject"
-  ],
+  journeys,
   "markers": [
     "ready",
     "accepted",
@@ -34,12 +32,7 @@ const contract = {
     "health",
     "metrics"
   ],
-  "windowsMs": {
-    "before": 1000,
-    "ackLimit": 5000,
-    "after": 1000,
-    "stageLimit": 5000
-  },
+  windowsMs,
   "signals": [
     {
       "id": "health",
@@ -76,9 +69,6 @@ const contract = {
     }
   ]
 } as const
-Object.freeze(contract.windowsMs)
-export const { windowsMs, journeys } = contract
-export type Journey = typeof journeys[number]
 
 export function scenario(id: Store) {
   return { ...contract, id, binding: id + '-v1' }

@@ -26,7 +26,7 @@ From the source root in PowerShell, copy just the offline files into a fresh dir
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 New-Item -ItemType Directory -Path "$work/src","$work/scripts","$work/examples" | Out-Null
 Copy-Item package.json,consent.ts,consent-report.ts,fee-report.ts "$work"
-Copy-Item src/fees.ts,src/consent.ts,src/scenario.ts,src/observe.ts "$work/src"
+Copy-Item src/fees.ts,src/fee-rule.ts,src/consent-rule.ts,src/windows.ts,src/consent.ts,src/scenario.ts,src/observe.ts "$work/src"
 Copy-Item scripts/check-consent.ts,scripts/local-check.ts "$work/scripts"
 Copy-Item examples/consent "$work/examples/consent" -Recurse
 Push-Location $work

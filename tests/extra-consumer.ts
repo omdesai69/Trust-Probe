@@ -12,7 +12,7 @@ export async function separate() {
   const root = mkdtempSync(join(tmpdir(), 'extra-test-'))
   const lib = join(root, 'Trust-Probe')
   mkdirSync(join(lib, 'src'), { recursive: true })
-  for (const name of ['package.json', 'extras.ts', 'fees.ts', 'fee-report.ts', 'extra-report.ts', 'src/fees.ts', 'src/extras.ts', 'src/ledger.ts']) {
+  for (const name of ['package.json', 'extras.ts', 'fees.ts', 'fee-report.ts', 'extra-report.ts', 'src/fees.ts', 'src/fee-rule.ts', 'src/extra-rule.ts', 'src/basket.ts', 'src/extras.ts', 'src/ledger.ts']) {
     copyFileSync(name, join(lib, name))
   }
   const cwd = join(root, 'consumer')
