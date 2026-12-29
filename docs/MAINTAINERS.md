@@ -6,7 +6,7 @@
 
 The six source comparisons and the three individual commands need no dependency installation. For expected findings, run commands separately and inspect `$LASTEXITCODE` in PowerShell or `$?` in Bash immediately. Do not let exit 1 prevent checking the next deliberate case.
 
-Run `npm run demo:fix` before installing dependencies. It reads the six saved inputs through the public Node modules. The website imports only allowlisted comparison fields from `src/data/fixes.json`. Verify the expected values with `node --test tests/fix-pairs.ts`. If an approved example changes, review the input and independent expectations, run `node scripts/demo-fix.mjs --write` and review the projection diff. A build refuses a stale comparison. This file is independent of the recorded snapshot.
+Run `npm run demo:fix` before installing dependencies. It reads the six saved inputs through the public Node modules. The recorded dashboard imports only allowlisted comparison fields from `src/data/fixes.json`. Verify the expected values with `node --test tests/fix-pairs.ts`. If an approved example changes, review the input and independent expectations, run `node scripts/demo-fix.mjs --write` and review the projection diff. A build refuses a stale comparison. This file is independent of the recorded snapshot.
 
 ## What a clean clone supports
 
@@ -32,6 +32,16 @@ npm run dev
 Open the Local URL printed by Vite (normally <http://127.0.0.1:5173/Trust-Probe/>). Use Tab and Enter to expand a check for evidence, limits and reproduction steps. ShadyKart's recorded checkout is ₹1,000 → ₹1,075.25 → ₹1,124.75. Removing protection lowers cart and review by ₹75.25 while the ₹49.50 handling fee remains in review.
 
 To regenerate the snapshot from both ignored reports, place the canonical, TP-009-verified files in `reports/`, then run `npm run snapshot:reports`. Their schema and SHA-256 must match the recorded provenance. `npm run build` verifies the committed snapshot digest, so the Windows preview works without raw reports. `reports/` remains Git-ignored.
+
+## Verify the local workspace
+
+Run `node --test tests/workspace.ts` for public checker parity, input rejection, pricing and comparison guards. Use `npm run typecheck`, `npm test`, the developer suites above and the build. The workspace shares the v1 decisions and accepts a bounded subset of their serialized inputs. The Node entry points retain runtime object protections.
+
+For production preview use `npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort` after building. The workspace production document blocks network connections. The Vite development server uses hot reload and is for editing. Do not expose either server to the network.
+
+After packaging in a **fresh disposable copy**, run `node tests/workspace-static.ts` with the pinned installed Chromium. It fulfills only the package manifest in isolated offline contexts, tests seven widths and never launches a live checkout. Keep generated releases separate. Packaging does not remove older assets from pre-existing release directories. Only the ten manifest files are served.
+
+For a future authorized combined validation, add both workspace commands to the [contained release sequence](SUBMISSION.md#candidate-coverage), retain D4 and all fresh audit gates and review the effective branch selection first. TP-032 adds no workflow trigger.
 
 ## Run both synthetic audits on contained Linux
 

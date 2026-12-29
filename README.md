@@ -2,9 +2,16 @@
 
 FairKart and ShadyKart sell the same lamp. ShadyKart costs ₹75.25 more at review. Remove its preselected protection and both totals match at ₹1,049.50. Each includes ₹49.50 for handling. Who told you sooner?
 
-TrustProbe replays **Recorded results** from two fictional stores. Developers can run the same rules offline on authorized synthetic evidence. No live URL scans or legal verdicts.
+TrustProbe helps shoppers and developers spot late fees, unwanted paid extras and measurement around consent choices. Explore two fictional shops, change a checkout or check your own authorized synthetic evidence. Checks run locally. No uploads, live URL scans or legal verdicts.
 
-**[See the demo](#see-the-demo)** · [Run a developer check](#run-a-developer-check)
+**[Open the demo](#see-the-demo)** · [Use your own evidence](#check-your-own-evidence) · [Run the CLI](#run-a-developer-check) · [Verify a build](docs/MAINTAINERS.md)
+
+| In the dashboard | What you can do |
+| --- | --- |
+| Compare stores | Explore **Recorded results** and remove protection in the saved checkout. **Try a fix** replays three separate, saved examples. |
+| Try it yourself | Run the Playground. Change what a shopper sees, compare two results and print the evidence. |
+| Check your own evidence | Choose a v1 format, load a generated example or supply a sanitized local JSON file. No installation needed in a running demo. |
+| For developers | Find mapping guides, source checks and offline report commands. |
 
 | What the shopper sees | What the recording shows | How to fix it |
 | --- | --- | --- |
@@ -19,18 +26,31 @@ TrustProbe replays **Recorded results** from two fictional stores. Developers ca
 ```sh
 npm ci
 npm run build
-npm run dev
+npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Use the URL Vite prints, usually `http://127.0.0.1:5173/Trust-Probe/`. Stop with Ctrl+C.
+Open [the local dashboard](http://127.0.0.1:4173/Trust-Probe/) with the trailing slash. Stop with Ctrl+C. For source editing, `npm run dev` normally uses `http://127.0.0.1:5173/Trust-Probe/`. Use the built preview for evidence checks.
 
 ### 60-second walkthrough
 
-1. **0–15 s** · Compare FairKart and ShadyKart at **Review**. Choose **Remove protection**, explain the remaining fee, then **Restore original**.
-2. **15–35 s** · Select **Show me what happened**. Find the late fee, default extra and request after Reject. Open ShadyKart’s consent result. The request starts at 1,142 ms on the document clock. Its contents and the time since confirmation are unknown.
-3. **35–60 s** · Choose **Try a fix**, select **Gift wrap**, then **Show the fix**. Compare the totals, choose **Reset** and find **For developers**. These saved synthetic pairs are separate from both stores. Only the consent example shows a 120 ms delay.
+1. **0–10 s** · Compare **Review**, choose **Remove protection**, then **Restore original**. **Show me what happened** opens the recorded evidence.
+2. **10–30 s** · Choose **Try it yourself**. Save the late fee as Before. Change **First disclosed** to Product, **Run check**, then **Compare**. Both reviews cost ₹549.
+3. **30–45 s** · Choose **Paid extra** and **Try a corrected version**. Gift wrap costs ₹25 once, while required postage stays. Under **Consent**, turn off rejection confirmation and rerun. Inspect the gap.
+4. **45–60 s** · Open **Check your own evidence**, **Load example** and **Run analysis**. Download result JSON or choose **Print / Save as PDF**. The browser controls printing and saving.
 
-### Extracted demo
+The recorded ShadyKart request starts at 1,142 ms on the document clock. The recording cannot tell us the delay after confirmation. The saved **Try a fix** path still offers **Gift wrap**, **Show the fix** and **Reset**. Only the new workspace runs editable scenarios.
+
+## Check your own evidence
+
+Select the rule first. Use the [fee](docs/fees.md), [extra](docs/extras.md) or [consent](docs/consent.md) mapping guide. Choose or drop one UTF-8 `.json` file, or paste into the marked box. Raw text stays hidden. Use **Download example input** for a template. Result JSON cannot be reused as input.
+
+Only supply observations from authorized synthetic tests. Keep credentials, personal information, raw URLs, cookies and browser dumps out. Limit each file to 8,192 bytes, eight nesting levels and 128 entries per list. Use unsigned integer paise for checkout data. Empty observed regions and missed observations have different meanings.
+
+To compare captures, save a complete run as Before and analyze the second file independently. Confirm that the test, fixed inputs and signal mappings match. Consent v1 carries no site identity. The tool checks supplied fields but cannot verify how you collected them. An inconclusive result or a lost control cannot demonstrate a fix.
+
+**Clear all**, switching checks or leaving the workspace clears the in-tab work. Keep exports private. Copies you save or print remain outside the app.
+
+## Extracted demo
 
 Extract the ZIP. Open `release/Trust-Probe/FairKart.html` or `release/Trust-Probe/ShadyKart.html` offline. No install needed. For the dashboard, enter `release` beside `demo.mjs`, `files.json` and `NOTICES.txt`. Run `node demo.mjs` with Node 24.22.3. Visit `http://127.0.0.1:4173/Trust-Probe/` with its trailing slash. GitHub source archives omit the built demo.
 
