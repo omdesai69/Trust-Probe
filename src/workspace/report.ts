@@ -21,10 +21,36 @@ export function money(n: number | null | undefined) {
   return (n < 0 ? '−' : '') + '₹' + BigInt(digits.slice(0, -2)).toLocaleString('en-IN') + '.' + digits.slice(-2)
 }
 
+function explainGap(code: string) {
+  const [path, reason, signal] = code.split(':')
+  const name = path === 'idle' ? 'No choice' : path === 'accept' ? 'Accept' : 'Reject'
+  const missing = signal === 'metrics' ? 'a measurement request' : signal === 'cookie' ? 'a new cookie' : 'a new storage entry'
+  switch (reason) {
+    case 'missing-or-duplicate': return name + ' needs exactly one journey.'
+    case 'timing': return name + ' lacks verified timing or full coverage.'
+    case 'health': return name + ' lacks a completed early health request.'
+    case 'baseline': return name + ' lacks a verified empty starting sample.'
+    case 'sample': return name + ' needs samples on both sides of each time boundary.'
+    case 'missing': return 'Accept did not confirm ' + missing + '.'
+    case 'unknown': return name + ' has uncertain timing for ' + missing + '.'
+    default: return 'Review the coverage gaps.'
+  }
+}
+
 export function summary(review: Review) {
   const r = review.result
-  if (r.outcome === 'unsupported') return 'This input is outside the supported scope.'
-  if (r.outcome === 'inconclusive') return 'Not enough evidence. ' + ('reason' in r ? r.reason : 'Check the gaps below.')
+  if (r.outcome === 'unsupported') return review.kind === 'consent'
+    ? 'This check cannot follow consent controls inside a frame.'
+    : 'This checkout falls outside the fixed, single-item, signed-out INR check.'
+  if (r.outcome === 'inconclusive' && 'reason' in r) {
+    if (review.kind === 'fees' && 'evidence' in review.result) {
+      const missing = review.result.evidence.find(v => v.notice === null)
+      if (missing) return 'The ' + missing.stage + ' notice area was not observed. Inspect it even if it looks empty.'
+    }
+    if (review.kind === 'extras' && review.result.evidence?.replay?.actions === null)
+      return 'The second shopper’s actions are missing. Record whether they selected or removed the extra.'
+    return 'Not enough evidence. ' + r.reason
+  }
   if (review.kind === 'fees' && 'evidence' in review.result) {
     const { evidence, firstObserved, firstCharged } = review.result
     if (!firstCharged) return 'No handling fee appeared on these receipts.'
@@ -34,20 +60,34 @@ export function summary(review: Review) {
     return 'The ' + value + ' fee was visible at ' + firstObserved + ' before it entered the total at ' + firstCharged + '.'
   }
   if (review.kind === 'extras' && 'attributed' in review.result) {
-    if (review.result.attributed) return 'Customers pay ' + money(review.result.attributed) +
-      ' extra without opting in. Removal confirms the same charge twice. Count it once.'
+    if (review.result.attributed) return 'The untouched checkout includes ' + money(review.result.attributed) +
+      ' without a choice. Removing the extra confirms one charge at both cart and review.'
     return 'differences' in review.result ? 'Only the shopper who chose the extra paid for it.' : review.result.reason
   }
   if (review.kind === 'consent') {
     const { facts, gaps } = review.result
+    const coverage = [...new Set(gaps.map(code => {
+      const path = review.result.evidence.find(t => code === t.journey + ':timing')
+      if (!path || path.journey === 'idle') return explainGap(code)
+      const name = path.journey === 'reject' ? 'Reject' : 'Accept'
+      if (path.click === null) return name + ' has no recorded click.'
+      if (path.ack === null) return name + ' has no recorded confirmation.'
+      if (path.gap) return name + ' observation coverage was incomplete.'
+      return explainGap(code)
+    }))].join(' ')
+    if (r.outcome === 'inconclusive') return 'Not enough evidence. ' + coverage
     const when = new Set<string>()
     for (const f of facts) {
       if (f.phase === 'idle' || f.phase === 'pre') when.add('before a choice')
       if (f.journey === 'reject' && f.phase === 'post') when.add('after confirmed rejection')
     }
-    return (when.size ? 'Measurement was observed ' + [...when].join(' and ') + '.' :
+    const start = facts.find(f => f.journey === 'reject' && f.signal === 'metrics' && f.phase === 'post')
+    const ack = review.result.evidence.find(t => t.journey === 'reject')?.ack
+    const elapsed = start && ack != null && Number.isSafeInteger(start.from) && Number.isSafeInteger(ack)
+      ? ' The request started at ' + start.from + ' ms on the document clock, ' + (start.from - ack) + ' ms after confirmation.' : ''
+    return (when.size ? 'Measurement was observed ' + [...when].join(' and ') + '.' + elapsed :
       'No measurement was observed during the idle, pre-choice or confirmed rejection windows.') +
-      (gaps.length ? ' Coverage gaps remain.' : '')
+      (coverage ? ' ' + coverage : '')
   }
   return 'Review the observations below.'
 }
@@ -61,7 +101,7 @@ export function comparable({ review }: Run) {
 export function compare(before: Run, after: Run) {
   const a = before.review, b = after.review
   if (!comparable(before) || !comparable(after))
-    return { ok: false, text: 'Comparison unavailable. Repeat with complete evidence, verified controls and an identifiable charge where applicable.' }
+    return { ok: false, text: 'Comparison unavailable. Missing coverage cannot show a fix. Repeat with complete evidence, verified controls and an identifiable charge where applicable.' }
   if (before.source !== after.source || a.kind !== b.kind || a.key !== b.key)
     return { ok: false, text: 'Use the same source, rule, item, base price, option and charge amounts. Clear Before to start a different case.' }
   let text = ''
@@ -73,7 +113,7 @@ export function compare(before: Run, after: Run) {
   if (a.kind === 'extras' && b.kind === 'extras' &&
       'attributed' in a.result && 'attributed' in b.result && a.result.attributed !== undefined && b.result.attributed !== undefined) {
     const drop = a.result.attributed - b.result.attributed
-    text = drop > 0 ? 'Customers pay ' + money(drop) + ' less without opting in. The required charges stay the same.' :
+    text = drop > 0 ? 'The untouched checkout costs ' + money(drop) + ' less. Required charges stay the same.' :
       drop < 0 ? 'The untouched checkout costs ' + money(-drop) + ' more with the paid default.' : 'The attributed charge is unchanged.'
   }
   if (a.kind === 'consent' && b.kind === 'consent') {
@@ -81,7 +121,7 @@ export function compare(before: Run, after: Run) {
     text = 'Signals after confirmed rejection · ' + count(a.result.findings) + ' → ' + count(b.result.findings) +
       '. All flagged events · ' + a.result.findings.length + ' → ' + b.result.findings.length + '. Check the document times below.'
   }
-  return { ok: true, text }
+  return { ok: true, text: text + ' Both checks have complete coverage within scope.' }
 }
 
 // Project explicitly. Private compatibility keys and editor state never enter a report.

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { analyze, InputError, labels, type Kind } from './analysis.ts'
 import { corrected, preset, scenarioText, type Settings } from './scenarios.ts'
-import { comparable, compare, type Run } from './report.ts'
+import { comparable, compare, summary, type Run } from './report.ts'
 import { Controls, Importer } from './Controls'
 import { Results } from './Results'
 import './styles.css'
@@ -48,8 +48,21 @@ function Experiment({ kind, developer }: { kind: Kind, developer: boolean }) {
   }
   const change = before && run && before !== run ? compare(before, run) : undefined
   const supplied = run?.source === 'Supplied evidence'
-  const fix = run && !developer && run.review.result.outcome !== 'no match within scope'
+  // Never manufacture missing observations or compare a correction to an older saved case.
+  const fix = run && !developer && (!before || before === run) &&
+    run.review.result.outcome === 'suspected issue' && comparable(run)
   return <div className={'experiment' + (paired ? ' comparing' : '')}>
+    {fix && <div className="starter screen">
+      <p>{summary(run.review)}</p>
+      <button className="primary" onClick={() => {
+        const next = corrected(kind, settings)
+        const after = play(kind, next)
+        save(run)
+        set(next)
+        show(after)
+        pair(compare(run, after).ok)
+      }}>Try a corrected version</button>
+    </div>}
     <section className="editor screen">
       <div hidden={paired}>
         {developer ? <Importer key={importId} kind={kind} invalidate={invalidate} clear={clear}
@@ -75,7 +88,7 @@ function Experiment({ kind, developer }: { kind: Kind, developer: boolean }) {
             save(undefined)
           }}>Restore Before</button>
           <button onClick={() => { save(undefined); pair(false) }}>Clear Before</button>
-          {paired && <button onClick={() => { resetImport(n => n + 1); clear() }}>Clear all</button>}
+          {paired && <button onClick={() => { resetImport(n => n + 1); set(preset); clear() }}>Clear all</button>}
         </div>
       </div>}
     </section>
@@ -93,19 +106,11 @@ function Experiment({ kind, developer }: { kind: Kind, developer: boolean }) {
           </label>}
           <div className="actions tools">
             {!before && comparable(run) && <button onClick={() => save(run)}>Save as Before</button>}
-            {fix && !paired && <button onClick={() => {
-              const next = corrected(kind, settings)
-              const after = play(kind, next)
-              if (!before && comparable(run)) save(run)
-              set(next)
-              show(after)
-              pair(compare(before ?? run, after).ok)
-            }}>Try a corrected version</button>}
             {change?.ok && <button className="primary" disabled={supplied && !verified}
               onClick={() => pair(!paired)}>{paired ? 'Show After only' : 'Compare'}</button>}
           </div>
         </div>
-        <Results run={run} before={paired ? before : undefined}/>
+        <Results run={run} before={paired ? before : undefined} settings={run.settings}/>
       </>}
     </div>
   </div>
@@ -125,7 +130,7 @@ function Workspace() {
         <p className="eyebrow">Local only · No upload or live scan</p>
         <h1>{developer ? 'Check your own evidence' : 'Playground'}</h1>
         <p>{developer ? 'Analyze a v1 detector input in this tab. Switching checks clears your data.' :
-          'Try a synthetic checkout or consent choice. Run the check and compare the difference.'}</p>
+          'Start with a sample problem. Try the correction or change the details and run your own check.'}</p>
         <div className="tabs" role="group" aria-label="Choose a check">
           {(Object.keys(labels) as Kind[]).map(k => <button key={k} aria-pressed={kind === k}
             onClick={() => select(k)}>{labels[k]}</button>)}

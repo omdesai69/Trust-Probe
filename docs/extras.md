@@ -1,5 +1,30 @@
 # Was a paid option added without a choice?
 
+## Use this in my tests
+
+In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-extras-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No install needed. For checkout numbers use plain unsigned integers, without signs, decimal points or exponents.
+
+```powershell
+npm run --silent check:extras -- trustprobe-extras-input-v1.json
+if ($LASTEXITCODE -ne 0) { throw "Inspect the extras result above" }
+```
+
+Expect **no match within scope**, exit 0. Only deliberate selection adds ₹25. The untouched review costs ₹515 including ₹15 required postage. To try the regression, edit a disposable copy and repeat the check after each change. Restore the original default-on input. Then set `replay.actions` to `null` in the corrected file. Expect **suspected issue** (1), then **inconclusive** (2). Unsupported scope and invalid or missing files also return 2. Inspect `outcome` and the reason or gaps. A missing file has a read error. Never fall back to an earlier pass.
+
+For a no-download example run `npm run --silent check:extras -- examples/extras/choice.json` (exit 0). Its data may differ from the Playground. Replaying either file tests the detector only.
+
+For an application regression, use the mapping below inside your authorized synthetic test. Capture untouched and deliberate selection in fresh sessions. If preselected, replay removal and record both carts and reviews. Hold required charges fixed. Fail on collection errors. With a sibling checkout named Trust-Probe, call this from your Node test on each **fresh** v1 capture.
+
+```ts
+import assert from 'node:assert/strict'
+import { checkExtras } from '../Trust-Probe/extras.ts'
+
+export function assertClear(input: unknown) {
+  const result = checkExtras(input)
+  assert.equal(result.outcome, 'no match within scope', result.outcome + ' · ' + result.next)
+}
+```
+
 The [print comparison](../README.md#run-a-developer-check) pairs [default wrap](../examples/extras/default.json) with [deliberate choice](../examples/extras/choice.json). The second untouched journey stays unwrapped. Both examples need two fresh paths.
 
 Run the same two synthetic checkout journeys before and after a change. This single basket check compares displayed receipts through pre-order review. The optional amount must reconcile at cart **and** review. The second observation confirms the same charge. It never doubles it.

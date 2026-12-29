@@ -1,5 +1,30 @@
 # Use TrustProbe with your own checkout test
 
+## Use this in my tests
+
+In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-fees-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No install needed. For checkout numbers use plain unsigned integers, without signs, decimal points or exponents.
+
+```powershell
+npm run --silent check:fees -- trustprobe-fees-input-v1.json
+if ($LASTEXITCODE -ne 0) { throw "Inspect the fees result above" }
+```
+
+Expect **no match within scope**, exit 0. The product notice shows ₹49 before the review charge. The review total stays ₹549. To try the regression, edit a disposable copy and repeat the check after each change. Remove the product notice by setting `views.product.notices` to `[]` for an inspected empty region. Use `null` for a missed region. Expect **suspected issue** (1), then **inconclusive** (2). Unsupported scope and invalid or missing files also return 2. Inspect `outcome` and the reason or gaps. A missing file has a read error. Never fall back to an earlier pass.
+
+For a no-download example run `npm run --silent check:fees -- examples/fees/upfront.json` (exit 0). Its data may differ from the Playground. Replaying either file tests the detector only.
+
+For an application regression, use the mapping below inside your authorized synthetic test. Capture product, cart and review with the same item and inputs. Read totals independently and inspect every notice region. Fail on collection errors. With a sibling checkout named Trust-Probe, call this from your Node test on each **fresh** v1 capture.
+
+```ts
+import assert from 'node:assert/strict'
+import { checkFees } from '../Trust-Probe/fees.ts'
+
+export function assertClear(input: unknown) {
+  const result = checkFees(input)
+  assert.equal(result.outcome, 'no match within scope', result.outcome + ' · ' + result.next)
+}
+```
+
 The [mug comparison](../README.md#run-a-developer-check) pairs [late disclosure](../examples/fees/late.json) with [upfront disclosure](../examples/fees/upfront.json). Both mugs cost ₹325 before the ₹12.50 fee and ₹337.50 at review. Only the product notice changes.
 
 This offline prototype checks one fixed mandatory handling fee using developer-supplied evidence. Your authorized synthetic test owns the page, actions and coverage. The checker trusts that mapping. It cannot verify an entire site, detect omitted UI, assess intent or decide legality.

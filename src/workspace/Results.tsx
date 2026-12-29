@@ -1,6 +1,7 @@
 import type { Review } from './analysis.ts'
 import { limits, money, project, report, type Run } from './report.ts'
 import { windowsMs } from '../windows.ts'
+import { scenarioText, type Settings } from './scenarios.ts'
 
 const phaseLabel = {
   idle: 'without a choice', pre: 'before choice', post: 'after confirmation',
@@ -54,7 +55,7 @@ function Evidence({ review }: { review: Review }) {
         <h4>{titles[t.journey]} <span>{t.gap || duplicate ? 'Coverage gap' : ''}</span></h4>
         {t.journey !== 'idle' && <p className="muted">{t.click === null ? 'No click' : 'Click ' + t.click + ' ms'} · {t.ack === null ? 'No confirmation' : 'Confirmed ' + t.ack + ' ms'}</p>}
         {duplicate ? <p>Duplicate journey, excluded from scoring.</p> : facts.length ? facts.map(f =>
-          <p className="event" key={f.id}>{signals[f.signal]} · {f.from}{f.to !== f.from && '–' + f.to} ms · {phaseLabel[f.phase]}</p>) :
+          <p className="event" key={f.id}>{signals[f.signal]} · {f.from}{f.to !== f.from && '–' + f.to} ms on document clock · {phaseLabel[f.phase]}</p>) :
           <p>No mapped measurement event recorded.</p>}
       </section>
     })}
@@ -86,13 +87,35 @@ export function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function Results({ run, before }: { run: Run, before?: Run }) {
+function Replay({ run, settings, paired }: { run: Run, settings: Settings, paired: boolean }) {
+  const { kind, result } = run.review
+  const file = 'trustprobe-' + kind + '-input-v1'
+  const exit = result.outcome === 'no match within scope' ? 0 : result.outcome === 'suspected issue' ? 1 : 2
+  return <details className="test">
+    <summary>Turn this into a test</summary>
+    <p>Save the editable synthetic {paired ? 'After' : 'Playground'} input. The result report below is for reading and printing.</p>
+    <button className="primary" onClick={() => {
+      const input = JSON.parse(scenarioText(kind, settings))
+      download(file, JSON.stringify(input, null, 2))
+    }}>Download editable input</button>
+    <h3>Use this in my tests</h3>
+    <p>Place <code>{file}.json</code> in the TrustProbe source root. Run with Node 24.22.3 and npm 11.19.1.</p>
+    <pre><code>npm run --silent check:{kind} -- {file}.json</code></pre>
+    <p>Expect <strong>{result.outcome}</strong> (exit {exit}). Only 0 passes. A finding returns 1. Check the JSON for missing evidence, invalid input or unsupported cases on 2.</p>
+    <p>Replaying a file only checks the detector. To test an application, collect fresh observations from an authorized synthetic test each time.</p>
+    <a href={'./instructions.html#' + kind + '.md'}>Map fresh evidence and check the fix →</a>
+  </details>
+}
+
+export function Results({ run, before, settings }: { run: Run, before?: Run, settings?: Settings }) {
   const data = report(run, before)
   const { verify, scope } = project(run)
   const json = JSON.stringify(data, null, 2)
   return <div className="results">
     <div className="printTitle">TrustProbe · {before ? 'Before and after' : 'Evidence report'} · v1</div>
-    {'comparison' in data && <p className="change">{data.comparison}</p>}
+    {'comparison' in data && <p className="change">
+      {data.before.result.outcome} → {data.after.result.outcome}<br/>{data.comparison}
+    </p>}
     <div className={before ? 'pair' : ''}>
       {before && <Sheet run={before} heading="Before"/>}
       <Sheet run={run} heading={before ? 'After' : 'Result'}/>
@@ -101,6 +124,8 @@ export function Results({ run, before }: { run: Run, before?: Run }) {
       <p>{scope} {limits}</p>
     </div>
     <div className="screen">
+      {run.source === 'Playground' && settings && <Replay run={run} settings={settings} paired={!!before}/>}
+      {run.source === 'Supplied evidence' && <p>Imported inputs stay private. Keep your original file or use Download example input for a separate synthetic template.</p>}
       <div className="actions">
         <button onClick={() => download(before ? 'trustprobe-comparison-v1' : 'trustprobe-result-v1', json)}>Download result JSON</button>
         <button onClick={() => window.print()}>Print / Save as PDF</button>

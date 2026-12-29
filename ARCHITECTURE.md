@@ -2,6 +2,10 @@
 
 **TP-006A · Stage 3 design only · 26 December 2026 UTC · Awaiting independent re-review.** The owner approved the [TP-005 plan](PLANS.md), not the build. This is a proposal for TP-007 onward. Examples, walkthroughs, pins and tests below are not implementation or execution evidence. [Requirements](docs/REQUIREMENTS.md) take precedence; [Windows feasibility](docs/FEASIBILITY.md) does not establish release readiness or Linux parity.
 
+## TP-033 local replay
+
+Only the Playground retains typed settings alongside a result. The input download regenerates the v1 example from that snapshot, using After for a comparison. The report remains a separate projection. Imported runs cannot enter the editable download path. Automatic correction requires a complete current finding and no different saved baseline. Checkout files share a plain unsigned integer token check before numeric conversion. Consent still permits fractional document times. The detector decisions and frozen labels are unchanged.
+
 ## TP-032 local workspace
 
 The original design below describes the recorded product. Its two store reports and three saved fix pairs remain immutable. The separate `workspace.html` entry generates synthetic observations or consumes one local v1 JSON input. It neither navigates to a target nor observes the browser. Static runtime assets cost no additional services or dependencies.

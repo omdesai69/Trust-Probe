@@ -40,11 +40,17 @@ Open [the local dashboard](http://127.0.0.1:4173/Trust-Probe/) with the trailing
 
 The recorded ShadyKart request starts at 1,142 ms on the document clock. The recording cannot tell us the delay after confirmation. The saved **Try a fix** path still offers **Gift wrap**, **Show the fix** and **Reset**. Only the new workspace runs editable scenarios.
 
+## Turn this into a test
+
+In **Try it yourself**, choose a check and **Try a corrected version**. Open **Turn this into a test** below the evidence. **Download editable input** saves the current synthetic case (After in a comparison). **Download result JSON** saves a separate reading copy. An imported file stays private. Keep the original or start over with **Download example input**.
+
+Move the input into a disposable source root and run the command shown. Use the [fee test](docs/fees.md#use-this-in-my-tests), [paid-extra test](docs/extras.md#use-this-in-my-tests) or [consent test](docs/consent.md#use-this-in-my-tests) to make a finding fail your test. Only exit 0 passes. Replaying an example checks the detector. To test a change to your application, capture fresh authorized synthetic observations on every run.
+
 ## Check your own evidence
 
 Select the rule first. Use the [fee](docs/fees.md), [extra](docs/extras.md) or [consent](docs/consent.md) mapping guide. Choose or drop one UTF-8 `.json` file, or paste into the marked box. Raw text stays hidden. Use **Download example input** for a template. Result JSON cannot be reused as input.
 
-Only supply observations from authorized synthetic tests. Keep credentials, personal information, raw URLs, cookies and browser dumps out. Limit each file to 8,192 bytes, eight nesting levels and 128 entries per list. Use unsigned integer paise for checkout data. Empty observed regions and missed observations have different meanings.
+Only supply observations from authorized synthetic tests. Keep credentials, personal information, raw URLs, cookies and browser dumps out. Limit each file to 8,192 bytes, eight nesting levels and 128 entries per list. Use plain unsigned checkout integers without decimal points or exponents. Prices are in paise. Empty observed regions and missed observations have different meanings.
 
 To compare captures, save a complete run as Before and analyze the second file independently. Confirm that the test, fixed inputs and signal mappings match. Consent v1 carries no site identity. The tool checks supplied fields but cannot verify how you collected them. An inconclusive result or a lost control cannot demonstrate a fix.
 

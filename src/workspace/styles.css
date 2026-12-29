@@ -40,6 +40,15 @@ button:disabled { cursor: default; color: #555d57; background: #e6e8e4; }
 .experiment, .fields, .pair { display: grid; gap: 30px; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
 .fields, .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .experiment { padding-bottom: 60px; }
+.starter { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
+  gap: 12px 24px; padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.starter button { flex-shrink: 0; background: var(--green); }
+.starter p { max-width: 54ch; font-weight: 600; }
+.test { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.test summary { min-height: 44px; padding-block: 9px; font-size: 19px; }
+.test pre { padding: 12px; border-radius: 8px; background: #e8edea; }
+.test p { font-size: 15px; margin-block: 8px; }
+.test a { display: inline-block; padding: 10px 0 18px; }
 .editor { padding: 8px 12px 0 0; }
 .editor p { margin: 10px 0; font-size: 16px; }
 .editor .hint, .row p, .meta, .notes, .stage p { font-size: 15px; }
@@ -95,6 +104,7 @@ pre { white-space: pre-wrap; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 @media (max-width: 800px) {
+  .starter { flex-direction: column; text-align: center; padding-bottom: 16px; }
   .experiment, .pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .editor { padding: 0; }
   .lead { padding: 24px 0; }

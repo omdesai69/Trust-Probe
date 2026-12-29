@@ -17,6 +17,11 @@
       <p>TrustProbe uses bundled synthetic stores and stops at the pre-order review screen. Supported browser audits run only inside the documented Linux containment wrapper. Windows supports static previews and offline checks.</p>
       <h2>Local workspace</h2>
       <p><a href="./workspace.html">Try a synthetic checkout</a> or <a href="./workspace.html#evidence">check your own evidence</a>. Select a check, then load a v1 input. Evidence stays in memory until cleared or you leave. Downloads and prints create separate copies. Use authorized synthetic data only.</p>
+      <h2>Turn this into a test</h2>
+      <p>Try a corrected version in the Playground. Under Turn this into a test, download the editable input. A comparison saves After. Keep the result JSON for review. Imported files have a separate example template only.</p>
+      <p>From a disposable source root, run the command shown beside the download. Use the matching guide below for fresh evidence. In a PowerShell test script, follow each check immediately with this assertion.</p>
+      <pre>if ($LASTEXITCODE -ne 0) { throw "Inspect the TrustProbe result" }</pre>
+      <p>A replay checks the detector. Test the application by supplying fresh, authorized synthetic observations on each run. Stop on capture errors. Inspect the outcome for findings, gaps, unsupported scope or invalid data. A missing file fails with a read error.</p>
       <h2>Preview from source</h2>
       <p>From the source root with the pinned tools below, run <code>npm ci</code>, <code>npm run build</code> and <code>npm run dev</code>. Use the Local URL Vite prints. The normal source URL is <code>http://127.0.0.1:5173/Trust-Probe/</code>. The packaged port is 4173. Stop the preview with Ctrl+C.</p>
       <h2>Offline checks from source</h2>

@@ -18,7 +18,7 @@ export function Controls({ kind, s, edit }: { kind: Kind, s: Settings, edit: (s:
   const options = stages.map(stage => <option key={stage} value={stage}>{stage[0].toUpperCase() + stage.slice(1)}</option>)
   if (kind === 'consent') return <>
     <h2>When does measurement start?</h2>
-    <p>Three fresh sessions share the same clock settings. No trackers run.</p>
+    <p>Each time is measured from the start of its document. No trackers run.</p>
     {toggle('idle', 'No choice · Start measurement while waiting')}
     <label>Reject · Measurement request
       <select value={s.reject} onChange={e => edit({ ...s, reject: e.target.value })}>
@@ -139,7 +139,7 @@ export function Importer({ kind, invalidate, run, clear }: ImportProps) {
     <div className="actions">
       <button onClick={() => stage(scenarioText(kind, preset), true)}>Load example</button>
       <button onClick={() => stage(scenarioText(kind, corrected(kind, preset)), true)}>Load corrected example</button>
-      <button className="link" onClick={() => download(kind + '-input-v1', JSON.stringify(JSON.parse(scenarioText(kind, preset)), null, 2))}>Download example input</button>
+      <button className="link" onClick={() => download(kind + '-example-input-v1', JSON.stringify(JSON.parse(scenarioText(kind, preset)), null, 2))}>Download example input</button>
     </div>
     <p role="status">{message}</p>{error && <p role="alert">{error}</p>}
     <div className="actions">

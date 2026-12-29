@@ -1,5 +1,30 @@
 # Did measurement continue after rejection?
 
+## Use this in my tests
+
+In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-consent-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No install needed.
+
+```powershell
+npm run --silent check:consent -- trustprobe-consent-input-v1.json
+if ($LASTEXITCODE -ne 0) { throw "Inspect the consent result above" }
+```
+
+Expect **no match within scope**, exit 0. Measurement appears only after acceptance. All three controls pass. The original Reject request started at document time 1370 ms, 120 ms after confirmation. To try the regression, edit a disposable copy and repeat the check after each change. Restore the original request in the Reject trace. Then set Reject `ack` to `null` in the corrected file. Expect **suspected issue** (1), then **inconclusive** (2). Unsupported scope and invalid or missing files also return 2. Inspect `outcome` and the reason or gaps. A missing file has a read error. Never fall back to an earlier pass.
+
+For a no-download example run `npm run --silent check:consent -- examples/consent/after.json` (exit 0). Its data may differ from the Playground. Replaying either file tests the detector only.
+
+For an application regression, use the mapping below inside your authorized synthetic test. Recapture idle, Accept and Reject separately with verified responses, mapped starts and fresh presence samples. Never log values. Fail on collection errors. With a sibling checkout named Trust-Probe, call this from your Node test on each **fresh** v1 capture.
+
+```ts
+import assert from 'node:assert/strict'
+import { checkConsent } from '../Trust-Probe/consent.ts'
+
+export function assertClear(input: unknown) {
+  const result = checkConsent(input)
+  assert.equal(result.outcome, 'no match within scope', result.outcome + ' · ' + result.next)
+}
+```
+
 [Compare all three fixes](../README.md#run-a-developer-check) or run just this pair. Only the synthetic pair supplies both timestamps. The store snapshot omits the rejection confirmation time.
 
 From the source root with Node 24.22.3 and npm 11.19.1, run this offline command.

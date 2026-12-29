@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import { checkFocus, checkLayout, contrast } from './static-layout.ts'
 import { analyze, type Kind } from '../src/workspace/analysis.ts'
@@ -37,6 +39,13 @@ try {
       assert.equal(await page.locator('.sheet h2').last().textContent(), expected)
     }
     const layout = async () => { await checkLayout(page); await contrast(page) }
+    async function download(name: string, filename?: string) {
+      const [file] = await Promise.all([page.waitForEvent('download'), click(name)])
+      if (filename) assert.equal(file.suggestedFilename(), filename)
+      const source = readFileSync(await file.path(), 'utf8')
+      await file.delete()
+      return source
+    }
     async function preview(name: string) {
       if (process.env.TP032_PREVIEWS && [1440,390].includes(width)) {
         assert(!/SEED|PRIVATE|Users\\|https?:/i.test(await page.locator('body').innerText()))
@@ -53,6 +62,7 @@ try {
     else { await entry.focus(); await page.keyboard.press('Enter') }
     await verdict(issue)
     await layout()
+    assert(await button('Try a corrected version').evaluate(el => el.getBoundingClientRect().bottom < innerHeight))
     await preview('playground')
     const count = requests
     await page.locator('.tabs button').first().focus()
@@ -83,6 +93,89 @@ try {
     await click('Show After only')
     await click('Restore Before')
     await verdict(issue)
+    if (width === 1440 || width === 390) {
+      for (const kind of Object.keys(labels) as Kind[]) {
+        await click(labels[kind])
+        const filename = 'trustprobe-' + kind + '-input-v1.json'
+        async function replay(outcome: string, exit: number, paired = false) {
+          await verdict(outcome)
+          const details = page.locator('details.test')
+          if (!await details.evaluate(el => el.hasAttribute('open'))) {
+            await button('Download result JSON').focus()
+            await page.keyboard.press('Shift+Tab')
+            assert(await details.locator('summary:focus').count())
+            await checkFocus(page)
+            await page.keyboard.press('Enter')
+          }
+          const command = 'npm run --silent check:' + kind + ' -- ' + filename
+          assert.equal(await details.locator('code').last().innerText(), command)
+          await layout()
+          const source = await download('Download editable input', filename)
+          assert(Buffer.byteLength(source) <= 8192)
+          const result = JSON.parse(await download('Download result JSON',
+            paired ? 'trustprobe-comparison-v1.json' : 'trustprobe-result-v1.json'))
+          assert(!/TEAPOT|GIFT|SEED_PRIVATE/.test(JSON.stringify(result)))
+          const cwd = mkdtempSync(join(tmpdir(), 'workspace-'))
+          try {
+            writeFileSync(join(cwd, filename), source)
+            const run = spawnSync(process.execPath, [resolve('scripts/check-' + kind + '.ts'), filename],
+              { cwd, encoding: 'utf8' })
+            assert.equal(run.status, exit)
+            assert.equal(run.stderr, '')
+            const finding = JSON.parse(run.stdout)
+            assert.deepEqual(finding, (paired ? result.after : result.check).result)
+            assert.equal(finding.outcome, outcome)
+          } finally { rmSync(cwd, { recursive: true }) }
+          return { source, result }
+        }
+        if (kind !== 'consent') {
+          await page.getByLabel('Product price').fill('509.99')
+          await click('Run check')
+        }
+        const original = await replay(issue, 1)
+        if (kind === 'consent') assert.match(original.result.check.summary, /1370 ms on the document clock, 120 ms after/)
+        else assert(original.source.includes('50999'))
+        await click('Try a corrected version')
+        const fixed = await replay(clean, 0, true)
+        assert.deepEqual(fixed.result.before, original.result.check)
+        assert.notEqual(fixed.source, original.source)
+        if (kind === 'fees') {
+          assert.match(fixed.result.comparison, /stays at ₹558.99/)
+          assert.doesNotMatch(fixed.result.comparison, /sav|less/i)
+          await preview('test')
+        }
+        if (kind === 'extras') assert.match(fixed.result.comparison, /₹25.00 less/)
+        await click('Restore Before')
+        assert.equal((await replay(issue, 1)).source, original.source)
+        await click('Try a corrected version')
+        await click('Clear Before')
+        await click('Save as Before')
+        if (kind === 'fees') await page.getByLabel('First disclosed').selectOption('review')
+        if (kind === 'extras') await page.getByLabel('Gift wrap selected').check()
+        if (kind === 'consent') await page.getByLabel('Reject ·').selectOption('after')
+        await click('Run check')
+        await verdict(issue)
+        assert.equal(await button('Try a corrected version').count(), 0)
+        await click('Restore Before')
+        await page.getByLabel({ fees: 'Product notice', extras: 'Second shopper’s actions', consent: 'Rejection confirmed' }[kind]).uncheck()
+        await page.emulateMedia({ media: 'print' })
+        assert.equal(await page.locator('.results,.starter,.test').count(), 0)
+        await page.emulateMedia({ media: 'screen' })
+        await click('Run check')
+        const uncertain = await replay(gap, 2)
+        assert.match(uncertain.result.check.summary, {
+          fees: /notice area was not observed/, extras: /actions are missing/, consent: /no recorded confirmation/
+        }[kind])
+        assert.equal(await button('Try a corrected version').count(), 0)
+        await click('Reset')
+        console.log('Editable replay', width, kind, '1 0 1 2')
+      }
+      if (width === 1440) {
+        await page.setViewportSize({ width: 720, height: 450 })
+        await layout()
+        await page.setViewportSize({ width, height: 900 })
+      }
+    }
     await click('Consent')
     await verdict(issue)
     await layout()
@@ -99,6 +192,7 @@ try {
       await toggle('No choice')
       await check(issue)
       assert(await page.locator('.warning').count())
+      assert.equal(await button('Try a corrected version').count(), 0)
       await click('Reset')
       await page.getByLabel('Reject ·').selectOption('before')
       await check(issue)
@@ -152,12 +246,6 @@ try {
     await picker.setFiles([])
     await preview('analysis')
     const initial = requests
-    async function download(name: string) {
-      const [file] = await Promise.all([page.waitForEvent('download'), click(name)])
-      const source = readFileSync(await file.path(), 'utf8')
-      await file.delete()
-      return source
-    }
     const file = (source: string) => page.locator('input[type=file]').setInputFiles({
       name: 'SEED_PRIVATE.json', mimeType: 'application/json', buffer: Buffer.from(source)
     })
@@ -186,16 +274,19 @@ try {
       assert.deepEqual(JSON.parse(source), JSON.parse(scenarioText(kind, preset)))
       await paste(source)
       await click('Run analysis')
+      assert.equal(await page.locator('.test').count(), 0)
       const output = JSON.parse(await download('Download result JSON'))
       assert.deepEqual(output.check.result, analyze(kind, source).result)
       assert(!JSON.stringify(output).includes('TEAPOT'))
       const [a,b] = { fees: ['late','upfront'], extras: ['default','choice'], consent: ['before','after'] }[kind]
       const input = (id: string) => readFileSync('examples/' + kind + '/' + id + '.json', 'utf8')
       await file(input(a))
+      assert.equal(await page.locator('.results').count(), 0)
       await click('Run analysis')
       await verdict(issue)
       await click('Save as Before')
       await file(input(b))
+      assert.equal(await page.locator('.results').count(), 0)
       await click('Run analysis')
       await verdict(clean)
       assert(await button('Compare').isDisabled())
@@ -208,6 +299,14 @@ try {
     }
     if (width === 1440) {
       await click('Mandatory fee')
+      const token = scenarioText('fees', preset).replaceAll('TEAPOT', 'PRIVATE-SYNTHETIC')
+      await file(token)
+      await click('Run analysis')
+      await verdict(issue)
+      assert(!/PRIVATE-SYNTHETIC|SEED_PRIVATE/.test(await page.content()))
+      assert(!/PRIVATE-SYNTHETIC|SEED_PRIVATE/.test(await download('Download result JSON')))
+      assert(!/PRIVATE-SYNTHETIC|SEED_PRIVATE/.test(await download('Download example input')))
+      assert.equal(await button('Download editable input').count(), 0)
       await page.evaluate(() => {
         const read = File.prototype.arrayBuffer
         File.prototype.arrayBuffer = async function() {
@@ -216,6 +315,7 @@ try {
         }
       })
       await file('SEED_PRIVATE')
+      assert.equal(await page.locator('.results').count(), 0)
       await click('Load example')
       await click('Run analysis')
       await page.waitForTimeout(200)
@@ -249,6 +349,7 @@ try {
       assert(!(await page.locator('.sheet').innerText()).includes('₹'))
       await file('x'.repeat(8193))
       assert(await page.getByRole('alert').count())
+      assert.equal(await page.locator('.results').count(), 0)
       for (const bad of ['{', '<img src=SEED_PRIVATE>', '{"cookies":"SEED_PRIVATE"}', '['.repeat(12), '{"version":1}']) {
         await paste(bad)
         await click('Run analysis')
