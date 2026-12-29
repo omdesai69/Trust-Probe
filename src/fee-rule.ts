@@ -33,6 +33,15 @@ export function money(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value < 1e13
 }
 
+// Inspect serialized numbers before JSON.parse can round a fraction to integer paise.
+export function tokens(source: string) {
+  return source.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[-+.\d][\d.eE+-]*/g)
+}
+
+export function checkoutNumber(token: string) {
+  return /^(0|[1-9]\d{0,15})$/.test(token)
+}
+
 export function feeRule(isProxy: (value: unknown) => boolean) {
   function exact(value: unknown, keys: string) {
     if (!value || typeof value !== 'object' || isProxy(value) ||

@@ -1,4 +1,4 @@
-import { feeRule, type FeeInput } from '../fee-rule.ts'
+import { checkoutNumber, feeRule, tokens, type FeeInput } from '../fee-rule.ts'
 import { extraRule, type ExtraInput } from '../extra-rule.ts'
 import { consentRule } from '../consent-rule.ts'
 
@@ -27,7 +27,7 @@ function parse(source: string, kind: Kind): unknown {
   // Scan container boundaries outside strings before building the object graph.
   const counts: number[] = []
   let members = 0
-  for (const [token] of source.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[-+.\d][\d.eE+-]*/g)) {
+  for (const [token] of tokens(source)) {
     if (token === '[' || token === '{') {
       if (counts.push(1) > 8) throw new InputError('Use the flat v1 example. Nesting exceeds eight levels.')
     } else if (token === ']' || token === '}') counts.pop()
@@ -36,7 +36,7 @@ function parse(source: string, kind: Kind): unknown {
     } else if (token === ':') members++
     else if (token.startsWith('"')) {
       if (token.length > 146) throw new InputError('Use short synthetic tokens and the exact example fields.')
-    } else if (kind !== 'consent' && !/^(0|[1-9]\d{0,15})$/.test(token)) {
+    } else if (kind !== 'consent' && !checkoutNumber(token)) {
       throw new InputError('Use nonnegative whole paise without signs, fractions or exponents.')
     }
   }

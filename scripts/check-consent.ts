@@ -7,11 +7,11 @@ function output(result: ReturnType<typeof checkConsent>) {
   finish(result.outcome === 'invalid' ? consentFailure(result.reason) : result)
 }
 if (args.at(-1) === '--report') {
-  output(run(args.slice(0, -1), input => {
+  output(run('consent', args.slice(0, -1), input => {
     const { result, directory } = reportConsent(input)
     if (directory) console.error('Open ' + directory + '/report.html')
     return result
   }))
 } else {
-  output(run(args, checkConsent))
+  output(run('consent', args, checkConsent))
 }

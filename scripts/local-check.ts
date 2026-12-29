@@ -1,7 +1,8 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { failure } from '../src/fees.ts'
+import { checkoutNumber, tokens } from '../src/fee-rule.ts'
 
-export function run<T>(args: string[], evaluate: (input: unknown) => T) {
+export function run<T>(format: 'checkout' | 'consent', args: string[], evaluate: (input: unknown) => T) {
   const [file] = args
   if (args.length !== 1 || file.length > 240 || !/^[\w. /\\-]+\.json$/i.test(file) ||
       /^[\\/]/.test(file)) return failure('Supply one relative local .json path')
@@ -15,6 +16,12 @@ export function run<T>(args: string[], evaluate: (input: unknown) => T) {
       const size = readSync(fd, bytes)
       if (size !== info.size) return failure('Incomplete or changing file')
       const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size))
+      if (format === 'checkout') {
+        for (const [token] of tokens(source)) {
+          if (/^[-+.\d]/.test(token) && !checkoutNumber(token))
+            return failure('Use unsigned whole numbers without fractions or exponents')
+        }
+      }
       const input = JSON.parse(source)
       // JSON.parse silently keeps the last duplicate. Count member tokens
       // before and after parsing so a second field cannot hide a gap.
