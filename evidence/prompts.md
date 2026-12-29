@@ -37,3 +37,7 @@ Capture the following at the time of work, before the session is discarded. Link
 - **Git:** link a verified SHA when known. For the recording commit itself use the repository's pending-commit convention until the next approved backfill. Use no-commit when no code commit exists. Do not guess missing usage, dates or results.
 
 TP-011R · “Cross-check detection accuracy, privacy, isolation and repeatability.” “Freeze independent labels before scoring.” Owner supplied Codex Desktop, GPT-6.2 Sol, High.
+
+## TP-035
+
+Owner excerpt “TP-035 | TrustProbe Checkout Lab”. The owner asked for the whole batch in one session with isolated controlled checks and the D4 boundary enforced. Authorized synthetic implementation and local review only. See the TP-035 evidence log for verification and omissions.
