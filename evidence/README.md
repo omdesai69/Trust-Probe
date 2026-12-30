@@ -221,7 +221,7 @@ Reused decide from src/consent.ts, local file checks and portable report helpers
 
 ## TP-019C · Recorded results
 
-Owner accepted TP-019B “within its tested synthetic scope” and authorized local evidence and TP-020 only. read-only gh run view 52128638619 --json headSha,conclusion,jobs and gh run view 52128638619 --job 161189996435 --log verified [successful Linux job](https://github.com/omdesai69/Trust-Probe/actions/runs/52128638619/job/161189996435) and checkout [24f8835dfdff13177c071dad9f3b740fa60dfb06](https://github.com/omdesai69/Trust-Probe/commit/24f8835dfdff13177c071dad9f3b740fa60dfb06). git rev-parse HEAD and git ls-remote origin matched the supplied full ID on the clean validation branch. D4 passed before paired paid extras, including parent and child IPv4/IPv6 TCP and UDP denial.
+Owner accepted TP-019B “within its tested synthetic scope” and authorized local evidence and TP-020 only. Read-only gh run view 52128638619 --json headSha,conclusion,jobs and gh run view 52128638619 --job 161189996435 --log verified [successful Linux job](https://github.com/omdesai69/Trust-Probe/actions/runs/52128638619/job/161189996435) and checkout [24f8835dfdff13177c071dad9f3b740fa60dfb06](https://github.com/omdesai69/Trust-Probe/commit/24f8835dfdff13177c071dad9f3b740fa60dfb06). git rev-parse HEAD and git ls-remote origin matched the supplied full ID on the clean validation branch. D4 passed before paired paid extras, including parent and child IPv4/IPv6 TCP and UDP denial.
 
 Actual stdout from node tests/extras-browser.ts (four pairs, eight fresh journeys, cart drop / review drop / attributed paise):
 
