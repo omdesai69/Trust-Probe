@@ -12,13 +12,41 @@ TrustProbe helps shoppers and developers spot late fees, unwanted paid extras an
 | Compare stores | Explore **Recorded results** and remove protection in the saved checkout. **Try a fix** replays three separate, saved examples. |
 | Try it yourself | Run the Playground. Change what a shopper sees, compare two results and print the evidence. |
 | Check your own evidence | Choose a v1 format, load a generated example or supply a sanitized local JSON file. No installation needed in a running demo. |
-| For developers | Find mapping guides, source checks and offline report commands. |
+| For developers | **Check a release** with any subset of the three rules. Find mapping guides, source checks and offline report commands. |
 
 | What the shopper sees | What the recording shows | How to fix it |
 | --- | --- | --- |
 | A fee appears late | FairKart lists handling on the product page. ShadyKart first lists it at review. | Show the charge before the shopper adds the lamp. |
 | An extra starts selected | Removing protection reduces both cart and review by ₹75.25. Count it once. | Start with protection off. |
 | Measurement follows Reject | ShadyKart confirms rejection, then starts a metrics request. Accept provides the positive controls. | Wait for confirmed acceptance. |
+
+## Check a release
+
+Choose **For developers → Check a release → Try an example update** in the [local demo](#see-the-demo). Select A for an earlier fee notice, a new preselected charge and continuing measurement. Expand **Before / After evidence** and copy a bug summary. B resolves all three within scope. C lacks the measurement control after Accept. Two controls out of three cannot clear consent. Each rule uses its own synthetic journeys.
+
+From the source root with Node 24.22.3 and npm 11.19.1:
+
+```powershell
+npm run --silent check:release -- --example A --report
+```
+
+Expect exit **1** for A, **0** for B and **2** for C. The process writes one JSON decision to stdout, a readable summary and the fresh optional HTML path to stderr. Use the exit status from this invocation. Open only its printed path. Each `--report` creates a new local directory. The sanitized HTML works offline and the comparison JSON is a report. Neither can be substituted for a v1 checker input.
+
+### Use an authorized application test
+
+Run `node examples/release.ts` to collect a new baseline and candidate from three local simulations. The [adapter](examples/release.ts) changes notice placement in the pottery example and reads its three rendered receipts. A separate application changes whether an option starts selected and records both fresh paths. The panel example changes measurement emission after rejection. The command writes six synthetic inputs to a fresh local directory and runs the release checker. Expect exit 0. The replay command printed to stderr reads those files again. `--example` generates Playground observations directly.
+
+In a test you own or have permission to run, capture again after each change. Map the visible lines, inspected notice regions and independent totals for [fees](docs/fees.md). Capture the initial state, actions and both totals in fresh untouched and changed journeys for [extras](docs/extras.md). Map fresh idle, Accept and Reject paths with confirmed choices, request **starts**, presence samples, observed gaps and working controls for [consent](docs/consent.md). Use the same fixture and mapping for each pair. Never fill gaps from expected behavior. Keep raw captures private. Only sanitized synthetic observations belong here. Stop before submission.
+
+```powershell
+npm run --silent check:release -- --fees candidate/fees.json --extras candidate/extras.json --consent candidate/consent.json --before-fees baseline/fees.json --before-extras baseline/extras.json --before-consent baseline/consent.json --confirm --report
+```
+
+- By default all three candidate files are required. Omit all before flags and `--confirm` for a candidate-only gate. For a subset use `--only fees` or `--only fees,extras` and provide just those checks. Limited runs always show excluded checks. For example, run `node scripts/check-release.ts --only fees --fees examples/fees/upfront.json`.
+- Any before flag or `--compare` requires all selected pairs. Use `--confirm` only after verifying the same journeys, option and item mappings, fixed prices, timing and signals across versions. The v1 documents cannot prove provenance or independence. A change in identity or price may require a new baseline.
+- Use one distinct UTF-8 v1 JSON file per slot below the working directory. Use relative paths up to 240 characters using letters A–Z, digits, period, underscore, space, hyphen and directory separators, no links or traversal, 8 KiB each, six files maximum. The existing checkout, consent, depth and duplicate-field limits apply. A paired extra file already contains both paths. Keep fee and option controls separate.
+- Gate on **0** only when every requested candidate has complete evidence with no issue within scope and every requested comparison is valid. **1** means a complete run with candidate findings, including recurring findings. **2** takes precedence for invalid arguments, missing observations, gaps, incompatibility, unsupported scope or I/O failure. Inspect every row even on 2. A missing Accept control cannot erase an independently confirmed finding.
+- In the browser use **Compare my test results**, or **Check in release** on a compatible workspace result. This transfers the current input in memory. Swap, scope changes and editing discard the decision and reset confirmation. No browser persistence, accounts, uploads or URL scanning. A no-match covers the configured rules and observation windows only.
 
 ## See the demo
 

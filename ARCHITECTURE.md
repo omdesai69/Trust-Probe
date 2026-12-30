@@ -2,6 +2,12 @@
 
 **TP-006A · Stage 3 design only · 26 December 2026 UTC · Awaiting independent re-review.** The owner approved the [TP-005 plan](PLANS.md), not the build. This is a proposal for TP-007 onward. Examples, walkthroughs, pins and tests below are not implementation or execution evidence. [Requirements](docs/REQUIREMENTS.md) take precedence; [Windows feasibility](docs/FEASIBILITY.md) does not establish release readiness or Linux parity.
 
+## TP-036 local release check
+
+The workspace route and local Node driver project the same v1 inputs through analysis, comparison and decision. Each of three independent checks has a required candidate and an optional requested baseline. A consent finding does not imply gap-free controls. The release gate tracks issue and coverage separately, prefers exit 2 for any requested gap and preserves findings on other rows. Consent changes use the rule's journey, phase and signal identifiers. The receipt compatibility key remains private. Pair confirmation is a developer assertion about external fixture identity.
+
+Results contain selected labels, projected line items, request times, presence intervals, coverage and fixed remediation. The input slots and transfer buffer are tab-local. Each slot owns its read revision. Switching versions or refreshing the draft invalidates old downloads. HTML is escaped, self-contained and script-free. The local driver uses bounded data reads and a unique destination on every requested export. The example application is an independent simulator and adapter. See [first run](README.md#check-a-release).
+
 ## TP-035 local checkout
 
 The dashboard links to two in-memory workspace views. The shop records receipt snapshots on forward navigation, drops superseded stages on Back and preserves option actions. A replay retains the first completed visit while starting with clean defaults. The visitor’s mixed receipt stays separate from the isolated handling run and two fresh option controls. Only compatible rule results enter the existing comparison export. Guided observations use fixed synthetic aliases, explicit scope confirmation and independently entered totals. Edits invalidate results. Both paths reuse the v1 parser, rule projection and CLI input format.
