@@ -79,7 +79,7 @@ function DecisionView({ data }: { data: Decision }) {
     heading.current?.scrollIntoView({ block: 'start' })
   }, [data])
   return <section className="decision">
-    <h2 ref={heading} tabIndex={-1}>{data.conclusion}</h2>
+    <h2 aria-live="polite" ref={heading} tabIndex={-1}>{data.conclusion}</h2>
     <p><b>{data.headline.slice(data.conclusion.length + 3)}</b></p>
     <p>{data.origin} · {data.paired ? 'Before → After' : 'Candidate only'} · Exit {data.exit}</p>
     <ul className="digest">{data.digest.map(text => <li key={text}>{text}</li>)}</ul>
@@ -156,6 +156,15 @@ export function Release() {
           {draft && <button className="link" onClick={() => { replace(); title.current?.focus() }}>Reset</button>}
         </div>
       </div>
+      <details>
+        <summary>Run from a developer project</summary>
+        <p>From the separate shop folder with Node 24.22.3, run <code>node gate.ts</code> on each update.
+          Only 0 passes. 1 means findings and 2 means a gap or error. Edit shop.ts to change the simulation.</p>
+        <p>In the source tree, <code>node examples/release.ts</code> demonstrates a corrected update (0).
+          <code> node scripts/check-release.ts --example A</code> generates a different update with findings (1).</p>
+        <p>Choose Compare my test results for fresh authorized synthetic JSON. Check matching fixture tags,
+          mappings and independent sessions yourself. The files cannot prove origin or freshness.</p>
+      </details>
       {sample && <div className="examples" role="group" aria-label="Synthetic updates">
         {(Object.keys(examples) as Example[]).map(name =>
           <button key={name} aria-pressed={sample === name} onClick={() => simulate(name)}>{examples[name]}</button>)}

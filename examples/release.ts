@@ -65,5 +65,5 @@ for (const upfront of [false,true]) {
   }
 }
 console.error('Fresh local simulations. Replay with node ' + args.join(' '))
-const run = spawnSync(process.execPath,[resolve(args[0]),...args.slice(1)],{stdio:'inherit'})
+const run = spawnSync(process.execPath,[resolve(import.meta.dirname,'..',args[0]),...args.slice(1)],{stdio:'inherit'})
 process.exitCode = run.status ?? 2

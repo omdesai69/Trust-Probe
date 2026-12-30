@@ -1,5 +1,5 @@
 import type { ConsentInput } from '../consent-rule.ts'
-import { analyze, labels, type Kind, type Review } from './analysis.ts'
+import { analyzeRelease, labels, type Kind, type Review } from './analysis.ts'
 import { compare, money, scope, summary, verify, type Run } from './report.ts'
 import { corrected, preset, scenarioText } from './scenarios.ts'
 
@@ -96,7 +96,7 @@ function inspect(kind: Kind, input: string | undefined, requested: boolean) {
   if (!requested) return { state: 'Not requested', lines: [] }
   if (input === undefined) return { state: 'Missing input', lines: ['Supply the missing checker input.'] }
   try {
-    const run: Run = { review: analyze(kind,input), source }
+    const run: Run = { review: analyzeRelease(kind,input), source }
     const r = run.review.result
     const gap = run.review.kind === 'consent' && run.review.result.gaps.length > 0
     const state = r.outcome === 'unsupported' ? 'Unsupported scope' :
@@ -150,7 +150,7 @@ export function evaluate(inputs: Versions, requested: Kind[], paired: boolean, c
     const complete = active && b.state === 'Complete' && (!paired || matched)
     const detail = matched && a.run && b.run ? changes(a.run.review,b.run.review) : []
     const action = !active ? '' : status === 'Confirmation needed' ? 'Confirm identical fixtures, mappings and journeys, then compare.' :
-      status === 'Incompatible observations' ? 'Repeat with the same item, base, required charges and option identity and price.' :
+      status === 'Incompatible observations' ? 'Check both fixture tags and mappings. Repeat with the same item, base, required charges and option identity and price.' :
       b.state !== 'Complete' ? b.run?.review.result.next ?? b.lines[0] :
       paired && a.state !== 'Complete' ? a.run?.review.result.next ?? a.lines[0] : ''
     const repair = issue ? {

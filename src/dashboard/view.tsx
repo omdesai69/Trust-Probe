@@ -372,6 +372,7 @@ export default function App() {
       <TryFix money={money}/>
       <section tabIndex={-1} id="developers">
         <h2>For developers</h2>
+        <p>From the separate shop folder, run <code>node gate.ts</code> for each change. Only 0 passes. Findings return 1 and gaps or errors return 2.</p>
         <p>Use the source repository with Node 24.22.3 and npm 11.19.1. From the source root, compare all three pairs with the command below. The two stores and Try a fix show saved results. The separate workspace runs the checks in your browser. To check your own authorized synthetic fixture, replace the path in an individual command with a sanitized local file.</p>
         <pre><code>npm run demo:fix</code></pre>
         <p>The demo exits 0 when all six decisions match, including three expected findings. Individual checks use 0 for no match within scope, 1 for a suspected issue and 2 for gaps or errors. Open only the new report.html path printed by each run and its sibling result.json.</p>

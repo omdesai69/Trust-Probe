@@ -1,6 +1,8 @@
 # TrustProbe
 
-FairKart and ShadyKart sell the same lamp. ShadyKart costs ₹75.25 more at review. Remove its preselected protection and both totals match at ₹1,049.50. Each includes ₹49.50 for handling. Who told you sooner?
+**Try a checkout** in the [demo](#see-the-demo) or open **For developers → Check a release → Try an example update**. A flags paid wrap and measurement after rejection. Choose **Compare my test results** to replace the examples.
+
+**Block a bad update** with [the separate shop](examples/shop/README.md). From that folder run `node gate.ts` (Node 24.22.3, no install). Only 0 passes within scope. 1 means findings, 2 means missing evidence, unsupported scope or error. In source, `node examples/release.ts` demonstrates a corrected simulation (0). `node scripts/check-release.ts --example A` scores a generated problematic update (1).
 
 TrustProbe helps shoppers and developers spot late fees, unwanted paid extras and measurement around consent choices. Explore two fictional shops, change a checkout or check your own authorized synthetic evidence. Checks run locally. No uploads, live URL scans or legal verdicts.
 
@@ -34,7 +36,7 @@ Expect exit **1** for A, **0** for B and **2** for C. The process writes one JSO
 
 ### Use an authorized application test
 
-Run `node examples/release.ts` to collect a new baseline and candidate from three local simulations. The [adapter](examples/release.ts) changes notice placement in the pottery example and reads its three rendered receipts. A separate application changes whether an option starts selected and records both fresh paths. The panel example changes measurement emission after rejection. The command writes six synthetic inputs to a fresh local directory and runs the release checker. Expect exit 0. The replay command printed to stderr reads those files again. `--example` generates Playground observations directly.
+For a walkthrough only, run `node examples/release.ts` to collect a new baseline and candidate from three local simulations. The [adapter](examples/release.ts) changes notice placement in the pottery example and reads its three rendered receipts. A separate application changes whether an option starts selected and records both fresh paths. The panel example changes measurement emission after rejection. The command writes six synthetic inputs to a fresh local directory and runs the release checker. Expect exit 0. The replay command printed to stderr reads those files again. `--example` generates Playground observations directly.
 
 In a test you own or have permission to run, capture again after each change. Map the visible lines, inspected notice regions and independent totals for [fees](docs/fees.md). Capture the initial state, actions and both totals in fresh untouched and changed journeys for [extras](docs/extras.md). Map fresh idle, Accept and Reject paths with confirmed choices, request **starts**, presence samples, observed gaps and working controls for [consent](docs/consent.md). Use the same fixture and mapping for each pair. Never fill gaps from expected behavior. Keep raw captures private. Only sanitized synthetic observations belong here. Stop before submission.
 

@@ -48,7 +48,21 @@ function parse(source: string, kind: Kind): unknown {
 }
 
 export function analyze(kind: Kind, source: string) {
+  return score(kind, parse(source, kind))
+}
+
+// Release-only synthetic mapping revision. Keep the token out of detector inputs and reports.
+export function analyzeRelease(kind: Kind, source: string) {
   const input = parse(source, kind)
+  if (!input || typeof input !== 'object' || !Object.hasOwn(input, 'fixture')) return score(kind, input)
+  const { fixture, ...fields } = input as Record<string, unknown>
+  if (typeof fixture !== 'string' || !/^[A-Z][A-Z0-9_-]{0,31}$/.test(fixture)) throw new InputError('Invalid fixture')
+  const review = score(kind, fields)
+  if (review.key) review.key = 'fixture:' + fixture + ':' + review.key
+  return review
+}
+
+function score(kind: Kind, input: unknown) {
   if (kind === 'fees') {
     const result = fees(input)
     if (result.outcome === 'invalid') throw new InputError(result.reason + '. ' + result.next)
