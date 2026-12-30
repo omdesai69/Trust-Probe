@@ -1,4 +1,4 @@
-import { readMug, observations } from '../Trust-Probe/examples/fees/pottery.ts'
+import { pottery, readMug, observations } from '../Trust-Probe/examples/fees/pottery.ts'
 import { readExtras, type Journey } from '../Trust-Probe/extras.ts'
 import { panel } from '../Trust-Probe/examples/consent/layouts.ts'
 
@@ -39,7 +39,7 @@ function giftJourney(cup: ReturnType<Shop["cup"]>, replay: boolean): Journey {
 
 export function observe(app: Shop) {
   return {
-    fees: feeJourney(app.mug()),
+    fees: feeJourney(app.mug(pottery)),
     extras: { version: 1, currency: 'INR', signedOut: true, quantity: 1, fixedInputs: true,
       untouched: giftJourney(app.cup(),false), replay: giftJourney(app.cup(),true) },
     consent: { version: 1, support: 'top', traces: [

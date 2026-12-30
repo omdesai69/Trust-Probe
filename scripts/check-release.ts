@@ -76,24 +76,30 @@ function main(args: string[]) {
     evaluate(inputs, selected, paired, confirmed)
 }
 
-const args = process.argv.slice(2)
-let decision
-try { decision = main(args) }
-catch {
-  console.error(usage)
-  decision = evaluate({before:{},after:{}},checks,false,false,'Invalid invocation',true)
-}
-if (args.includes('--report')) {
-  try {
-    const file = mkdtempSync('.trustprobe-release-') + '/report.html'
-    writeFileSync(file,html(decision),{flag:'wx',mode:0o600})
-    console.error('Open ' + file)
-  } catch {
-    console.error('Report unavailable. Discard any incomplete file.')
-    decision = { ...decision, exit: 2, conclusion: 'Report writing failed',
-      headline: 'Report writing failed · ' + decision.headline }
+export function publish(decision: ReturnType<typeof evaluate>, report: boolean) {
+  if (report) {
+    try {
+      const file = mkdtempSync('.trustprobe-release-') + '/report.html'
+      writeFileSync(file,html(decision),{flag:'wx',mode:0o600})
+      console.error('Open ' + file)
+    } catch {
+      console.error('Report unavailable. Discard any incomplete file.')
+      decision = { ...decision, exit: 2, conclusion: 'Report writing failed',
+        headline: 'Report writing failed · ' + decision.headline }
+    }
   }
+  console.error(human(decision))
+  console.log(JSON.stringify(decision))
+  return decision.exit
 }
-console.error(human(decision))
-console.log(JSON.stringify(decision))
-process.exitCode = decision.exit
+
+if (import.meta.main) {
+  const args = process.argv.slice(2)
+  let decision
+  try { decision = main(args) }
+  catch {
+    console.error(usage)
+    decision = evaluate({before:{},after:{}},checks,false,false,'Invalid invocation',true)
+  }
+  process.exitCode = publish(decision,args.includes('--report'))
+}

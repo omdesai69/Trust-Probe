@@ -1,12 +1,24 @@
-import { pottery } from '../Trust-Probe/examples/fees/pottery.ts'
-
 // Edit these independent synthetic shop settings, then rerun the gate.
 export const candidate = { upfront: true, ribbon: false, countDeclines: false, countAllows: true }
 export type Settings = typeof candidate
 
-export function shop(settings: Settings) {
+export const cases = ['regression','current','gap'] as const
+export type Case = typeof cases[number]
+
+export function settingsFor(name: Case) {
+  if (!cases.includes(name)) throw Error('Unknown shop revision')
+  const settings = { ...candidate }
+  if (name === 'regression') Object.assign(settings, { upfront: false, ribbon: true, countDeclines: true })
+  if (name === 'gap') settings.countAllows = false
+  return settings
+}
+
+export function storefront(settings: Settings) {
   return {
-    mug: () => pottery(settings.upfront),
+    mug: (render: (upfront: boolean) => string[]) => render(settings.upfront),
+    measure(button: 'Allow' | 'Decline' | null) {
+      return button === 'Allow' ? settings.countAllows : button === 'Decline' && settings.countDeclines
+    },
     cup() {
       let checked = settings.ribbon
       return {
@@ -19,9 +31,15 @@ export function shop(settings: Settings) {
         }
       }
     },
+  }
+}
+
+export function shop(settings: Settings) {
+  return {
+    ...storefront(settings),
     visit(button: 'Allow' | 'Decline' | null) {
       const enabled = button === 'Allow'
-      const send = enabled ? settings.countAllows : button === 'Decline' && settings.countDeclines
+      const send = this.measure(button)
       const times = button ? [0, 1000, 1100, 1250, 1350, 1390, 2250] : [0, 1000, 6000, 7000]
       return {
         opened: 90, tap: button && { button, time: 1100 },

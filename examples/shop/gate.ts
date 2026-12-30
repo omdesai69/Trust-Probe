@@ -1,40 +1,32 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { evaluate, checks, type Inputs } from '../Trust-Probe/src/workspace/decision.ts'
+import { publish } from '../Trust-Probe/scripts/check-release.ts'
 import { observe } from './observe.ts'
-import { candidate, shop } from './shop.ts'
+import { settingsFor, shop, type Case } from './shop.ts'
 
 export function check(inputs: ReturnType<typeof observe>) {
   const folder = mkdtempSync('.trustprobe-release-inputs-')
   const args = ['../Trust-Probe/scripts/check-release.ts', '--report']
+  const after: Inputs = {}
   for (const [kind, value] of Object.entries(inputs)) {
     const file = folder + '/' + kind + '.json'
-    writeFileSync(file, JSON.stringify({ fixture: 'STUDIO_V1', ...value }), { flag: 'wx', mode: 0o600 })
+    const input = JSON.stringify({ fixture: 'STUDIO_V1', ...value })
+    if (!checks.includes(kind as keyof Inputs)) throw Error('Unknown input')
+    after[kind as keyof Inputs] = input
+    writeFileSync(file, input, { flag: 'wx', mode: 0o600 })
     args.push('--' + kind, file)
   }
   console.error('Synthetic replay: node ' + args.join(' '))
-  const run = spawnSync(process.execPath, args, { stdio: 'inherit' })
-  return run.status === 0 || run.status === 1 ? run.status : 2
+  return publish(evaluate({before:{},after},checks,false,false,'In-memory simulation · Separate shop'), true)
 }
 
 if (import.meta.main) {
   try {
     if (process.argv.length > 3) throw Error()
-    const settings = { ...candidate }
-    switch (process.argv[2]) {
-      case undefined: break
-      case 'regression':
-        settings.upfront = false
-        settings.ribbon = true
-        settings.countDeclines = true
-        break
-      case 'gap':
-        settings.countAllows = false
-        break
-      default: throw Error()
-    }
-    process.exitCode = check(observe(shop(settings)))
+    const name = (process.argv[2] ?? 'current') as Case
+    process.exitCode = check(observe(shop(settingsFor(name))))
   } catch {
-    console.error('Capture failed. Check the local mapping and output directory.')
+    console.error('Simulation failed. Use node gate.ts [regression|current|gap] in the staged shop. Check directory permissions.')
     process.exitCode = 2
   }
 }

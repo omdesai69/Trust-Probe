@@ -205,6 +205,7 @@ export function html(data: Decision) {
 <title>TrustProbe · Release check</title><style>
 body{font:17px/1.55 system-ui;color:#20362f;background:#f8f7f2;max-width:900px;margin:4% auto;padding:0 4%;overflow-wrap:anywhere}
 h1,h2{line-height:1.15;letter-spacing:-.04em}article{background:white;border:1px solid #cfdcd4;padding:16px;margin:16px 0;border-radius:16px}
+summary:focus-visible{outline:3px solid #145940;outline-offset:2px}
 summary{cursor:pointer;padding:12px 0;font-weight:bold}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
 div{padding:12px;border-radius:10px;background:#ecf4ee;min-width:0}p{white-space:pre-wrap}strong{color:#803c23}
 @media print{details::details-content{content-visibility:visible}article{break-inside:avoid}}

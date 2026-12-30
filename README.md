@@ -2,7 +2,34 @@
 
 **Try a checkout** in the [demo](#see-the-demo) or open **For developers → Check a release → Try an example update**. A flags paid wrap and measurement after rejection. Choose **Compare my test results** to replace the examples.
 
-**Block a bad update** with [the separate shop](examples/shop/README.md). From that folder run `node gate.ts` (Node 24.22.3, no install). Only 0 passes within scope. 1 means findings, 2 means missing evidence, unsupported scope or error. In source, `node examples/release.ts` demonstrates a corrected simulation (0). `node scripts/check-release.ts --example A` scores a generated problematic update (1).
+**In-memory simulation** · Run the separate [shop](examples/shop/README.md) with Node 24.22.3. No install or browser needed. Start in the folder that contains this README. The staging script creates a fresh working copy and prints its shop path.
+
+**Source checkout · PowerShell**
+
+```powershell
+$shop = node scripts/stage-shop.ts
+if ($LASTEXITCODE -eq 0) { Set-Location -LiteralPath $shop }
+```
+
+**Source checkout · Bash**
+
+```bash
+shop=$(node scripts/stage-shop.ts) && cd -- "$shop"
+```
+
+**Extracted review ZIP** · From the extracted root use `Set-Location ./shop` in PowerShell or `cd ./shop` in Bash. Keep the sibling Trust-Probe folder beside shop. The GitHub source archive uses the source instructions.
+
+**Inside shop** run each line separately in either shell. Stop after a staging error. The source template under examples/shop needs the sibling layout.
+
+```sh
+node gate.ts regression
+node gate.ts
+node gate.ts gap
+```
+
+Open the new report printed each time. Regression gives **1** for late packing, a preselected ribbon and measurement after Decline. Current defaults give **0** within scope. Gap gives **2** because Allow lacks its measurement request. Any execution error blocks clearance. Check `$LASTEXITCODE` in PowerShell or `echo $?` in Bash immediately after each command.
+
+**Contained browser** · From the source root only, run `node scripts/shop-browser.ts regression` on the approved Linux x64 D4 profile after the [pinned setup](#contained-shop). It requires a fresh browser run. The offline kit supports the simulation.
 
 TrustProbe helps shoppers and developers spot late fees, unwanted paid extras and measurement around consent choices. Explore two fictional shops, change a checkout or check your own authorized synthetic evidence. Checks run locally. No uploads, live URL scans or legal verdicts.
 
@@ -21,6 +48,18 @@ TrustProbe helps shoppers and developers spot late fees, unwanted paid extras an
 | A fee appears late | FairKart lists handling on the product page. ShadyKart first lists it at review. | Show the charge before the shopper adds the lamp. |
 | An extra starts selected | Removing protection reduces both cart and review by ₹75.25. Count it once. | Start with protection off. |
 | Measurement follows Reject | ShadyKart confirms rejection, then starts a metrics request. Accept provides the positive controls. | Wait for confirmed acceptance. |
+
+## Contained shop
+
+Use the reviewed Ubuntu 24.04 x64 D4 environment with Node 24.22.3, npm 11.19.1, libseccomp2 and the pinned Chromium shell. Follow the preparation and D4 regression in [TP-007B](.github/workflows/tp-007b.yml) first. Stop on any failure. Source commands from the same checkout:
+
+```bash
+node scripts/shop-browser.ts regression
+node scripts/shop-browser.ts
+node scripts/shop-browser.ts gap
+```
+
+Run individually. Expected exits are 1, 0 and 2. Each command reads the reviewed source shop in examples/shop/shop.ts. Edit only its boolean defaults in a disposable source copy and repeat the middle command. The staged simulation has its own copy. The runner takes six fresh contexts per case. It reads the mug screens, two cup paths and three consent paths. Allow and Decline use the registry's accept and reject markers. The shop maps ping and count to health and metrics, and counter and counted to the reviewed cookie and storage presence signals. A failed launch, lost coverage or missing report blocks the run. Use only the fresh path printed by that invocation. [Scope and fixes](examples/shop/README.md).
 
 ## Check a release
 
@@ -95,7 +134,7 @@ To compare captures, save a complete run as Before and analyze the second file i
 
 Extract the ZIP. Open `release/Trust-Probe/FairKart.html` or `release/Trust-Probe/ShadyKart.html` offline. No install needed. For the dashboard, enter `release` beside `demo.mjs`, `files.json` and `NOTICES.txt`. Run `node demo.mjs` with Node 24.22.3. Visit `http://127.0.0.1:4173/Trust-Probe/` with its trailing slash. GitHub source archives omit the built demo.
 
-[Older tp-022b fallback](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-022b) predates **Try a fix**. Availability pending verification.
+[Historical tp-022b release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-022b) predates **Try a fix**.
 
 ## Run a developer check
 

@@ -162,3 +162,5 @@ vite.config.ts.timestamp-*
 .trustprobe-fees/
 .trustprobe-extras/
 .trustprobe-consent/
+
+.trustprobe-shop-*/
