@@ -1,3 +1,4 @@
+import { verifyShop } from './shop-process.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
@@ -24,6 +25,14 @@ test('isolated sibling project gates freshly displayed receipts and synthetic co
       assert(!run.stdout.includes('STUDIO_V1'))
       return result
     }
+    assert.throws(() => stageShop(root))
+    if (process.platform !== 'linux') {
+      const blocked = spawnSync(process.execPath,[join(process.cwd(),'scripts/shop-browser.ts'),'current'],{cwd,encoding:'utf8'})
+      assert.equal(blocked.status,2)
+      assert.match(blocked.stderr,/D4/)
+      assert(!blocked.stdout && !blocked.stderr.includes('report.html'))
+    }
+    verifyShop(cwd,false)
     const bad = gate('regression')
     assert.equal(bad.exit,1)
     assert.deepEqual(bad.rows.map((r: {issue:boolean}) => r.issue),[true,true,true])
@@ -40,7 +49,15 @@ test('isolated sibling project gates freshly displayed receipts and synthetic co
     const file = join(cwd,'shop.ts')
     const original = readFileSync(file,'utf8')
     writeFileSync(file,original.replace('ribbon: false','ribbon: true'))
-    assert.equal(gate().exit,1)
+    const changed = gate()
+    assert.equal(changed.exit,1)
+    assert.deepEqual(changed.rows.map((row: {issue:boolean}) => row.issue),[false,true,false])
+    writeFileSync(file,original)
+    assert.equal(gate().exit,0)
+    const badArgs = spawnSync(process.execPath,['gate.ts','SEED_PRIVATE'],{cwd,encoding:'utf8'})
+    assert.equal(badArgs.status,2)
+    assert.match(badArgs.stderr,/node gate.ts/)
+    assert(!badArgs.stdout && !badArgs.stderr.includes('SEED_PRIVATE'))
     writeFileSync(file,original.replace('320.00','321.00'))
     assert.equal(gate().exit,2)
   } finally { rmSync(root,{recursive:true}) }

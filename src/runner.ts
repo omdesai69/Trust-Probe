@@ -3,6 +3,7 @@ import type { Browser, Route, Page } from 'playwright'
 import { origin, windowsMs } from './scenario.ts'
 import type { Journey } from './scenario.ts'
 import { arm, observe } from './observe.ts'
+import { shopDocument, type Case } from './shop-fixture.ts'
 import { fixture } from './store.ts'
 import { checkoutDocument } from '../experiments/fixtures/checkout.cjs'
 import type { Variant } from './store.ts'
@@ -17,7 +18,10 @@ export function permitted(url: string, method: string, navigation: boolean, load
 }
 
 export async function capture(browser: Browser, binding: Store | Variant, journey: Journey) {
-  const instance = fixture(binding)
+  return consentTrace(browser, fixture(binding), journey)
+}
+
+function consentTrace(browser: Browser, instance: ReturnType<typeof fixture>, journey: Journey) {
   return containedPage(browser, instance, false, async (page, counts) => {
     const trace = await page.evaluate(observe, { journey, budget: windowsMs })
     if (trace.samples[0].cookie || trace.samples[0].storage) throw Error('Coverage lost')
@@ -34,6 +38,17 @@ export async function capture(browser: Browser, binding: Store | Variant, journe
 export function checkoutPage<T>(browser: Browser, name: string, inspect: (page: Page) => Promise<T>) {
   const instance = { html: checkoutDocument(name), status: 200, delay: false }
   return containedPage(browser, instance, true, inspect)
+}
+
+// This separate binding cannot be selected by a recorded-store scenario.
+export function shopCheckout<T>(browser: Browser, revision: Case, screen: 'mug' | 'cup',
+    inspect: (page: Page) => Promise<T>) {
+  if (screen !== 'mug' && screen !== 'cup') throw Error('Unknown checkout')
+  return containedPage(browser, shopDocument(revision, screen), true, inspect)
+}
+
+export function shopConsent(browser: Browser, revision: Case, journey: Journey) {
+  return consentTrace(browser, shopDocument(revision, 'panel'), journey)
 }
 
 async function containedPage<T>(browser: Browser, instance: ReturnType<typeof fixture>, checkoutOnly: boolean,

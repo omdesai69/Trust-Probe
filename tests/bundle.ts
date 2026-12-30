@@ -8,9 +8,12 @@ import { chromium, type Page } from 'playwright'
 
 const packaged = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'release'
 const { server } = await import(pathToFileURL(packaged + '/demo.mjs').href)
-server.listen(0, '127.0.0.1')
-await once(server, 'listening')
-const base = 'http://127.0.0.1:' + server.address().port + '/Trust-Probe/'
+const offline = process.argv.includes('--offline')
+if (!offline) {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+}
+const base = 'http://127.0.0.1:' + (offline ? 4173 : server.address().port) + '/Trust-Probe/'
 
 const manifest: string[] = JSON.parse(readFileSync(packaged + '/files.json', 'utf8'))
 const prefix = new URL(base).pathname
@@ -271,7 +274,7 @@ async function expand(page: Page, count: number) {
 }
 
 try {
-  await routes()
+  if (!offline) await routes()
   if (process.argv.includes('--routes-only')) {
     server.close()
     await once(server, 'close')
@@ -285,7 +288,7 @@ try {
       const context = await browser.newContext({
         viewport: { width, height: width === 720 ? 450 : width === 1366 ? 768 : 900 },
         deviceScaleFactor: width === 720 ? 2 : 1,
-        serviceWorkers: 'block',
+        offline, serviceWorkers: 'block',
       })
       const blocked: string[] = []
       context.on('request', req => {
@@ -297,7 +300,11 @@ try {
       }))
       await context.route('**/*', route => {
         const url = route.request().url()
-        if ((url.startsWith(base) && ['', ...manifest].includes(new URL(url).pathname.slice(prefix.length))) || reports.some(report => report.url === url)) return route.continue()
+        if (offline && url.startsWith(base) && route.request().method() === 'GET') {
+          const file = new URL(url).pathname.slice(prefix.length) || 'index.html'
+          if (manifest.includes(file)) return route.fulfill({ path: packaged + '/Trust-Probe/' + file })
+        }
+        if ((!offline && url.startsWith(base) && ['', ...manifest].includes(new URL(url).pathname.slice(prefix.length))) || reports.some(report => report.url === url)) return route.continue()
         blocked.push(new URL(url).protocol)
         return route.abort()
       })
@@ -371,5 +378,5 @@ try {
     await browser.close()
   }
 } finally {
-  server.close()
+  if (!offline) server.close()
 }
