@@ -41,3 +41,7 @@ TP-011R · “Cross-check detection accuracy, privacy, isolation and repeatabili
 ## TP-035
 
 Owner excerpt “TP-035 | TrustProbe Checkout Lab”. The owner asked for the whole batch in one session with isolated controlled checks and the D4 boundary enforced. Authorized synthetic implementation and local review only. See the TP-035 evidence log for verification and omissions.
+
+## TP-036
+
+Owner prompt excerpts “Check a release”, “Respect D4”, “Stop for local owner review”. The owner approved one local implementation and verification session with synthetic examples and local commits. The later “continue” kept that scope. Evidence index records corrections, skip boundaries, checks and package digest.
