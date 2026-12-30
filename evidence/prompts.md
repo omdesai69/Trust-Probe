@@ -45,3 +45,7 @@ Owner excerpt “TP-035 | TrustProbe Checkout Lab”. The owner asked for the wh
 ## TP-036
 
 Owner prompt excerpts “Check a release”, “Respect D4”, “Stop for local owner review”. The owner approved one local implementation and verification session with synthetic examples and local commits. The later “continue” kept that scope. Evidence index records corrections, skip boundaries, checks and package digest.
+
+## TP-037
+
+Owner excerpts “Make TrustProbe usable from a separate developer project.” and “Do not trigger CI.” Owner approved one batch of local changes, synthetic tests, limited workflow preparation, review files and local commits. Publishing and remote operations remain reserved. Reviewed the previous local handoffs and resolved the product versus evidence IDs through Git ancestry. No human usability result or approval beyond the scoped request inferred.
