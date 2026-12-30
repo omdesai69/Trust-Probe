@@ -104,7 +104,7 @@ export function Guide() {
   const [kind, choose] = useState<Rule>('fees')
   const [generation, reset] = useState(0)
   const [manual, edit] = useState(false)
-  const [output, show] = useState<{ run: Run, input?: string }>()
+  const [output, show] = useState<{ run: Run, raw: string, input?: string }>()
   const [error, warn] = useState('')
   const result = useRef<HTMLParagraphElement>(null)
   useLayoutEffect(() => {
@@ -119,7 +119,7 @@ export function Guide() {
     try {
       const input = form ? JSON.stringify(read(kind, form)) : scenarioText(kind, preset)
       const review = analyze(kind, input)
-      show({ run: { review, source: form ? 'Supplied evidence' : 'Generated example' },
+      show({ raw: input, run: { review, source: form ? 'Supplied evidence' : 'Generated example' },
         input: ['no match within scope','suspected issue'].includes(review.result.outcome) ? input : undefined })
     } catch (e) {
       warn(e instanceof InputError ? e.message : 'Recheck receipt fields.')
@@ -152,6 +152,6 @@ export function Guide() {
       <p ref={result} tabIndex={-1} role="status">{error || (output && (manual ? 'Your observations' : 'Synthetic example') + ' · ' + output.run.review.result.outcome)}</p>
       <p>Suspected issues need investigation. No match covers only this rule. Inconclusive means evidence is insufficient. Unsupported setups need a different test.</p>
     </div>
-    {output && <Results run={output.run} editable={output.input}/>}
+    {output && <Results run={output.run} candidate={output.raw} editable={output.input}/>}
   </div>
 }

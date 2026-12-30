@@ -170,3 +170,45 @@ pre { white-space: pre-wrap; font-size: 14px; }
   .lab .eyebrow { font-size: 12px; }
   .shelf .primary { width: 100%; }
 }
+
+.release { max-width: 940px; margin: 36px auto 78px; }
+.release h1 { margin: 8px 0 16px; }
+.release p { margin: 9px 0; max-width: 75ch; }
+.release .eyebrow { text-transform: uppercase; letter-spacing: .1em; }
+.introRelease { padding: clamp(16px, 3vw, 38px); background: #e3efe7; border-radius: 24px; }
+.introRelease .actions { margin-bottom: 0; }
+.release button:disabled { cursor: not-allowed; }
+.release .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.release button { transition: none; }
+.release .examples, .versions { display: grid; gap: 12px; margin: 18px 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.release .examples { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.release .examples button { border-radius: 16px; text-align: left; padding: 16px; }
+.release label { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; }
+.release input[type=checkbox] { flex: none; }
+.release .slot label, .release article label { display: block; }
+.release .slot input { display: block; max-width: 100%; font-size: 15px; margin-top: 12px; }
+.release input::file-selector-button { font: inherit; min-height: 44px; border: 1px solid var(--green); padding: 7px 14px; border-radius: 24px; background: #fff; color: var(--green); cursor: pointer; }
+.release .row { flex-wrap: wrap; justify-content: space-between; margin-top: 8px; font-size: 14px; }
+.slot, .receiptSide, .intake, .decision article { border-radius: 16px; padding: clamp(13px,2vw,24px); background: white; border: 1px solid var(--rule); }
+.receiptSide, .slot { background: #f7f7f2; }
+.receiptSide p + p { padding-top: 7px; border-top: 1px dotted #b4c4b9; font-size: 15px; }
+.decision, .intake { margin-top: 30px; }
+.decision article { margin-block: 12px; }
+.decision .digest { border-left: 4px solid var(--green); background: #edf1eb; padding: 12px 16px 12px 32px; }
+.digest li + li { margin-top: 6px; }
+.decision h2 { max-width: 36ch; scroll-margin-top: 18px; }
+.decision h3 { margin: 0; }
+.decision summary { min-height: 44px; padding: 10px 0; }
+.decision .verdict { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.verdict strong { display: inline-block; border-radius: 10px; background: #deeede; padding: 6px 12px; font-size: 15px; }
+.issue .verdict strong { background: #ffe1d5; }
+.hold .verdict strong { background: #faedbe; }
+.decision .omit { background: transparent; color: var(--quiet); }
+.omit .verdict strong { background: #e7e7df; }
+.decision textarea { margin-bottom: 12px; }
+@media(max-width:720px) {
+  .release { margin-top: 16px; }
+  .release .examples, .versions { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .release .examples button { padding: 10px; }
+  .release .actions button { width: 100%; }
+}

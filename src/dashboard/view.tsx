@@ -376,6 +376,7 @@ export default function App() {
         <pre><code>npm run demo:fix</code></pre>
         <p>The demo exits 0 when all six decisions match, including three expected findings. Individual checks use 0 for no match within scope, 1 for a suspected issue and 2 for gaps or errors. Open only the new report.html path printed by each run and its sibling result.json.</p>
         <a href="./instructions.html">Local run instructions ↗</a>
+        <a className="releaseLink" href="./workspace.html#release">Check a release →</a>
         <a href="./workspace.html#evidence">Analyze a local JSON file without installing anything →</a>
         <h3 tabIndex={-1} id="local-fees">Mandatory fees</h3>
         <p>Compare <code>late.json</code> with <code>upfront.json</code>. When was the handling fee first disclosed? Supply product, cart and review notices, line items and totals in paise. The mug discloses the fee upfront.</p>

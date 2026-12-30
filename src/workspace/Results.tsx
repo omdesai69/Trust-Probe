@@ -1,3 +1,4 @@
+import { Transfer } from './Release'
 import type { Review } from './analysis.ts'
 import { limits, money, project, report, type Run } from './report.ts'
 import { windowsMs } from '../windows.ts'
@@ -78,11 +79,11 @@ function Sheet({ run, heading }: { run: Run, heading: string }) {
   </article>
 }
 
-export function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+export function download(name: string, text: string, extension = 'json') {
+  const url = URL.createObjectURL(new Blob([text], { type: extension === 'html' ? 'text/html;charset=utf-8' : 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = name + '.json'
+  link.download = name + '.' + extension
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -107,7 +108,7 @@ function Replay({ run, settings, paired, input }: { run: Run, settings?: Setting
   </details>
 }
 
-export function Results({ run, before, settings, editable }: { run: Run, before?: Run, settings?: Settings, editable?: string }) {
+export function Results({ run, before, settings, editable, candidate, baseline }: { candidate?: string, baseline?: string, run: Run, before?: Run, settings?: Settings, editable?: string }) {
   const data = report(run, before)
   const { verify, scope } = project(run)
   const json = JSON.stringify(data, null, 2)
@@ -124,6 +125,8 @@ export function Results({ run, before, settings, editable }: { run: Run, before?
       <p>{scope} {limits}</p>
     </div>
     <div className="screen">
+      <Transfer kind={run.review.kind} candidate={candidate ?? editable ?? (settings && scenarioText(run.review.kind,settings))}
+        baseline={before ? baseline : undefined} origin={run.source}/>
       {(editable || (run.source === 'Playground' && settings)) && <Replay input={editable} run={run} settings={settings} paired={!!before}/>}
       {!editable && run.source === 'Supplied evidence' && <p>Imported inputs stay private. Keep your original file or use Download example input for a separate synthetic template.</p>}
       <div className="actions">

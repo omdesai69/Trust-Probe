@@ -48,7 +48,7 @@ function Checks({ trip, before }: { trip: Trip, before?: Trip }) {
           'Two new carts with ₹49 required at review. Leave one untouched. In the other, ' +
           (!trip.optIn ? 'remove wrap in cart.' : 'choose wrap before adding.')}</p>
         {change && !change.ok && <p>{change.text}</p>}
-        <Results run={run} before={change?.ok ? prior : undefined} editable={input}/>
+        <Results run={run} before={change?.ok ? prior : undefined} editable={input} baseline={before && control(before,kind).input}/>
       </details>
     })}
   </>

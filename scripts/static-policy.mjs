@@ -31,7 +31,7 @@ export function approveModule(role, path) {
       'Recorded dashboard cannot import checker code')
   } else {
     assert.equal(role, 'workspace')
-    assert(/^(?:workspace\.html|src\/(?:(?:fee-rule|extra-rule|basket|windows|consent|consent-rule)\.ts|workspace\/(?:(?:main|Controls|Results|Lab|Guide)\.tsx|(?:analysis|scenarios|report)\.ts|styles\.css)))$/.test(path),
+    assert(/^(?:workspace\.html|src\/(?:(?:fee-rule|extra-rule|basket|windows|consent|consent-rule)\.ts|workspace\/(?:(?:main|Controls|Results|Lab|Guide|Release)\.tsx|(?:analysis|scenarios|report|decision)\.ts|styles\.css)))$/.test(path),
       'Unexpected local workspace module')
   }
 }

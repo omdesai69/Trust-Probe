@@ -178,7 +178,7 @@ footer { font-size: 14px; padding: 22px 0; border-top: 1px solid var(--rule); co
   .replayBar { margin-top: 22px; }
 }
 
-.story, #fix a, .exampleLink {
+.story, #fix a, .exampleLink, .releaseLink {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
