@@ -6,12 +6,13 @@ import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Page } from 'playwright'
 
-const { server } = await import(pathToFileURL('release/demo.mjs').href)
+const packaged = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'release'
+const { server } = await import(pathToFileURL(packaged + '/demo.mjs').href)
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const base = 'http://127.0.0.1:' + server.address().port + '/Trust-Probe/'
 
-const manifest: string[] = JSON.parse(readFileSync('release/files.json', 'utf8'))
+const manifest: string[] = JSON.parse(readFileSync(packaged + '/files.json', 'utf8'))
 const prefix = new URL(base).pathname
 
 async function request(path: string) {
@@ -26,7 +27,7 @@ async function routes() {
   for (const file of ['', ...manifest]) {
     const plain = await request(prefix + file)
     assert.equal(plain.status, 200)
-    assert.deepEqual(plain.bytes, readFileSync('release' + prefix + (file || 'index.html')))
+    assert.deepEqual(plain.bytes, readFileSync(packaged + prefix + (file || 'index.html')))
     assert.deepEqual(await request(prefix + file + '?utm_source=chatgpt.com'), plain)
     assert.deepEqual(await request(prefix + file + '?a=1&b=%2F?x'), plain)
   }
@@ -292,7 +293,7 @@ try {
         blocked.push(req.resourceType())
       })
       const reports = ['FairKart', 'ShadyKart'].map(id => ({
-        id, url: pathToFileURL('release/Trust-Probe/' + id + '.html').href,
+        id, url: pathToFileURL(packaged + '/Trust-Probe/' + id + '.html').href,
       }))
       await context.route('**/*', route => {
         const url = route.request().url()

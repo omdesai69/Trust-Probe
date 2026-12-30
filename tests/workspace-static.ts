@@ -10,7 +10,8 @@ import { labels } from '../src/workspace/analysis.ts'
 import { preset, scenarioText } from '../src/workspace/scenarios.ts'
 
 const root = 'http://127.0.0.1:4173/Trust-Probe/'
-const files: string[] = JSON.parse(readFileSync('release/files.json', 'utf8'))
+const packaged = process.argv[2] || 'release'
+const files: string[] = JSON.parse(readFileSync(packaged + '/files.json', 'utf8'))
 const browser = await chromium.launch()
 const issue = 'suspected issue', clean = 'no match within scope', gap = 'inconclusive'
 const widths = [1440, 390, 320, 375, 768, 1024, 1280]
@@ -24,7 +25,7 @@ try {
       const req = route.request()
       const file = req.url() === root ? 'index.html' : req.url().slice(root.length)
       if (req.method() === 'GET' && req.url().startsWith(root) && files.includes(file))
-        return route.fulfill({ path: 'release/Trust-Probe/' + file })
+        return route.fulfill({ path: packaged + '/Trust-Probe/' + file })
       unexpected++
       return route.abort()
     })

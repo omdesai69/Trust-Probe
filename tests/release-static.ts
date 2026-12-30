@@ -67,6 +67,9 @@ try {
       assert.equal(await local.locator('h1').innerText(),data.headline)
       await checkLayout(local)
       assert.equal(await local.locator('article').count(),3)
+      await local.emulateMedia({media:'print'})
+      await checkLayout(local)
+      assert.equal(await local.locator('article:visible').count(),3)
       await local.close()
       return data
     }

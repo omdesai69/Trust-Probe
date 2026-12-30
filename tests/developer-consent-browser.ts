@@ -1,3 +1,4 @@
+import { verifyObserved } from './observed-release.ts'
 import assert from 'node:assert/strict'
 import { isolate, withBrowser } from '../src/host.ts'
 import { journeys, stores } from '../src/scenario.ts'
@@ -19,6 +20,7 @@ await withBrowser(async browser => {
       traces.push(trace)
     }
     const result = checkConsent({ version: 1, support: 'top', traces })
+    verifyObserved('consent', { version: 1, support: 'top', traces }, result.outcome)
     assert('findings' in result)
     assert.deepEqual([result.outcome, result.findings], labels[(store + '-v1') as keyof typeof labels])
     assert.deepEqual(result.controls, { metrics: true, cookie: true, storage: true })

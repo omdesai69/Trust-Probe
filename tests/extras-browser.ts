@@ -1,3 +1,4 @@
+import { verifyObserved } from './observed-release.ts'
 import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { isolate, withBrowser } from '../src/host.ts'
@@ -57,6 +58,7 @@ await withBrowser(async browser => {
         assert.equal(input.replay?.review?.total, checked ? withoutFee : withFee)
         assert.deepEqual(input.replay?.actions, checked ? ['add', 'remove', 'review'] : ['select', 'add', 'review'])
         const result = checkExtras(input)
+        verifyObserved('extras', input, result.outcome)
         assert.equal(result.outcome, expected)
         assert('differences' in result)
         assert.deepEqual(result.differences, { cart: fee, review: fee })

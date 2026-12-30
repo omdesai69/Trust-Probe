@@ -1,3 +1,4 @@
+import { verifyObserved } from './observed-release.ts'
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright'
 import { isolate, withBrowser } from '../src/host.ts'
@@ -115,6 +116,7 @@ await withBrowser(async browser => {
           assert.deepEqual(data, before)
         }
         const result = checkFees(data)
+        verifyObserved('fees', data, result.outcome)
         compare(variant, data, result, base, fee)
         console.log(shop, variant, result.outcome)
       } finally {
