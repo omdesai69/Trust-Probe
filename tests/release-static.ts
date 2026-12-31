@@ -119,6 +119,12 @@ try {
     await click('Check candidate')
     assert.match(await result.innerText(),/Exit 0/)
     await shot('inputs')
+    if (width === 390) {
+      await put(1,'\uFEFF' + sample.after.fees!)
+      await select.last().check()
+      await click('Check candidate')
+      assert.match(await result.innerText(),/Exit 0/)
+    }
     await click('Swap versions')
     assert.equal(await result.count(),0)
     assert(!await select.last().isChecked())

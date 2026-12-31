@@ -46,6 +46,17 @@ test('coverage gaps cannot erase a confirmed signal or make the comparison pass'
   assert.equal(partial.exit,0)
   assert.deepEqual(partial.rows.map(r => r.requested),[true,false,false])
   assert.match(partial.headline,/Limited run/)
+  const fee = JSON.parse(current.after.fees!)
+  fee.views.product.notices = null
+  for (const charged of [true, false]) {
+    if (!charged) {
+      fee.views.review.handling = null
+      fee.views.review.total = fee.views.review.base
+    }
+    const missing = evaluate({before:{},after:{fees:JSON.stringify(fee)}},['fees'],false,false)
+    assert.equal(missing.exit,2)
+    assert.equal(missing.rows[0].after.lines[1], 'First visible: unknown. First charged: ' + (charged ? 'review.' : 'absent.'))
+  }
 })
 
 test('identity, scope, missing, invalid and sanitized output', () => {
@@ -120,6 +131,8 @@ test('CLI exits, artifacts, bad files and path reuse', () => {
     writeFileSync(join(cwd,'before.json'),current.before.fees!)
     writeFileSync(join(cwd,'PRIVATE.json'),Buffer.from([255,254,253]))
     const args = ['--only','fees','--fees','fee.json']
+    writeFileSync(join(cwd,'bom.json'),'\uFEFF' + current.after.fees!)
+    assert.deepEqual(run(0,'--only','fees','--fees','bom.json'),run(0,...args))
     run(0,...args)
     run(2,'--fees','fee.json')
     run(2,...args,'--before-fees','before.json')

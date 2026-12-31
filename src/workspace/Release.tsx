@@ -72,7 +72,7 @@ function Slot({ kind, side, input, stage }: {
       if (file.size <= limit && /\.json$/i.test(file.name)) {
         const bytes = await file.arrayBuffer()
         if (bytes.byteLength === file.size)
-          source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+          source = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
       }
     } catch { /* fixed message below */ }
     if (token !== revision.current) return

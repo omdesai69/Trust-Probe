@@ -24,7 +24,7 @@ function load(path: string, used: Set<string>) {
       const bytes = Buffer.alloc(8193)
       const size = readSync(fd, bytes)
       if (BigInt(size) !== info.size || fstatSync(fd,{bigint:true}).size !== info.size) return ''
-      return new TextDecoder('utf-8',{ fatal:true, ignoreBOM:true }).decode(bytes.subarray(0,size))
+      return new TextDecoder('utf-8',{ fatal:true }).decode(bytes.subarray(0,size))
     } finally { closeSync(fd) }
   } catch { return '' }
 }

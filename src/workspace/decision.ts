@@ -40,7 +40,10 @@ function facts(review: Review): string[] {
   const lines = [summary(review)]
   if (review.kind === 'fees' && 'evidence' in review.result) {
     const r = review.result
-    lines.push('First visible: ' + (r.firstObserved ?? 'absent') + '. First charged: ' + (r.firstCharged ?? 'absent') + '.')
+    const missing = r.evidence.findIndex(v => v.notice === null)
+    const observed = r.evidence.findIndex(v => v.stage === r.firstObserved)
+    const visible = missing >= 0 && (observed < 0 || missing < observed) ? 'unknown' : r.firstObserved ?? 'absent'
+    lines.push('First visible: ' + visible + '. First charged: ' + (r.firstCharged ?? 'absent') + '.')
     for (const v of r.evidence) lines.push(v.stage + ' · ' + money(v.total) + ' total · notice ' +
       (v.notice === null ? 'unknown' : v.notice ? money(v.notice) : 'absent') +
       ' · handling ' + (v.handling === null ? 'absent' : money(v.handling)))
