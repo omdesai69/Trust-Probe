@@ -1,11 +1,36 @@
-# TP-033 local owner review
+# TrustProbe release and review guide
+
+Start with the [runnable release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) and [one-minute walkthrough](../README.md#60-second-walkthrough). Use the [ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip) for the built dashboard and the two recorded reports. Compare the download against the [SHA-256 file](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/SHA256.txt). The label inside START.md dates from review. The release page and external START-HERE.md are current.
+
+## Candidate coverage
+
+Tag `tp-045` identifies [the tested code](https://github.com/omdesai69/Trust-Probe/commit/5f45fbac8cb3ac41e8390339c5ca7ce32600f914). The [validation run](https://github.com/omdesai69/Trust-Probe/actions/runs/52955162398) used `build/tp-043-final-experience`. The [executed job](https://github.com/omdesai69/Trust-Probe/actions/runs/52955162398/job/163954224060) checked out that commit on Ubuntu 24.04. Later documentation changes are outside that run.
+
+| Evidence | What it establishes |
+| --- | --- |
+| D4 and separate shop | The isolation check passed first. Each of regression, current and gap opened and closed six browser contexts. The observed gate exits were 1, 0 and 2. |
+| Product and developer checks | The combined step ran type checks, rule and browser cases, synthetic audits, report checks, build and privacy checks. The redundant Product step was skipped. Each 35-decision matrix had 7 true positives, 17 true negatives, 6 inconclusive and 5 unsupported outcomes. These are fixed fixtures. |
+| Release checks | The job exercised the packaged routes, responsive layouts, downloads and three repeat runs per store. CI uploaded no kit. The distributed ZIP was verified separately by checksum, clean extraction and replay. |
+
+## Before a submission
+
+- Review the actual entry form, deadline, eligibility, required links, AI disclosure, upload limits and terms. A runnable release and a hosted demo are different deliverables. This guide records a release only.
+- Keep personal data, raw observations, private records and any submission files out of the public project. Review [notices](NOTICES.md) and [scope](REQUIREMENTS.md).
+- Use the [first-time trial](MAINTAINERS.md#first-time-trial) with a new reviewer. Automated layout and keyboard checks leave human usability and screen-reader testing open.
+- Check [source verification](MAINTAINERS.md) before making further claims. Saved reports describe synthetic observations. The in-memory simulation and browser collector produce separate evidence.
+
+## Historical checkpoints
+
+The following notes describe earlier plans and incomplete reviews at the time. Use the current guide above for tp-045.
+
+### TP-033 local owner review
 
 - [ ] Review the exact candidate commit, outgoing branch history, private checksums and distribution boundaries. Recheck the remote tip and candidate availability only with separate permission.
 - [ ] Verify the [runnable ZIP](../README.md#extracted-demo) and [source checks](../README.md#run-a-developer-check). Use the [first-use trial](MAINTAINERS.md#first-time-trial). TP-012 video and TP-022 package are historical.
-- [ ] Only after a separate decision, validate the exact candidate once. Check the [command map](#candidate-coverage) against the actual log, including the containment result, all outcomes and repeat timings. A projection replay does not authenticate the local ZIP.
+- [ ] Only after a separate decision, validate the exact candidate once. Check the [command map](#historical-candidate-coverage) against the actual log, including the containment result, all outcomes and repeat timings. A projection replay does not authenticate the local ZIP.
 - [ ] Keep eligibility proof, redaction review, CI, manual accessibility review and first-time timings separate. Review all permission and submission requirements before any distribution. This checkpoint is local.
 
-## Candidate coverage
+#### Historical candidate coverage
 
 The only proposed additional push branch is `build/tp-033-release`. It inherits the strict TP-028 profile. The original read permission, timeout, pinned runtime, containment wrapper, shell diagnostics and frozen labels apply. Each gate needs the prior steps to succeed. No outputs are uploaded.
 
@@ -18,7 +43,7 @@ The only proposed additional push branch is `build/tp-033-release`. It inherits 
 | Duplicate handling | The standalone Product step skips this exact ref. The combined commands include its typecheck, boundaries, store audits, consent and reports plus checkout, build and privacy. Reuse the two scored matrices at release. |
 | Release gates | Package fresh pairs with the established fixture replay, check all ten paths and root, seven dashboard widths and seven workspace widths including six editable download loops (1440 and 390 × three checks), then verify:release (three consecutive runs per store, maximum 60 seconds each) and diff check. The local archive needs both original pinned recordings. |
 
-## TP-012 owner review (historical)
+### TP-012 owner review (historical)
 
 - [x] Owner accepted TP-011R for contained Linux and Windows static reports. TP-012 covers branch work, local packaging and Linux checks.
 - [x] Recorded dashboard and two offline reports prepared locally. Review the [evidence index](../evidence/README.md), [model routing](../evidence/model-routing.csv), [agent instructions](../AGENTS.md), [notices](NOTICES.md) and [requirements](REQUIREMENTS.md).
@@ -28,7 +53,7 @@ The only proposed additional push branch is `build/tp-033-release`. It inherits 
 - [ ] Confirm owner review of final SHA, CI, redactions, notices and recorded labels. Exclude raw captures, personal data, browser state, unreviewed images and ignored reports from public source.
 - [ ] Obtain separate approval for main integration, publication, deployment and submission. Record the approved revision and delivery links.
 
-## Scope of the automated review
+### Scope of the automated review
 
 The recorded local candidate is suitable for reviewing the synthetic comparison. The consent, mandatory price and paid-extra checks each have a scoped negative and a suspected issue in the two samples. Browser accessibility-tree checks cover exposed names and expansion states. They cannot establish what Narrator speaks or how easily a person finds the evidence. Confirm current commit and run together in the branch history. Do not count a preview as a user trial.
 

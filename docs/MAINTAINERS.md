@@ -19,7 +19,7 @@ Run `npm run demo:fix` before installing dependencies. It reads the six saved in
 
 ## Build the dashboard from source
 
-The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. The ignored raw reports are needed only to regenerate snapshots; a clean checkout can build from the digest-verified bundled snapshot.
+The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. A clean checkout can build from the digest-verified bundled snapshot. Regenerating snapshots, reconstructing both reports and comparing their embedded evidence in the bundle test require the matching report inputs.
 
 On Windows PowerShell, with Node 24.22.3 and npm installed:
 
@@ -41,7 +41,7 @@ For production preview use `npm exec --offline -- vite preview --host 127.0.0.1 
 
 After packaging in a **fresh disposable copy**, run `node tests/workspace-static.ts` with the pinned installed Chromium. It fulfills only the package manifest in isolated offline contexts, tests seven widths and never launches a live checkout. Keep generated releases separate. Packaging does not remove older assets from pre-existing release directories. Only the ten manifest files are served.
 
-The proposed [contained release sequence](SUBMISSION.md#candidate-coverage) counts both four-test groups separately, then checks the packaged workspace and actual input downloads after the fresh audits and packaging. Only the exact TP-033 release branch adds these gates. A local rehearsal does not verify Linux.
+The [executed release sequence](SUBMISSION.md#candidate-coverage) on `build/tp-043-final-experience` checked the packaged workspace and input downloads after the fresh audits. Local rehearsal and Linux containment are separate checks.
 
 ## Run both synthetic audits on contained Linux
 
@@ -111,9 +111,11 @@ Run `npm run bundle` for the example check, snapshot guard, static build, report
 
 A fresh audit changes timestamps. Only the established CI fixture replay compares new reports with the recorded projection while allowing timing variation. CI uploads no release files. Replaying a fixture cannot prove which bytes are in a local ZIP.
 
-Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [Codex Evidence Pack](../evidence/README.md), [dependency notices](NOTICES.md) and [owner checklist](SUBMISSION.md).
+Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [historical engineering index](../evidence/README.md), [dependency notices](NOTICES.md) and [owner checklist](SUBMISSION.md).
 
 ### Archive inspection
+
+For tp-045, the ZIP also contains START.md, SHA256.txt, the separate shop and a small source subset for replay. The following allowlist applies to the static site. Keep release/NOTICES.txt with the distributed assets.
 
 Inspect `files.json`, `NOTICES.txt`, `demo.mjs` and the allowlisted site files. Check that the dashboard, guide anchors, two recorded HTML reports and asset requests work offline. Do not include source inputs, raw JSON, reports directories or credentials. Hash the ZIP and verify every file after extraction before owner review.
 

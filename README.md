@@ -1,25 +1,45 @@
 # TrustProbe
 
-**Try a checkout** in the [demo](#see-the-demo) or open **For developers → Check a release → Try an example update**. A flags paid wrap and measurement after rejection. Choose **Compare my test results** to replace the examples.
+**Why did a ₹500 teapot cost ₹574 at checkout?** TrustProbe shows when a required fee first appeared and whether the shop selected a paid extra for you. Replay the same purchase to see which change actually saves money.
 
-**In-memory simulation** · Run the separate [shop](examples/shop/README.md) with Node 24.22.3. No install or browser needed. Start in the folder that contains this README. The staging script creates a fresh working copy and prints its shop path.
+**[Download the runnable ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip)** · [60-second walkthrough](#60-second-walkthrough) · [Release and checksums](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) · [Developer quick start](#developer-quick-start)
 
-**Source checkout · PowerShell**
+Extract the whole ZIP. With Node 24.22.3, run `node release/demo.mjs` from the extracted folder and open the printed address with its final slash. No install needed. Stop with Ctrl+C. For [offline reading](#extracted-demo), open either recorded HTML report without Node.
 
-```powershell
-$shop = node scripts/stage-shop.ts
-if ($LASTEXITCODE -eq 0) { Set-Location -LiteralPath $shop }
-```
+## 60-second walkthrough
 
-**Source checkout · Bash**
+1. **0–15 seconds** · Choose **Try a checkout**, leave gift wrap selected, then **Add to cart** → **Review bill** → **Why did the price change?** The teapot costs ₹500, wrap ₹25 and handling ₹49. Total **₹574**.
+2. **15–30 seconds** · Select **Show handling upfront** and **Make gift wrap opt-in**. Choose **Replay checkout** and repeat the same steps without touching wrap. The bill is **₹549**. Earlier disclosure changes the price by **₹0**. Only leaving wrap off saves ₹25.
+3. **30–45 seconds** · Choose **Compare both checks**. Check that each pair uses the same teapot and amounts. Confirm that in the checkbox, then choose **Check candidate**. Both checks resolve within scope. Consent stays **Not requested**.
+4. **45–60 seconds** · Open **Reproduce both checks locally**. Download the Before and After files for fees and extras. Use **Download HTML report** for a readable record.
 
-```bash
-shop=$(node scripts/stage-shop.ts) && cd -- "$shop"
-```
+To isolate each change, replay with only the earlier notice and the bill stays ₹574. With opt-in enabled, deliberately choosing wrap brings the bill back to ₹574 too. The comparison uses separate generated controls for each rule. Your personal selections illustrate the bill.
 
-**Extracted review ZIP** · From the extracted root use `Set-Location ./shop` in PowerShell or `cd ./shop` in Bash. Keep the sibling Trust-Probe folder beside shop. The GitHub source archive uses the source instructions.
+This checkout never tests consent. Open **Try it yourself** on the dashboard and choose **Consent** to compare measurement after rejection with a corrected example.
 
-**Inside shop** run each line separately in either shell. Stop after a staging error. The source template under examples/shop needs the sibling layout.
+![Synthetic checkout replay showing ₹574 falling to ₹549 when the shopper leaves optional wrap off](docs/checkout-replay.png)
+
+## Developer quick start
+
+TrustProbe works with fictional shops and sanitized evidence from synthetic tests you own or have permission to run. It stops before orders or payment. It cannot scan an arbitrary URL or decide whether a practice is legal.
+
+| To reproduce a result | Where to start |
+| --- | --- |
+| Interactive demo | Use the ZIP above. The dashboard shows recordings. The Playground runs editable examples in your browser. |
+| Exact checkout comparison | Save `before-fees.json`, `before-extras.json`, `after-fees.json` and `after-extras.json` together in the extracted `Trust-Probe` folder or source root. After checking the pairs, run the displayed command there. |
+| Three-rule example | From either of those folders, run `node scripts/check-release.ts --example B --report`. Try A for findings and C for a gap. See [Check a release](#check-a-release). |
+| New browser observations | Use the [contained Linux collector](#contained-shop) from source after the D4 isolation check passes. The ZIP supports replay and simulation. |
+
+For the developer gates, **0** means no match within the requested scope, **1** means a suspected issue and **2** means the evidence or check needs attention. Inspect the individual outcomes even when the process returns 2. A full browser audit uses a separate completion status.
+
+### Run the in-memory shop
+
+This [simulation](examples/shop/README.md) needs only Node 24.22.3. Keep the `shop` and `Trust-Probe` folders together.
+
+- **Extracted ZIP** · Enter `shop` from the extracted root.
+- **Source checkout** · From the root run `node scripts/stage-shop.ts`. Enter the fresh shop directory it prints. Stop if staging fails.
+
+Run each line separately.
 
 ```sh
 node gate.ts regression
@@ -27,13 +47,11 @@ node gate.ts
 node gate.ts gap
 ```
 
-Open the new report printed each time. Regression gives **1** for late packing, a preselected ribbon and measurement after Decline. Current defaults give **0** within scope. Gap gives **2** because Allow lacks its measurement request. Any execution error blocks clearance. Check `$LASTEXITCODE` in PowerShell or `echo $?` in Bash immediately after each command.
+Open the new report printed each time. Regression flags late packing, a preselected ribbon and measurement after Decline (1). The default settings resolve those three within scope (0). Gap omits the Allow measurement request (2). Check `$LASTEXITCODE` in PowerShell or `echo $?` in Bash immediately. Any unexpected process failure blocks clearance.
 
-**Contained browser** · From the source root only, run `node scripts/shop-browser.ts regression` on the approved Linux x64 D4 profile after the [pinned setup](#contained-shop). It requires a fresh browser run. The offline kit supports the simulation.
+## Recorded shops and other examples
 
-TrustProbe helps shoppers and developers spot late fees, unwanted paid extras and measurement around consent choices. Explore two fictional shops, change a checkout or check your own authorized synthetic evidence. Checks run locally. No uploads, live URL scans or legal verdicts.
-
-**[Open the demo](#see-the-demo)** · [Use your own evidence](#check-your-own-evidence) · [Run the CLI](#run-a-developer-check) · [Verify a build](docs/MAINTAINERS.md)
+[Build from source](#see-the-demo) · [Supply evidence](#check-your-own-evidence) · [Run individual checks](#run-a-developer-check) · [Review verification](docs/SUBMISSION.md)
 
 | In the dashboard | What you can do |
 | --- | --- |
@@ -77,7 +95,7 @@ Expect exit **1** for A, **0** for B and **2** for C. The process writes one JSO
 
 For a walkthrough only, run `node examples/release.ts` to collect a new baseline and candidate from three local simulations. The [adapter](examples/release.ts) changes notice placement in the pottery example and reads its three rendered receipts. A separate application changes whether an option starts selected and records both fresh paths. The panel example changes measurement emission after rejection. The command writes six synthetic inputs to a fresh local directory and runs the release checker. Expect exit 0. The replay command printed to stderr reads those files again. `--example` generates Playground observations directly.
 
-In a test you own or have permission to run, capture again after each change. Map the visible lines, inspected notice regions and independent totals for [fees](docs/fees.md). Capture the initial state, actions and both totals in fresh untouched and changed journeys for [extras](docs/extras.md). Map fresh idle, Accept and Reject paths with confirmed choices, request **starts**, presence samples, observed gaps and working controls for [consent](docs/consent.md). Use the same fixture and mapping for each pair. Never fill gaps from expected behavior. Keep raw captures private. Only sanitized synthetic observations belong here. Stop before submission.
+In a test you own or have permission to run, capture again after each change. Map the visible lines, inspected notice regions and independent totals for [fees](docs/fees.md). Capture the initial state, actions and both totals in fresh untouched and changed journeys for [extras](docs/extras.md). Map fresh idle, Accept and Reject paths with confirmed choices, request **starts**, presence samples, observed gaps and working controls for [consent](docs/consent.md). Use the same fixture and mapping for each pair. Never fill gaps from expected behavior. Keep raw captures private. Only sanitized synthetic observations belong here. Stop before placing an order. The command below assumes you saved the six matching files in `baseline` and `candidate` under the source root.
 
 ```powershell
 npm run --silent check:release -- --fees candidate/fees.json --extras candidate/extras.json --consent candidate/consent.json --before-fees baseline/fees.json --before-extras baseline/extras.json --before-consent baseline/consent.json --confirm --report
@@ -95,22 +113,15 @@ npm run --silent check:release -- --fees candidate/fees.json --extras candidate/
 
 **Developer path.** Open **Check your own evidence** → **Check my test checkout without JSON**. Choose a rule and **Enter my observations**. Copy totals from authorized synthetic receipts. Open **Turn this into a test** on a complete result for the editable input and source command. **Download result JSON** saves the sanitized report.
 
-**Current source.** Start beside `package.json` with Node 24.22.3 and npm 11.19.1. Use PowerShell or Bash. Installation needs downloads or cache.
+**Current source.** The Vite preview builds the dashboard and workspace. Use the runnable ZIP for both standalone recorded reports. Start beside `package.json` with Node 24.22.3 and npm 11.19.1. Use PowerShell or Bash. Installation needs downloads or cache.
 
 ```sh
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Open [the local dashboard](http://127.0.0.1:4173/Trust-Probe/) with the trailing slash. Stop with Ctrl+C. For source editing, `npm run dev` normally uses `http://127.0.0.1:5173/Trust-Probe/`. Use the built preview for evidence checks.
-
-### 60-second walkthrough
-
-1. **0–10 s** · Compare **Review**, choose **Remove protection**, then **Restore original**. **Show me what happened** opens the recorded evidence.
-2. **10–30 s** · Choose **Try it yourself**. Save the late fee as Before. Change **First disclosed** to Product, **Run check**, then **Compare**. Both reviews cost ₹549.
-3. **30–45 s** · Choose **Paid extra** and **Try a corrected version**. Gift wrap costs ₹25 once, while required postage stays. Under **Consent**, turn off rejection confirmation and rerun. Inspect the gap.
-4. **45–60 s** · Open **Check your own evidence**, **Load example** and **Run analysis**. Download result JSON or choose **Print / Save as PDF**. The browser controls printing and saving.
+Open `http://127.0.0.1:4173/Trust-Probe/` with the trailing slash. Stop with Ctrl+C. For source editing, `npm run dev` normally uses `http://127.0.0.1:5173/Trust-Probe/`. Use the built preview for evidence checks.
 
 The recorded ShadyKart request starts at 1,142 ms on the document clock. The recording cannot tell us the delay after confirmation. The saved **Try a fix** path still offers **Gift wrap**, **Show the fix** and **Reset**. Only the new workspace runs editable scenarios.
 
@@ -132,7 +143,7 @@ To compare captures, save a complete run as Before and analyze the second file i
 
 ## Extracted demo
 
-Extract the ZIP. Open `release/Trust-Probe/FairKart.html` or `release/Trust-Probe/ShadyKart.html` offline. No install needed. For the dashboard, enter `release` beside `demo.mjs`, `files.json` and `NOTICES.txt`. Run `node demo.mjs` with Node 24.22.3. Visit `http://127.0.0.1:4173/Trust-Probe/` with its trailing slash. GitHub source archives omit the built demo.
+Use the runnable ZIP from [tp-045](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045). Its START.md label describes the earlier private review. Follow the [published guide](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/START-HERE.md) for this release. Extract all files together. Open `release/Trust-Probe/FairKart.html` or `release/Trust-Probe/ShadyKart.html` offline. No install needed. For the dashboard, enter `release` beside `demo.mjs`, `files.json` and `NOTICES.txt`. Run `node demo.mjs` with Node 24.22.3. Visit `http://127.0.0.1:4173/Trust-Probe/` with its trailing slash. GitHub source archives omit the built demo.
 
 [Historical tp-022b release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-022b) predates **Try a fix**.
 

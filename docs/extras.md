@@ -118,7 +118,7 @@ assert.equal(result.outcome, 'no match within scope', result.next)
 // For an in-memory assertion instead: const result = checkExtras(input)
 ```
 
-See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](MAINTAINERS.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. TP-028 Linux validation is pending.
+See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](MAINTAINERS.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. See [tp-045 verification](SUBMISSION.md#candidate-coverage) for the current release.
 
 ## What to supply
 
