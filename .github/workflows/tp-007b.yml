@@ -1,7 +1,7 @@
 name: TP-007B
 on:
   push:
-    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras', 'validation/tp-020-consent', 'build/tp-022-release', 'build/tp-028-release', 'build/tp-033-release', 'build/tp-037-developer-integration', 'build/tp-040-shop-browser']
+    branches: [tp-007b-containment, 'build/tp-007-008', 'build/tp-009', 'build/tp-010', 'build/tp-011', 'build/tp-011-release', 'build/tp-012', 'validation/tp-017-fees', 'validation/tp-019-paid-extras', 'validation/tp-020-consent', 'build/tp-022-release', 'build/tp-028-release', 'build/tp-033-release', 'build/tp-037-developer-integration', 'build/tp-040-shop-browser', 'build/tp-043-final-experience']
 permissions:
   contents: read
 jobs:
@@ -33,7 +33,7 @@ jobs:
           '
 
       - name: Require independent shop browser evidence
-        if: success() && github.ref == 'refs/heads/build/tp-040-shop-browser'
+        if: success() && (github.ref == 'refs/heads/build/tp-040-shop-browser' || github.ref == 'refs/heads/build/tp-043-final-experience')
         shell: bash
         run: |
           set -euo pipefail
@@ -45,12 +45,12 @@ jobs:
           printf '%s\n' "$actual"
 
       - name: Validate paired paid extras
-        if: success() && (github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release' || github.ref == 'refs/heads/build/tp-033-release' || github.ref == 'refs/heads/build/tp-037-developer-integration' || github.ref == 'refs/heads/build/tp-040-shop-browser')
+        if: success() && (github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release' || github.ref == 'refs/heads/build/tp-033-release' || github.ref == 'refs/heads/build/tp-037-developer-integration' || github.ref == 'refs/heads/build/tp-040-shop-browser' || github.ref == 'refs/heads/build/tp-043-final-experience')
         shell: bash
         run: |
           set -euo pipefail
           # Consent validation checks the offline matrix once with the other counted suites.
-          if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser ]]; then npm run test:extras; fi
+          if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser && "$GITHUB_REF" != refs/heads/build/tp-043-final-experience ]]; then npm run test:extras; fi
           # Layout, action, outcome, cart delta, review delta, attribution (paise).
           expected='print default suspected issue 2500 2500 2500
           print opt-in no match within scope 2500 2500 0
@@ -64,7 +64,7 @@ jobs:
           printf '%s\n' "$actual"
 
       - name: Validate developer fees and Linux regressions
-        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release' || github.ref == 'refs/heads/build/tp-033-release' || github.ref == 'refs/heads/build/tp-037-developer-integration' || github.ref == 'refs/heads/build/tp-040-shop-browser')
+        if: success() && (github.ref == 'refs/heads/validation/tp-017-fees' || github.ref == 'refs/heads/validation/tp-019-paid-extras' || github.ref == 'refs/heads/validation/tp-020-consent' || github.ref == 'refs/heads/build/tp-022-release' || github.ref == 'refs/heads/build/tp-028-release' || github.ref == 'refs/heads/build/tp-033-release' || github.ref == 'refs/heads/build/tp-037-developer-integration' || github.ref == 'refs/heads/build/tp-040-shop-browser' || github.ref == 'refs/heads/build/tp-043-final-experience')
         shell: bash
         run: |
           set -euo pipefail
@@ -73,7 +73,7 @@ jobs:
           suite() {
             local count=$1 log cases
             shift
-            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser && "$GITHUB_REF" != refs/heads/build/tp-043-final-experience ]]; then
               "$@"
               return
             fi
@@ -85,7 +85,7 @@ jobs:
               /^ℹ (fail|cancelled|skipped|todo) / && $3 != 0 { exit 1 }
               END { if (passed != n || summary["tests"] != 1 || summary["pass"] != 1) exit 1 }
             ' <<< "$log"
-            if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+            if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
               # A partial summary cannot establish that nothing was skipped.
               awk '/^ℹ (fail|cancelled|skipped|todo) / { if ($3 != "0" || seen[$2]++) exit 1 }
                    END { if (length(seen) != 4) exit 1 }' <<< "$log"
@@ -112,17 +112,17 @@ jobs:
           # TP-026 added one fee test and four developer consent tests.
           fee_tests=6
           consent_tests=12
-          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
             fee_tests=7
             consent_tests=16
           fi
           suite "$fee_tests" npm run test:fees
           suite 3 node tests/developer.ts
           suite 4 node tests/fee-report.ts
-          if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
             suite 4 node --test tests/workspace.ts
             suite 4 node --test tests/replay.ts
-            if [[ "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+            if [[ "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
               suite 6 node --test tests/release-check.ts
               suite 2 node --test tests/shop.ts
               node tests/release-example.ts
@@ -156,7 +156,7 @@ jobs:
             echo "Fee browser run $pass/3 passed all 18 cases"
           done
 
-          if [[ "$GITHUB_REF" == refs/heads/validation/tp-020-consent || "$GITHUB_REF" == refs/heads/build/tp-022-release || "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/validation/tp-020-consent || "$GITHUB_REF" == refs/heads/build/tp-022-release || "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
             suite 5 npm run test:extras
             suite "$consent_tests" npm run test:developer-consent
             expected='FairKart idle,accept,reject no match within scope none metrics+cookie+storage gaps=0
@@ -170,7 +170,7 @@ jobs:
           matrix() {
             local mode=$1 log
             shift
-            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/validation/tp-020-consent && "$GITHUB_REF" != refs/heads/build/tp-022-release && "$GITHUB_REF" != refs/heads/build/tp-028-release && "$GITHUB_REF" != refs/heads/build/tp-033-release && "$GITHUB_REF" != refs/heads/build/tp-037-developer-integration && "$GITHUB_REF" != refs/heads/build/tp-040-shop-browser && "$GITHUB_REF" != refs/heads/build/tp-043-final-experience ]]; then
               "$@"
               return
             fi
@@ -201,7 +201,7 @@ jobs:
           test ! -e reports
           npm run audit -- scenarios/FairKart.json
           npm run audit -- scenarios/ShadyKart.json
-          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-028-release || "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
             # test:reports runs the three fix-pair tests, report replay and dashboard assertions.
             suite 3 npm run test:reports
           else
@@ -209,7 +209,7 @@ jobs:
           fi
           # The build verifies demo:fix and the recorded snapshot before Vite.
           npm run build
-          if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/build/tp-033-release || "$GITHUB_REF" == refs/heads/build/tp-037-developer-integration || "$GITHUB_REF" == refs/heads/build/tp-040-shop-browser || "$GITHUB_REF" == refs/heads/build/tp-043-final-experience ]]; then
             privacy=$(npm run test:privacy)
             printf '%s\n' "$privacy"
             grep -Fxq 'Privacy and static asset checks passed for 8 built files' <<< "$privacy"
@@ -220,7 +220,7 @@ jobs:
 
       # The candidate already ran every Product command above with stricter output validation.
       - name: Product checks
-        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release' && github.ref_name != 'build/tp-028-release' && github.ref_name != 'build/tp-033-release' && github.ref_name != 'build/tp-037-developer-integration' && github.ref_name != 'build/tp-040-shop-browser'
+        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release' && github.ref_name != 'build/tp-028-release' && github.ref_name != 'build/tp-033-release' && github.ref_name != 'build/tp-037-developer-integration' && github.ref_name != 'build/tp-040-shop-browser' && github.ref_name != 'build/tp-043-final-experience')
         run: |
           npm run typecheck
           npm run test:boundaries
@@ -232,11 +232,11 @@ jobs:
           if [ "$GITHUB_REF_NAME" = build/tp-010 ] || [ "$GITHUB_REF_NAME" = build/tp-011 ] || [ "$GITHUB_REF_NAME" = build/tp-011-release ] || [ "$GITHUB_REF_NAME" = build/tp-012 ]; then npm run build && npm run test:privacy; fi
 
       - name: Release gates
-        if: github.ref_name == 'build/tp-011-release' || github.ref_name == 'build/tp-012' || github.ref_name == 'build/tp-022-release' || github.ref_name == 'build/tp-028-release' || github.ref_name == 'build/tp-033-release' || github.ref_name == 'build/tp-037-developer-integration' || github.ref_name == 'build/tp-040-shop-browser'
+        if: github.ref_name == 'build/tp-011-release' || github.ref_name == 'build/tp-012' || github.ref_name == 'build/tp-022-release' || github.ref_name == 'build/tp-028-release' || github.ref_name == 'build/tp-033-release' || github.ref_name == 'build/tp-037-developer-integration' || github.ref_name == 'build/tp-040-shop-browser' || github.ref_name == 'build/tp-043-final-experience'
         run: |
-          if [ "$GITHUB_REF_NAME" = build/tp-012 ] || [ "$GITHUB_REF_NAME" = build/tp-022-release ] || [ "$GITHUB_REF_NAME" = build/tp-028-release ] || [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ]; then
+          if [ "$GITHUB_REF_NAME" = build/tp-012 ] || [ "$GITHUB_REF_NAME" = build/tp-022-release ] || [ "$GITHUB_REF_NAME" = build/tp-028-release ] || [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ] || [ "$GITHUB_REF_NAME" = build/tp-043-final-experience ]; then
             node scripts/bundle.mjs --fixture-replay
-            if [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ]; then
+            if [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ] || [ "$GITHUB_REF_NAME" = build/tp-043-final-experience ]; then
               set -euo pipefail
               capture() {
                 log=$("$@")
@@ -252,7 +252,7 @@ jobs:
                 for kind in fees extras consent; do echo "Editable replay $width $kind 1 0 1 2"; done
               done)
               [[ $(grep '^Editable replay ' <<< "$log") == "$expected" ]]
-              if [[ "$GITHUB_REF_NAME" == build/tp-037-developer-integration || "$GITHUB_REF_NAME" == build/tp-040-shop-browser ]]; then
+              if [[ "$GITHUB_REF_NAME" == build/tp-037-developer-integration || "$GITHUB_REF_NAME" == build/tp-040-shop-browser || "$GITHUB_REF_NAME" == build/tp-043-final-experience ]]; then
                 scratch=$(mktemp -d)
                 tar -cf "$scratch/demo.tar" release
                 tar -xf "$scratch/demo.tar" -C "$scratch"
@@ -260,8 +260,10 @@ jobs:
                 grep -Fxq 'Exact path and query checks passed for 10 files and the dashboard root' <<< "$log"
                 capture node tests/workspace-static.ts "$scratch/release"
                 [[ $(awk '/^[0-9]+ passed$/ {print $1}' <<< "$log" | paste -sd, -) == 1440,390,320,375,768,1024,1280 ]]
+                lab_widths=320,390,768,1440
+                if [[ "$GITHUB_REF_NAME" == build/tp-043-final-experience ]]; then lab_widths=320,360,390,768,1024,1280,1440; fi
                 capture node tests/lab-static.ts "$scratch/release"
-                [[ $(awk '/^[0-9]+ passed$/ {print $1}' <<< "$log" | paste -sd, -) == 320,390,768,1440 ]]
+                [[ $(awk '/^[0-9]+ passed$/ {print $1}' <<< "$log" | paste -sd, -) == "$lab_widths" ]]
                 capture node tests/release-static.ts "$scratch/release"
                 [[ $(awk '/^[0-9]+ release passed$/ {print $1}' <<< "$log" | paste -sd, -) == 320,390,768,1440 ]]
               fi
@@ -270,11 +272,11 @@ jobs:
             fi
           fi
           # TP-022, TP-028 and TP-033 run both scored matrices and all Product checks in the strict combined step.
-          if [ "$GITHUB_REF_NAME" != build/tp-022-release ] && [ "$GITHUB_REF_NAME" != build/tp-028-release ] && [ "$GITHUB_REF_NAME" != build/tp-033-release ] && [ "$GITHUB_REF_NAME" != build/tp-037-developer-integration ] && [ "$GITHUB_REF_NAME" != build/tp-040-shop-browser ]; then
+          if [ "$GITHUB_REF_NAME" != build/tp-022-release ] && [ "$GITHUB_REF_NAME" != build/tp-028-release ] && [ "$GITHUB_REF_NAME" != build/tp-033-release ] && [ "$GITHUB_REF_NAME" != build/tp-037-developer-integration ] && [ "$GITHUB_REF_NAME" != build/tp-040-shop-browser ] && [ "$GITHUB_REF_NAME" != build/tp-043-final-experience ]; then
             npm test
             npm run test:browser
           fi
-          if [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ]; then
+          if [ "$GITHUB_REF_NAME" = build/tp-033-release ] || [ "$GITHUB_REF_NAME" = build/tp-037-developer-integration ] || [ "$GITHUB_REF_NAME" = build/tp-040-shop-browser ] || [ "$GITHUB_REF_NAME" = build/tp-043-final-experience ]; then
             capture npm run verify:release
             [[ $(awk '/ three matching reports, CLI and offline files passed seed checks$/ {print $1}' <<< "$log" | paste -sd, -) == FairKart,ShadyKart ]]
             [[ $(awk '/^(FairKart|ShadyKart) [123] [0-9.]+ ms$/ {print $1 $2}' <<< "$log" | paste -sd, -) == FairKart1,FairKart2,FairKart3,ShadyKart1,ShadyKart2,ShadyKart3 ]]

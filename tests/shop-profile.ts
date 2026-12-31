@@ -28,13 +28,15 @@ const { yaml } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle
 const file = '.github/workflows/tp-007b.yml'
 const plan = yaml.parse(readFileSync(file,'utf8'))
 const steps: { name: string, if?: string, run?: string }[] = plan.jobs.containment.steps
-const branch = 'build/tp-040-shop-browser'
+const branch = 'build/tp-043-final-experience'
 const prior = plan.on.push.branches.at(-2)
 assert.equal(plan.on.push.branches.at(-1),branch)
+assert.equal(prior,'build/tp-040-shop-browser')
+assert.equal(plan.on.push.branches.filter((name:string) => name.includes('043')).length,1)
 assert.equal(plan.on.push.branches.filter((name:string) => name.includes('040')).length,1)
 const step = steps.find(s => s.run?.includes('node tests/shop-browser.ts'))!
 assert.equal(steps.indexOf(step),steps.findIndex(s => s.name?.startsWith('D4 '))+1)
-assert.equal(step.if,"success() && github.ref == 'refs/heads/" + branch + "'")
+assert.equal(step.if,"success() && (github.ref == 'refs/heads/" + prior + "' || github.ref == 'refs/heads/" + branch + "')")
 function selected(name: string) {
   return steps.filter(s => !s.if || s.if.replaceAll('success()', 'true')
     .replaceAll("startsWith(github.ref, 'refs/heads/build/')",String(name.startsWith('build/')))
@@ -46,12 +48,13 @@ function selected(name: string) {
       return (match[3] === (match[1] ? name : 'refs/heads/' + name)) === (match[2] === '==')
     })))
 }
-assert.deepEqual(selected(branch).filter(s=>s!==step),selected(prior))
+assert.deepEqual(selected(branch),selected(prior))
+assert.deepEqual(selected(prior).filter(s=>s!==step),selected(plan.on.push.branches.at(-3)))
 assert(selected(branch).some(s=>s.run?.includes('suite 6 node --test tests/release-check.ts')))
 assert(selected(branch).some(s=>s.run?.includes('verify:release')))
 assert(selected(branch).some(s=>s.run?.includes('tests/release-static.ts')))
 assert.equal(selected(branch).filter(s=>s===step).length,1)
-for (const name of plan.on.push.branches.slice(0,-1)) assert(!selected(name).includes(step))
+for (const name of plan.on.push.branches.slice(0,-2)) assert(!selected(name).includes(step))
 assert(!selected(branch+'-other').includes(step))
 assert(!plan.on.push.branches.includes('main'))
 assert.deepEqual(plan.permissions,{contents:'read'})
