@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { analyze } from './analysis.ts'
 import { money, compare } from './report.ts'
 import { preset, scenarioText } from './scenarios.ts'
+import { CheckoutTransfer } from './Release'
 import { Results } from './Results'
 
 const wrapPrice = 2500
@@ -35,12 +36,16 @@ function control(trip: Trip, kind: 'fees' | 'extras') {
   return { input, run: { source: 'Generated example' as const, review: analyze(kind, input) } }
 }
 
-function Checks({ trip, before }: { trip: Trip, before?: Trip }) {
+function controls(trip: Trip) {
+  return { fees: control(trip, 'fees'), extras: control(trip, 'extras') }
+}
+type Controls = ReturnType<typeof controls>
+
+function Checks({ trip, current, original }: { trip: Trip, current: Controls, original?: Controls }) {
   return <>
-    <p>These fresh synthetic checks use this shop’s starting settings. Your clicks only affect your bill. Open a check for its receipts, report and test input.</p>
     {(['fees','extras'] as const).map(kind => {
-      const { input, run } = control(trip, kind)
-      const prior = before && control(before, kind).run
+      const { input, run } = current[kind]
+      const prior = original?.[kind].run
       const change = prior && compare(prior, run)
       return <details key={kind}>
         <summary>{kind === 'fees' ? 'Handling alone' : 'Gift wrap pair'} · {prior && prior.review.result.outcome + ' → '}{run.review.result.outcome}</summary>
@@ -48,7 +53,7 @@ function Checks({ trip, before }: { trip: Trip, before?: Trip }) {
           'Two new carts with ₹49 required at review. Leave one untouched. In the other, ' +
           (!trip.optIn ? 'remove wrap in cart.' : 'choose wrap before adding.')}</p>
         {change && !change.ok && <p>{change.text}</p>}
-        <Results run={run} before={change?.ok ? prior : undefined} editable={input} baseline={before && control(before,kind).input}/>
+        <Results run={run} before={change?.ok ? prior : undefined} editable={input} baseline={original?.[kind].input}/>
       </details>
     })}
   </>
@@ -71,7 +76,7 @@ function Explanation({ trip }: { trip: Trip }) {
       <p>{row.notice ? 'Handling disclosed at ' + money(row.notice) : 'No handling notice'}</p>
     </details>)}
     <p className="sum">{money(product.total)} + {money(cart.wrap)} + {money(review.handling)} = {money(review.total)}</p>
-    <p>{cart.wrap ? trip.actions.length ? 'You chose wrap. It adds ₹25 once in cart.' :
+    <p>{cart.wrap ? trip.actions.length ? 'You selected wrap. It adds ₹25 once in cart.' :
       'Wrap added ₹25 in cart without a click.' : 'Wrap adds nothing to this bill.'}</p>
   </>
 }
@@ -83,6 +88,8 @@ export function Lab() {
   const [end, finish] = useState(false)
   const step = trip.history.length
   const row = receipt(trip, step)
+  const current = end && controls(trip)
+  const originalChecks = end && before ? controls(before) : undefined
   const title = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => {
     title.current?.focus({ preventScroll: true })
@@ -105,6 +112,7 @@ export function Lab() {
         <button onClick={restart}>Start over</button></div>
       <h1 ref={title} tabIndex={-1}>{end ? 'Simulation complete' : row.stage}</h1>
       {!end && <>
+        {step === 0 && <p>Follow the ₹500 teapot to review. Watch for a paid extra and a required fee. You can change the shop’s defaults afterwards.</p>}
         <p>{stages.map((stage,i) => <span key={stage} aria-current={step === i ? 'step' : undefined}>{i > 0 && '  /  '}{stage}</span>)}</p>
         <div className="shelf">
           <div className="pot" aria-hidden="true">🫖</div>
@@ -128,10 +136,11 @@ export function Lab() {
       {end && <>
         <Explanation trip={trip}/>
         {before && <section className="sheet">
-          <h2>Original {money(receipt(before,2).total)} → Replay {money(row.total)}</h2>
-          <p>Handling stays ₹49. First shown at review → {trip.upfront ? 'product' : 'review'}.</p>
+          <h2>Original {money(receipt(before,2).total)} → <span>Replay {money(row.total)}</span></h2>
+          <p>Handling still costs ₹49. {trip.upfront ? 'You saw it on the product page instead of at review.' : 'It still appears only at review.'}</p>
           <p>Gift wrap on the bill · {money(receipt(before,2).wrap)} → {money(row.wrap)}.</p>
           <p>Wrap starts selected → {trip.optIn ? 'off' : 'selected'}. You pay for it only if it stays in the cart.</p>
+          {current && originalChecks && <CheckoutTransfer current={current} prior={originalChecks}/>}
           <details><summary>Original receipt and choices</summary><Explanation trip={before}/></details>
         </section>}
         <h2>Fix and replay</h2>
@@ -147,11 +156,13 @@ export function Lab() {
           }}>Replay checkout</button>
           <button onClick={() => finish(false)}>Back</button>
         </div>
-        <h2>Separate rule checks</h2>
-        <p>A suspected issue needs review. No match covers only this check. Inconclusive means evidence is insufficient. Unsupported means the setup falls outside the rule.</p>
+        <h2>Evidence for each rule</h2>
+        <p>These independent synthetic tests use the completed checkout settings. Your choices affect only your receipt. Consent is outside this demo.</p>
+        {current && !before && <CheckoutTransfer current={current}/>}
+        <p>Open either check for evidence and a single test. A suspected issue needs review. No match covers only this check. Inconclusive means evidence is insufficient. Unsupported means the setup falls outside the rule.</p>
       </>}
     </div>
-    {end && <><Checks trip={trip} before={before}/>{before && <details><summary>Original checks</summary><Checks trip={before}/></details>}</>}
+    {current && <><Checks trip={trip} current={current} original={originalChecks}/>{before && originalChecks && <details><summary>Original checks</summary><Checks trip={before} current={originalChecks}/></details>}</>}
     <p className="screen"><a href="#guide">Check my test checkout →</a></p>
   </div>
 }

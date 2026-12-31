@@ -10,6 +10,40 @@ function blank(): Draft {
 
 // The hash contains only a route. Consume the transfer exactly once.
 let transfer: Draft | undefined
+const checkoutOrigin = 'Checkout Lab · Generated controls'
+type Controls = Record<'fees' | 'extras', { input: string }>
+function checkoutInputs(controls: Controls) {
+  return { fees: controls.fees.input, extras: controls.extras.input }
+}
+
+export function CheckoutTransfer({ current, prior }: { current: Controls, prior?: Controls }) {
+  return <button className="primary" onClick={() => {
+    transfer = { selected: ['fees', 'extras'], paired: !!prior, origin: checkoutOrigin,
+      inputs: { before: prior ? checkoutInputs(prior) : {}, after: checkoutInputs(current) } }
+    location.hash = 'release'
+  }}>{prior ? 'Compare both checks' : 'Check both defaults'}</button>
+}
+
+function ReplayControls({ inputs, paired }: Pick<Draft, 'inputs' | 'paired'>) {
+  const sides = paired ? ['before', 'after'] as const : ['after'] as const
+  const files = sides.flatMap(side => (['fees', 'extras'] as const).map(kind => ({
+    name: side + '-' + kind,
+    flag: '--' + (side === 'before' ? 'before-' : '') + kind,
+    raw: inputs[side][kind]!
+  })))
+  const args = files.map(file => file.flag + ' ' + file.name + '.json').join(' ')
+  return <details className="test">
+    <summary>Reproduce both checks locally</summary>
+    <p>Save each generated input in Trust-Probe in the extracted kit or in the source root. Keep these names. Run this command there with Node 24.22.3. No install needed.</p>
+    <div className="actions">{files.map(file =>
+      <button key={file.name} onClick={() => download(file.name,file.raw)}>{file.name}.json</button>)}</div>
+    <pre><code>node scripts/check-release.ts --only fees,extras {args}{paired && ' --confirm'} --report</code></pre>
+    <p>Only 0 passes these checks. 1 means findings and 2 means a gap or error. Open the newly printed HTML path. Reports are outputs.</p>
+    <p>Replay scores saved inputs. To test your own update, replace each file with fresh authorized synthetic observations.
+      Verify each pair before using --confirm. See the <a href="./instructions.html#fees.md">fee</a> and <a href="./instructions.html#extras.md">extra</a> mapping guides.</p>
+  </details>
+}
+
 export function Transfer({ kind, candidate, baseline, origin }: {
   kind: Kind, candidate?: string, baseline?: string, origin: string
 }) {
@@ -144,64 +178,75 @@ export function Release() {
     update(next)
   }
   const { inputs, selected, paired } = draft ?? blank()
+  const checkout = draft?.origin === checkoutOrigin
+  const shortcuts = <>
+    <div className="actions">
+      <button className={checkout ? undefined : 'primary'} onClick={() => simulate('A')}>Try an example update</button>
+      <button onClick={() => replace(blank())}>Compare my test results</button>
+      {draft && <button className="link" onClick={() => { replace(); title.current?.focus() }}>Reset</button>}
+    </div>
+    <details>
+      <summary>Run from a developer project</summary>
+      <p>From the separate shop folder with Node 24.22.3, run <code>node gate.ts</code> on each update.
+        Only 0 passes. 1 means findings and 2 means a gap or error. Edit shop.ts to change the simulation.</p>
+      <p>In the source tree, <code>node examples/release.ts</code> demonstrates a corrected update (0).
+        <code> node scripts/check-release.ts --example A</code> generates a different update with findings (1).</p>
+      <p>Choose Compare my test results for fresh authorized synthetic JSON. Check matching fixture tags,
+        mappings and independent sessions yourself. The files cannot prove origin or freshness.</p>
+    </details>
+  </>
   return <div className="release">
     <div className="screen">
       <div className="introRelease">
         <p className="eyebrow">Developer tools · Local only</p>
         <h1 tabIndex={-1} ref={title}>Check a release</h1>
-        <p>Compare a proposed update with an earlier version. Each rule checks a separate synthetic test.</p>
-        <div className="actions">
-          <button className="primary" onClick={() => simulate('A')}>Try an example update</button>
-          <button onClick={() => replace(blank())}>Compare my test results</button>
-          {draft && <button className="link" onClick={() => { replace(); title.current?.focus() }}>Reset</button>}
-        </div>
+        {checkout ? <p>Use these generated tests to check the shop settings. Starting another comparison clears them.</p> : <p>Compare a proposed update with an earlier version. Each rule checks a separate synthetic test.</p>}
+        {!checkout && shortcuts}
       </div>
-      <details>
-        <summary>Run from a developer project</summary>
-        <p>From the separate shop folder with Node 24.22.3, run <code>node gate.ts</code> on each update.
-          Only 0 passes. 1 means findings and 2 means a gap or error. Edit shop.ts to change the simulation.</p>
-        <p>In the source tree, <code>node examples/release.ts</code> demonstrates a corrected update (0).
-          <code> node scripts/check-release.ts --example A</code> generates a different update with findings (1).</p>
-        <p>Choose Compare my test results for fresh authorized synthetic JSON. Check matching fixture tags,
-          mappings and independent sessions yourself. The files cannot prove origin or freshness.</p>
-      </details>
       {sample && <div className="examples" role="group" aria-label="Synthetic updates">
         {(Object.keys(examples) as Example[]).map(name =>
           <button key={name} aria-pressed={sample === name} onClick={() => simulate(name)}>{examples[name]}</button>)}
       </div>}
       {draft && !sample && <div key={generation} className="intake">
-        <h2>Choose checks</h2>
-        <p>Use authorized synthetic v1 checker inputs only. Result reports cannot be scored. One local JSON per slot, up to 8 KiB. No uploads. Edits clear the decision.</p>
-        <div className="actions">{checks.map(k => <label key={k}>
-          <input type="checkbox" checked={selected.includes(k)} onChange={() => {
-            const next = selected.includes(k) ? selected.filter(x => x !== k) : [...selected,k]
-            const keep = (side: 'before' | 'after') => Object.fromEntries(next.map(key => [key,inputs[side][key]]))
-            edit({ ...draft, selected: next, inputs: { before: keep('before'), after: keep('after') } })
-          }}/>{labels[k]}</label>)}</div>
-        <label><input type="checkbox" checked={paired} onChange={() =>
-          edit({ ...draft, paired: !paired, inputs: { before: {}, after: inputs.after } })}/>Compare against a baseline</label>
-        <div className="versions">
-          {checks.filter(k => selected.includes(k)).map(k =>
-            (['before','after'] as const).map(side => side === 'before' && !paired ? null :
-              <Slot key={k + side} kind={k} side={side} input={inputs[side][k]}
-                stage={source => {
-                  display(undefined)
-                  confirm(false)
-                  update(current => current && ({ ...current, origin: 'Local synthetic observations',
-                    inputs: { ...current.inputs, [side]: { ...current.inputs[side], [k]: source } } }))
-                }}/>))}
-        </div>
+        {checkout ? <>
+          <h2>{paired ? 'Original → Replay' : 'Original only · Candidate'}</h2>
+          <p>Handling uses a checkout without wrap. Gift wrap uses two fresh carts. Your own selections are excluded. Consent was not checked.</p>
+          <ReplayControls inputs={inputs} paired={paired}/>
+        </> : <>
+          <h2>Choose checks</h2>
+          <p>Use authorized synthetic v1 checker inputs only. Result reports cannot be scored. One local JSON per slot, up to 8 KiB. No uploads. Edits clear the decision.</p>
+          <div className="actions">{checks.map(k => <label key={k}>
+            <input type="checkbox" checked={selected.includes(k)} onChange={() => {
+              const next = selected.includes(k) ? selected.filter(x => x !== k) : [...selected,k]
+              const keep = (side: 'before' | 'after') => Object.fromEntries(next.map(key => [key,inputs[side][key]]))
+              edit({ ...draft, origin: 'Local synthetic observations', selected: next, inputs: { before: keep('before'), after: keep('after') } })
+            }}/>{labels[k]}</label>)}</div>
+          <label><input type="checkbox" checked={paired} onChange={() =>
+            edit({ ...draft, origin: 'Local synthetic observations', paired: !paired, inputs: { before: {}, after: inputs.after } })}/>Compare against a baseline</label>
+          <div className="versions">
+            {checks.filter(k => selected.includes(k)).map(k =>
+              (['before','after'] as const).map(side => side === 'before' && !paired ? null :
+                <Slot key={k + side} kind={k} side={side} input={inputs[side][k]}
+                  stage={source => {
+                    display(undefined)
+                    confirm(false)
+                    update(current => current && ({ ...current, origin: 'Local synthetic observations',
+                      inputs: { ...current.inputs, [side]: { ...current.inputs[side], [k]: source } } }))
+                  }}/>))}
+          </div>
+        </>}
         {paired && <label><input type="checkbox" checked={confirmed} onChange={() => { display(undefined); confirm(!confirmed) }}/>
-          I verified each pair uses the same synthetic fixture, journeys, fixed inputs, item and option mappings, consent signals and timing rules. The checker can’t verify their origin.</label>}
+          {checkout ? 'I checked that each pair uses the same teapot and amounts. Only the fee notice and wrap default can change.' : <>I verified each pair uses the same synthetic fixture, journeys, fixed inputs, item and option mappings, consent signals and timing rules. The checker can’t verify their origin.</>}</label>}
         <div className="actions">
           <button className="primary" disabled={!selected.length} onClick={() =>
             display(evaluate(inputs,selected,paired,confirmed,draft.origin))}>Check candidate</button>
-          {paired && <button onClick={() => replace({ ...draft, inputs: { before: inputs.after, after: inputs.before } })}>Swap versions</button>}
+          {paired && !checkout && <button onClick={() => replace({ ...draft, inputs: { before: inputs.after, after: inputs.before } })}>Swap versions</button>}
           {!selected.length && <span role="status">Select at least one check.</span>}
         </div>
       </div>}
     </div>
     {report && <DecisionView data={report}/>}
+    {checkout && <div className="screen">{shortcuts}</div>}
     <p className="screen"><a href="./workspace.html">Playground</a> · <a href="#guide">Guided observations</a> · <a href="#evidence">Input examples</a></p>
   </div>
 }

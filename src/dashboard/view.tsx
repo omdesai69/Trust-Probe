@@ -274,7 +274,7 @@ function Compare() {
   })
   return <section tabIndex={-1} id="compare" aria-labelledby="question">
     <div className="intro">
-      <p className="recorded">Recorded results · Two fictional stores · No live scan · Your checks stay in this browser</p>
+      <p className="recorded">Recorded results · Two fictional stores · No live scan · Run synthetic checks locally in the Playground</p>
       <h1 id="question">{replay ? 'Same lamp. Same total.' : 'Same lamp. Why does one cost more?'}</h1>
       <p>{matched && delta && originalGap === delta.protection
         ? <>Same {money(early.amount)} fee. {replay

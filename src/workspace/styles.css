@@ -212,3 +212,12 @@ pre { white-space: pre-wrap; font-size: 14px; }
   .release .examples button { padding: 10px; }
   .release .actions button { width: 100%; }
 }
+
+.intake pre { overflow-wrap: anywhere; background: #edf1eb; padding: 12px; }
+.intake summary { padding-block: 10px; min-height: 44px; }
+.intake h2 { margin-bottom: 10px; }
+@media (max-width: 480px) {
+  .lab .actions .primary { width: 100%; margin-right: 0; }
+}
+.lab .sheet h2 span { display: inline-block; }
+.lab .sheet .primary { margin-top: 14px; }
