@@ -23,6 +23,9 @@ export function verifyShop(cwd: string, browser: boolean) {
     else {
       assert.equal(lines.filter(l => l.startsWith('pre-exec passed: local descriptors only,')).length,1)
       assert.equal(lines.filter(l => l === 'Playwright connected').length,1)
+      const contexts = lines.filter(l => l.startsWith('Shop contexts'))
+      assert.deepEqual(contexts,['Shop contexts created and closed: 6'])
+      console.error(name, contexts[0])
       assert.equal(lines.filter(l => /^Chromium [0-9.]+ pipe control$/.test(l)).length,1)
     }
     const decision: Decision = JSON.parse(json[0])

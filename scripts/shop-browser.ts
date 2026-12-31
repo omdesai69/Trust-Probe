@@ -15,7 +15,15 @@ if (!cases.includes(revision) || args.length > 1) {
 } else {
   try {
     isolate()
-    const result = await withBrowser(browser => collectShop(browser, revision))
+    const result = await withBrowser(async browser => {
+      // One mug, two cup journeys and three consent controls, all independent.
+      const seen = new Set()
+      browser.on('context', context => seen.add(context))
+      const decision = await collectShop(browser, revision)
+      if (seen.size !== 6 || browser.contexts().length) throw Error('Incomplete context lifecycle')
+      console.log('Shop contexts created and closed: ' + seen.size)
+      return decision
+    })
     process.exitCode = publish(result, true)
   } catch {
     console.error('Browser capture stopped. Check D4, the pinned shell and visible shop controls. No new report.')

@@ -220,7 +220,7 @@ jobs:
 
       # The candidate already ran every Product command above with stricter output validation.
       - name: Product checks
-        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release' && github.ref_name != 'build/tp-028-release' && github.ref_name != 'build/tp-033-release' && github.ref_name != 'build/tp-037-developer-integration' && github.ref_name != 'build/tp-040-shop-browser' && github.ref_name != 'build/tp-043-final-experience')
+        if: startsWith(github.ref, 'refs/heads/build/') && github.ref_name != 'build/tp-022-release' && github.ref_name != 'build/tp-028-release' && github.ref_name != 'build/tp-033-release' && github.ref_name != 'build/tp-037-developer-integration' && github.ref_name != 'build/tp-040-shop-browser' && github.ref_name != 'build/tp-043-final-experience'
         run: |
           npm run typecheck
           npm run test:boundaries

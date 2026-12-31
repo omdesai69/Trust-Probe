@@ -37,17 +37,27 @@ assert.equal(plan.on.push.branches.filter((name:string) => name.includes('040'))
 const step = steps.find(s => s.run?.includes('node tests/shop-browser.ts'))!
 assert.equal(steps.indexOf(step),steps.findIndex(s => s.name?.startsWith('D4 '))+1)
 assert.equal(step.if,"success() && (github.ref == 'refs/heads/" + prior + "' || github.ref == 'refs/heads/" + branch + "')")
-function selected(name: string) {
-  return steps.filter(s => !s.if || s.if.replaceAll('success()', 'true')
-    .replaceAll("startsWith(github.ref, 'refs/heads/build/')",String(name.startsWith('build/')))
-    .split(' || ').some(group => group.replace(/[()]/g,'').split(' && ').every(condition => {
-      if (condition === 'true') return true
-      if (condition === 'false') return false
-      const match = /^github\.ref(_name)? (==|!=) '([^']+)'$/.exec(condition)
-      assert(match)
-      return (match[3] === (match[1] ? name : 'refs/heads/' + name)) === (match[2] === '==')
-    })))
+// Validate the entire expression, including branches that would short-circuit.
+// Only the three reviewed condition shapes are allowed on a successful run.
+function matches(expression: string, name: string) {
+  const success = /^success\(\) && \(([^()]+)\)$/.exec(expression)
+  const build = "startsWith(github.ref, 'refs/heads/build/') && "
+  const prefix = expression.startsWith(build)
+  const terms = success?.[1] ?? (prefix ? expression.slice(build.length) : expression)
+  const values = terms.split(prefix ? ' && ' : ' || ').map(condition => {
+    const match = /^github\.ref(_name)? (==|!=) '([^']+)'$/.exec(condition)
+    assert(match, 'Unexpected workflow condition: ' + condition)
+    return (match[3] === (match[1] ? name : 'refs/heads/' + name)) === (match[2] === '==')
+  })
+  return prefix ? name.startsWith('build/') && values.every(Boolean) : values.some(Boolean)
 }
+function selected(name: string) {
+  return steps.filter(s => !s.if || matches(s.if,name))
+}
+const product = steps.find(s => s.name === 'Product checks')!
+assert.throws(() => matches(product.if + ')',branch))
+assert(!selected(branch).includes(product))
+assert(selected('build/tp-010').includes(product))
 assert.deepEqual(selected(branch),selected(prior))
 assert.deepEqual(selected(prior).filter(s=>s!==step),selected(plan.on.push.branches.at(-3)))
 assert(selected(branch).some(s=>s.run?.includes('suite 6 node --test tests/release-check.ts')))
