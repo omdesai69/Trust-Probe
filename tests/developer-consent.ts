@@ -63,7 +63,23 @@ test('unexpected actions truncate both layouts before the first interruption', (
   }
 })
 
-test('an earlier preference interrupts an unrecognized action before a write', () => {
+test('an earlier preference interrupts even a recognized action before a write', () => {
+  for (const at of [450, 470, 500]) {
+    for (const path of [
+      panel('reject', { opened: 90, tap: { button: 'Decline', time: 1100 },
+        status: { text: 'Allowed', time: 470 }, resources: [{ route: '/count', start: at, finish: 1200 }],
+        reads: [{ time: 0, cookies: [], keys: [] }, { time: 500, cookies: ['counter'], keys: [] }] }),
+      drawer('reject', { visible: 90, action: ['Disable', 1100], preference: [true, 470],
+        transfers: [[at, 1200, 'view']], snapshots: [[0, false, false], [500, true, false]] })
+    ]) {
+      const input = fresh()
+      input.traces[2] = path
+      const result = checkConsent(input)
+      assert('findings' in result)
+      assert.equal(result.outcome, at < 470 ? issue : 'inconclusive')
+      assert.deepEqual(result.findings, at < 470 ? ['reject:pre:metrics'] : [])
+    }
+  }
   const paths = [
     panel('reject', { opened: 90, tap: { button: '?', time: 500 },
       status: { text: 'Allowed', time: 470 }, resources: [{ route: '/count', start: 480, finish: 710 }],

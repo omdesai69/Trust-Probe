@@ -155,6 +155,13 @@ test('reconstruct safe evidence and reject tampering', () => {
   assert.throws(() => html({ ...value, steps: ['SEED_PRIVATE'] }))
   assert.doesNotMatch(json, /SEED_PRIVATE|127\.0\.0\.1:\d+|<script|Set-Cookie/i)
   assert.equal(verify(JSON.parse(json)), json)
+  const edited = report(stores[0], '159.0.8154.6', traces)
+  Reflect.set(edited.scope.inputs, 'sku', 'TEST-EDIT')
+  assert.throws(() => verify(edited))
+  assert.throws(() => html(edited))
+  Reflect.set(edited.scope.journeys, 'length', 2)
+  assert.equal(verify(report(stores[0], '159.0.8154.6', traces)), json)
+  assert.equal(decide(traces.slice(0, 2)).outcome, 'inconclusive')
   assert.throws(() => verify(Object.assign({}, value, { secret: 'SEED_PRIVATE' })))
   value.checks.consent.facts[0].id = 'bad'
   assert.throws(() => verify(value))

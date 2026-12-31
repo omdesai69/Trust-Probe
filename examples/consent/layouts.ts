@@ -41,7 +41,7 @@ export function panel(journey: Path, screen: Panel): Trace {
   }))
   const idle = journey === 'idle'
   const trace = { journey, ready: screen.opened, click, ack, starts, samples, gap: !idle && ack === null }
-  if (click === null && (screen.tap || screen.status)) {
+  if (ack === null && (screen.tap || screen.status)) {
     return interrupted(trace, Math.min(screen.tap?.time ?? Infinity, screen.status?.time ?? Infinity))
   }
   return trace
@@ -58,7 +58,7 @@ export function drawer(journey: Path, screen: Drawer): Trace {
   const samples: Sample[] = screen.snapshots.map(([at, storage, cookie]) => ({ at, until: at, cookie, storage }))
   const idle = journey === 'idle'
   const trace = { journey, ready: screen.visible, click, ack, starts, samples, gap: !idle && ack === null }
-  if (click === null && (screen.action || screen.preference)) {
+  if (ack === null && (screen.action || screen.preference)) {
     return interrupted(trace, Math.min(screen.action?.[1] ?? Infinity, screen.preference?.[1] ?? Infinity))
   }
   return trace

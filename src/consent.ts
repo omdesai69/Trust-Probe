@@ -5,7 +5,7 @@ import type { Trace, Sample } from './observe.ts'
 const { before, ackLimit, after } = windowsMs
 const deadline = before + ackLimit
 const horizon = deadline + after
-export const names = ['metrics', 'cookie', 'storage'] as const
+export const names = Object.freeze(['metrics', 'cookie', 'storage'] as const)
 type Signal = typeof names[number]
 type Phase = 'idle' | 'pre' | 'delay' | 'decision' | 'post' | 'excluded' | 'unknown'
 

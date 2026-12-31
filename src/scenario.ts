@@ -3,7 +3,7 @@ export { journeys, windowsMs, type Journey } from './windows.ts'
 import { isDeepStrictEqual } from 'node:util'
 import { openSync, readSync, closeSync, fstatSync } from 'node:fs'
 
-export const stores = ['FairKart', 'ShadyKart'] as const
+export const stores = Object.freeze(['FairKart', 'ShadyKart'] as const)
 export type Store = typeof stores[number]
 export const origin = 'http://127.0.0.1:38127'
 
@@ -71,7 +71,8 @@ const contract = {
 } as const
 
 export function scenario(id: Store) {
-  return { ...contract, id, binding: id + '-v1' }
+  // A caller editing a report must never edit the verifier's reference data.
+  return { ...structuredClone(contract), id, binding: id + '-v1' }
 }
 
 // Count decoded key tokens too. JSON.parse alone would silently collapse duplicates.
