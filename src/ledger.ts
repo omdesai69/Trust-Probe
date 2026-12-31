@@ -49,7 +49,7 @@ function project(path: Path): Path {
     requireFact(list.length <= 10)
     return list.map(row => {
       const { id, type, condition } = row
-      requireFact(Object.hasOwn(kinds, id) && (notice ?
+      requireFact(typeof id === 'string' && Object.hasOwn(kinds, id) && (notice ?
         ['fixed', 'quote', 'included'].includes(type) : type === kinds[id]))
       requireFact(condition === (type === 'quote' ? 'confirm' : 'always'))
       return { id, type, condition, amount: amount(row.amount), currency: currency(row.currency) }
@@ -156,12 +156,15 @@ export function reconcile(input: Path[]) {
     return unavailable('unsupported', 'requires another currency')
   }
   if (!equal(base.actions, ['add', 'confirm', 'review'])) return unavailable(gap, 'unverified action history')
-  if (base.mode !== 'untouched' || pair?.mode === 'untouched' || views.some(v => !valid(v)) ||
-      paths.some(p => p.views.map(v => v.stage).join() !==
-        (p.mode === 'remove' ? 'product,cart,cart,review' : 'product,cart,review'))) {
-    return unavailable(gap, 'missing stage, duplicate line or invalid sum')
-  }
+  const validPath = (p: Path) => p.views.map(v => v.stage).join() ===
+    (p.mode === 'remove' ? 'product,cart,cart,review' : 'product,cart,review') && p.views.every(valid)
+  const invalid = 'missing stage, duplicate line or invalid sum'
+  if (base.mode !== 'untouched' || !validPath(base)) return unavailable(gap, invalid)
   const pricing = price(base.views)
+  // Pricing uses the untouched receipts. An incomplete replay cannot prove removal.
+  if (pair && (pair.mode === 'untouched' || !validPath(pair))) {
+    return { ...unavailable(gap, invalid), pricing }
+  }
   // A different promotion in the counterfactual breaks the fixed-discount contract.
   if (pair && base.views.slice(1).some((view, i) =>
       !equal(line(view, 'discount'), line(pair.views.slice(-2)[i], 'discount')))) {

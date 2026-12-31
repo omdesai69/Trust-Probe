@@ -42,6 +42,18 @@ test('missing stages, ambiguous actions, tampered lines and pair drift', () => {
     assert.deepEqual(reordered, original)
   }
   assert.deepEqual(score(reconcile(paths.slice(0, 1))), ['review:handling:4950', 'gap'])
+  for (const defect of ['missing review', 'one paise', 'duplicate line']) {
+    const copy = structuredClone(paths)
+    const replay = copy[1].views
+    if (defect === 'missing review') replay.pop()
+    if (defect === 'one paise') replay[3].amount--
+    if (defect === 'duplicate line') replay[1].lines.push({ ...replay[1].lines[0], amount: 0 })
+    assert.deepEqual(score(reconcile(copy)), ['review:handling:4950', 'gap'], defect)
+  }
+  const malformed = structuredClone(paths)
+  const handling = malformed[0].views[2].lines.at(-1)!
+  malformed[0].views[0].notices = [{ ...handling, type: 'fixed', id: ['handling'] as never }]
+  assert.throws(() => reconcile(malformed))
   for (const index of [2, 3]) {
     const copy = structuredClone(paths)
     const view = copy[1].views[index]

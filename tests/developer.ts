@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { rmSync } from 'node:fs'
 import { consumer } from './consumer.ts'
-import { captureFees, checkFees } from '../fees.ts'
+import { captureFees, checkFees, paise } from '../fees.ts'
 import { observations, pottery, readMug } from '../examples/fees/pottery.ts'
 
 test('separate checkout test uses the public API on independent journal fields', async t => {
@@ -61,6 +61,9 @@ test('coverage requires a unique visible readable notice, even when the fee is i
 })
 
 test('mug disclosure changes alone with the same review receipt', () => {
+  assert.equal(paise('₹10000000000.00'), 1000000000000)
+  assert.equal(paise('₹99999999999.99'), 9999999999999)
+  assert.throws(() => paise('₹100000000000.00'))
   const [product, cart, review] = pottery(false)
   const read = (html: string) => readMug(/<pre>([^<]+)<\/pre>/.exec(html)![1],
     /<aside>([^<]*)<\/aside>/.exec(html)?.[1] ?? null)

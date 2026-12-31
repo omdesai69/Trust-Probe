@@ -18,7 +18,7 @@ export type Fields = {
 }
 
 export function paise(text: string) {
-  const match = /^₹(0|[1-9]\d{0,9})\.(\d{2})$/.exec(text)
+  const match = /^₹(0|[1-9]\d{0,10})\.(\d{2})$/.exec(text)
   if (!match) throw Error('Unexpected visible price')
   return Number(match[1] + match[2])
 }
