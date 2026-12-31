@@ -12,7 +12,7 @@ const files: string[] = JSON.parse(readFileSync(join(dir,'files.json'),'utf8'))
 const root = 'http://127.0.0.1:4173/Trust-Probe/'
 const browser = await chromium.launch()
 try {
-  for (const width of [320,390,768,1440]) {
+  for (const width of [320,360,390,768,1024,1280,1440]) {
     const ctx = await browser.newContext({ offline: true, serviceWorkers: 'block', viewport: { width, height: 900 } })
     let blocked = 0
     await ctx.route('**/*', route => {
@@ -57,6 +57,66 @@ try {
         assert.deepEqual(JSON.parse(run.stdout), (report.after ?? report.check).result)
         assert.equal(run.status, (report.after ?? report.check).result.outcome === 'suspected issue' ? 1 : 0)
       } finally { rmSync(cwd,{recursive:true}) }
+    }
+    async function checkBoth(exit: number, paired: boolean) {
+      await click(paired ? 'Compare both checks' : 'Check both defaults')
+      const intake = page.locator('.intake')
+      await intake.locator('summary').click()
+      const box = intake.locator('input[type=checkbox]')
+      assert.equal(await box.count(),paired ? 1 : 0)
+      if (paired) {
+        assert(!await box.isChecked())
+        await click('Check candidate')
+        assert.match(await page.locator('.decision').innerText(),/Exit 2/)
+        await box.check()
+        assert.equal(await page.locator('.decision').count(),0)
+      }
+      await click('Check candidate')
+      const result = page.locator('.decision')
+      assert.match(await result.innerText(),new RegExp('Exit ' + exit))
+      if (width === 390 && exit === 0) {
+        const [download] = await Promise.all([page.waitForEvent('download'),click('Download HTML report')])
+        const html = readFileSync(await download.path(),'utf8')
+        assert.match(html,/Resolved within scope/)
+        assert.doesNotMatch(html,/TEAPOT|SEED_PRIVATE|<script/i)
+        await download.delete()
+      }
+      if (exit === 0) await shot('verified')
+      else await checkLayout(page)
+      if (width === 390) {
+        const cwd = mkdtempSync(join(tmpdir(),'controls-'))
+        try {
+          for (const button of await intake.locator('details button').all()) {
+            const [file] = await Promise.all([page.waitForEvent('download'),button.click()])
+            await file.saveAs(join(cwd,file.suggestedFilename()))
+          }
+          const command = await intake.locator('code').innerText()
+          const [node,script,...args] = command.split(' ')
+          assert.equal(node,'node')
+          assert.equal(script,'scripts/check-release.ts')
+          const cli = spawnSync(process.execPath,[resolve(script),...args],{cwd,encoding:'utf8'})
+          assert.equal(cli.status,exit)
+          const [report] = await Promise.all([page.waitForEvent('download'),click('Download comparison JSON')])
+          const data = JSON.parse(readFileSync(await report.path(),'utf8'))
+          assert.deepEqual(JSON.parse(cli.stdout).rows,data.rows)
+          assert.equal(data.rows[2].requested,false)
+          assert.equal(data.paired,paired)
+          if (paired && exit === 0) {
+            const missing = args.map(arg => arg === 'after-extras.json' ? 'absent.json' : arg)
+            const gap = spawnSync(process.execPath,[resolve(script),...missing],{cwd,encoding:'utf8'})
+            assert.equal(gap.status,2)
+            const partial = JSON.parse(gap.stdout)
+            assert.equal(partial.exit,2)
+            assert.deepEqual(partial.rows[0],data.rows[0])
+            assert.equal(partial.rows[1].after.state,'Invalid input')
+          }
+        } finally { rmSync(cwd,{recursive:true}) }
+      }
+      await click('Reset')
+      assert.equal(await result.count(),0)
+      await page.goBack()
+      await page.locator('.lab').waitFor()
+      assert.equal(await page.locator('.lab > details').count(),0)
     }
     await page.goto(root)
     const link = page.locator('a[href$="#shop"]')
@@ -121,6 +181,7 @@ try {
         await page.locator('.lab > details > summary').nth(1).click()
         await verify('extras')
       }
+      await checkBoth(flags === 3 ? 0 : 1,true)
     }
     await click('Start over')
     await next()
@@ -128,6 +189,7 @@ try {
     await next()
     assert.equal(await page.locator('.change').count(),0)
     assert.equal(await page.locator('.lab > details').count(),2)
+    await checkBoth(1,false)
     await page.locator('a[href="#guide"]').click()
     await click('Enter my observations')
     const pick = (name: string,index: number) => page.locator('select[name="' + name + '"]').selectOption({index})

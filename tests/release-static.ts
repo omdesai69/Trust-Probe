@@ -137,7 +137,35 @@ try {
     assert.equal(await result.count(),0)
     await click('Check candidate')
     assert.match(await result.innerText(),/Missing input/)
-    await click('Reset')
+    if (width === 390) {
+      const slot = inputs.first()
+      for (const [name,body] of [['bad.txt','{}'],['large.json','x'.repeat(8193)]]) {
+        await slot.setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(body)})
+        await click('Check candidate')
+        assert.match(await result.innerText(),/Invalid input/)
+      }
+      // Hold one read across replacement and one across reset.
+      await page.evaluate(() => {
+        const read = File.prototype.arrayBuffer
+        File.prototype.arrayBuffer = async function() {
+          if (this.name === 'slow.json')
+            await new Promise<void>(done => window.addEventListener('resume-read',() => done(),{once:true}))
+          return read.call(this)
+        }
+      })
+      const slow = () => slot.setInputFiles({name:'slow.json',mimeType:'application/json',buffer:Buffer.from('{}')})
+      const resume = () => page.evaluate(async () => {
+        window.dispatchEvent(new Event('resume-read'))
+        await new Promise(done => requestAnimationFrame(done))
+      })
+      await slow()
+      await put(0,sample.before.fees!)
+      await resume()
+      await page.locator('.slot').first().getByText('Input staged',{exact:true}).waitFor()
+      await slow()
+      await click('Reset')
+      await resume()
+    } else await click('Reset')
     assert.equal(await result.count(),0)
     assert.equal(await inputs.count(),0)
     await page.locator('a[href="./workspace.html"]').first().click()
@@ -161,6 +189,16 @@ try {
     await page.locator('.lab > details > summary').first().click()
     await click('Check in release')
     await inputs.nth(1).waitFor()
+    if (width === 390) {
+      // Changing scope invalidates the generated provenance, even if no file changed.
+      await select.nth(1).check()
+      await select.nth(1).uncheck()
+      await select.last().check()
+      await click('Check candidate')
+      assert.match(await result.innerText(),/Local synthetic observations/)
+      assert.match(await result.innerText(),/Exit 0/)
+      await select.last().uncheck()
+    }
     await select.last().check()
     await click('Check candidate')
     assert.match(await result.innerText(),/Exit 0/)
