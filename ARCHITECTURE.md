@@ -1,5 +1,7 @@
 # TrustProbe architecture
 
+> **Design history.** The milestones and approval status below reflect their original dates. See [release verification](docs/SUBMISSION.md#release-verification) for current coverage and [the developer guide](docs/DEVELOPERS.md) for setup.
+
 **TP-006A · Stage 3 design only · 26 December 2026 UTC · Awaiting independent re-review.** The owner approved the [TP-005 plan](PLANS.md), not the build. This is a proposal for TP-007 onward. Examples, walkthroughs, pins and tests below are not implementation or execution evidence. [Requirements](docs/REQUIREMENTS.md) take precedence; [Windows feasibility](docs/FEASIBILITY.md) does not establish release readiness or Linux parity.
 
 ## TP-036 local release check

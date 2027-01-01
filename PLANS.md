@@ -1,5 +1,7 @@
 # TrustProbe delivery plan
 
+> **Historical delivery plan.** The milestones and approval status below reflect their original dates. See [release verification](docs/SUBMISSION.md#release-verification) for current coverage and [the developer guide](docs/DEVELOPERS.md) for setup.
+
 **TP-012 · Release preparation.** Owner accepted TP-011R within the contained Linux and Windows static limits and authorized scoped branch work, local packaging and Linux CI. See the [evidence pack](evidence/README.md) and [review checklist](docs/SUBMISSION.md). Stop for owner review before integration, deployment or submission. Historical checkpoints follow.
 
 **TP-011R · Stage 5 release testing.** Owner approved release checks, scoped corrections, release-branch pushes and contained Linux Actions. All 35 labels matched in both modes with 100% suite precision and recall. Six Linux audits matched within each store and stayed under 60 seconds. Containment and seed checks passed in [run 51980240226](https://github.com/omdesai69/Trust-Probe/actions/runs/51980240226). See [release evidence](evidence/README.md). Live Windows and cross-host parity are blocked. First-time usability, full accessibility review and hosted validation remain pending. Owner review required before TP-012. Dashboard follow-up below is historical.

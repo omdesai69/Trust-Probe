@@ -1,5 +1,15 @@
 # TrustProbe evidence log
 
+## TP-046 · Published release verification
+
+[Release and scope](../docs/SUBMISSION.md#release-verification) · [Replay instructions](../docs/DEVELOPERS.md) · [Routing record](model-routing.csv) · [Earlier prompt excerpts](prompts.md)
+
+The [Ubuntu job](https://github.com/omdesai69/Trust-Probe/actions/runs/52955162398/job/163954224060) checked out [the tagged code](https://github.com/omdesai69/Trust-Probe/commit/5f45fbac8cb3ac41e8390339c5ca7ce32600f914). Later documentation is outside that run. No new contained collection was performed.
+
+Signed-out Chromium at 1440 and 390 pixels reproduced the four checkout totals, comparison, Playground exports and both recorded reports. The four downloaded checkout inputs gave the same decision rows in Node. Both clean download routes suggested `TrustProbe.zip`. The original and clean ZIPs matched byte for byte, including all 43 manifest digests. The [original download](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip) remains available.
+
+In separate clean directories, `node release/demo.mjs` served the ten packaged paths. The [source build](../docs/DEVELOPERS.md#see-the-demo) matched all eight built files. [Shop simulation](../docs/DEVELOPERS.md#run-the-in-memory-shop) and release examples A, B and C gave exits 1, 0 and 2 in source and ZIP. These are automated results. Human first use and screen-reader review remain open.
+
 ## TP-040 · Separate shop and private runnable candidate
 
 Owner excerpt “Complete the full batch without stopping between routine steps.” Scope covered local implementation, owned synthetic experiments, checks, private evidence and scoped commits. Stopped for owner review. Codex used PowerShell, Git, GitHub CLI read-only log access, Node, npm, TypeScript, Playwright offline report rendering, Python zipfile and Git Bash. Model, effort, usage and routing rationale unavailable. No dependency changes. Reused the contained runner for its context and network boundaries and kept the release scorer as the sole decision path.

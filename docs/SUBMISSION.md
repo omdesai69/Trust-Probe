@@ -2,11 +2,17 @@
 
 **[Try the live demo — no installation](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/)** · [Checkout](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/workspace.html#shop) · [Playground](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/workspace.html) · [Instructions](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/instructions.html)
 
-On 1 January 2027, signed-out desktop and mobile browser checks verified the checkout replay, both recorded reports, the three Playground examples and downloads. The ten site files and license notices matched the runnable release. These checks used synthetic observations and emulated viewports.
+[Download TrustProbe.zip](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe.zip) · [SHA-256](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe.zip.sha256) · [Release notes](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045)
 
-For offline use, start with the [runnable release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) and [one-minute walkthrough](../README.md#60-second-walkthrough). Use the [ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip) for the built dashboard and the two recorded reports. Compare the download against the [SHA-256 file](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/SHA256.txt). The label inside START.md dates from review. The release page and external START-HERE.md are current.
+Follow the [one-minute walkthrough](../README.md#60-second-walkthrough) online or [start the extracted dashboard](../README.md#extracted-demo) with Node 24.22.3. The two recorded reports open without Node. Use the runnable ZIP for the built dashboard. GitHub’s source archives omit it.
 
-## Candidate coverage
+Both ZIP names identify the same 172,613 bytes. The original [versioned ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip), [guide](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/START-HERE.md) and [checksums](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/SHA256.txt) remain valid. The candidate label inside `START.md` predates publication.
+
+<a name="candidate-coverage"></a>
+
+## Release verification
+
+On 1 January 2027, signed-out Chromium checks at 1440 and 390 pixels covered checkout replay, comparison, both recorded reports, three Playground examples, navigation and downloads. The ten site files and license notices matched the runnable release. These were automated checks with synthetic observations.
 
 Tag `tp-045` identifies [the tested code](https://github.com/omdesai69/Trust-Probe/commit/5f45fbac8cb3ac41e8390339c5ca7ce32600f914). The [validation run](https://github.com/omdesai69/Trust-Probe/actions/runs/52955162398) used `build/tp-043-final-experience`. The [executed job](https://github.com/omdesai69/Trust-Probe/actions/runs/52955162398/job/163954224060) checked out that commit on Ubuntu 24.04. Later documentation changes are outside that run.
 
@@ -15,6 +21,8 @@ Tag `tp-045` identifies [the tested code](https://github.com/omdesai69/Trust-Pro
 | D4 and separate shop | The isolation check passed first. Each of regression, current and gap opened and closed six browser contexts. The observed gate exits were 1, 0 and 2. |
 | Product and developer checks | The combined step ran type checks, rule and browser cases, synthetic audits, report checks, build and privacy checks. The redundant Product step was skipped. Each 35-decision matrix had 7 true positives, 17 true negatives, 6 inconclusive and 5 unsupported outcomes. These are fixed fixtures. |
 | Release checks | The job exercised the packaged routes, responsive layouts, downloads and three repeat runs per store. CI uploaded no kit. The distributed ZIP was verified separately by checksum, clean extraction and replay. |
+
+[Reproduce a comparison](DEVELOPERS.md#reproduce-the-checkout) · [Engineering history](../evidence/README.md) · [Model records](../evidence/model-routing.csv) · [Prompt excerpts](../evidence/prompts.md)
 
 ## Before a submission
 
@@ -26,6 +34,9 @@ Tag `tp-045` identifies [the tested code](https://github.com/omdesai69/Trust-Pro
 ## Historical checkpoints
 
 The following notes describe earlier plans and incomplete reviews at the time. Use the current guide above for tp-045.
+
+<details>
+<summary>Earlier TP-033 and TP-012 checklists</summary>
 
 ### TP-033 local owner review
 
@@ -62,3 +73,5 @@ The only proposed additional push branch is `build/tp-033-release`. It inherits 
 The recorded local candidate is suitable for reviewing the synthetic comparison. The consent, mandatory price and paid-extra checks each have a scoped negative and a suspected issue in the two samples. Browser accessibility-tree checks cover exposed names and expansion states. They cannot establish what Narrator speaks or how easily a person finds the evidence. Confirm current commit and run together in the branch history. Do not count a preview as a user trial.
 
 Historical host assessment only. The repository was public at the earlier review. Public repositories qualify for GitHub Free Pages under the [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). The static output is under 1 MB against a 1 GB site limit. Traffic and build limits still apply. Account settings, deployment and hosted requests are unverified. Until verified, only the local demo is available. A required public demo URL would block submission.
+
+</details>

@@ -1,5 +1,7 @@
 # TrustProbe requirements
 
+> **Original requirements.** The milestones and approval status below reflect their original dates. See [release verification](SUBMISSION.md#release-verification) for current coverage and [the developer guide](DEVELOPERS.md) for setup.
+
 TP-001 and TP-004 · Stage 1: Understand · 3 December 2026
 
 The project brief establishes the safety, cost and delivery constraints below. The bounded Stage 1 feasibility results are recorded in [Feasibility evidence](FEASIBILITY.md). MVP implementation remains subject to owner approval.

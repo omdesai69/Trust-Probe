@@ -2,7 +2,7 @@
 
 ## Use this in my tests
 
-In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-consent-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No install needed.
+In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-consent-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No package installation is needed.
 
 ```powershell
 npm run --silent check:consent -- trustprobe-consent-input-v1.json
@@ -99,4 +99,4 @@ A configured idle, pre-choice or confirmed post-rejection observation can surviv
 
 TrustProbe cannot independently establish freshness, mapping accuracy, purpose, complete interception, truthful acknowledgment or absence of unobserved writers. Transient changes between reads, server-side activity, other keys, frames and activity outside the windows limit coverage. This check supports engineering review only.
 
-Run `npm run test:developer-consent` offline. [Separate browser regression](../tests/developer-consent-browser.ts) uses existing supervised stores and frozen labels. Only after explicit approval and successful D4 containment on the approved Linux host, run `node tests/developer-consent-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. See [tp-045 verification](SUBMISSION.md#candidate-coverage) for the current release.
+Run `npm run test:developer-consent` offline. [Separate browser regression](../tests/developer-consent-browser.ts) uses existing supervised stores and frozen labels. Only after explicit approval and successful D4 containment on the approved Linux host, run `node tests/developer-consent-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. See [tp-045 verification](SUBMISSION.md#release-verification) for the current release.

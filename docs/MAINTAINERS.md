@@ -1,6 +1,8 @@
 # TrustProbe maintainer guide
 
-[Start with the recorded comparison or an offline example](../README.md). Commands below assume a source checkout unless a release folder is specified. Keep existing reports and release directory separate from temporary builds.
+[Live demo and offline setup](../README.md) · [Developer commands](DEVELOPERS.md) · [Release verification](SUBMISSION.md#release-verification)
+
+Commands below assume a source checkout unless a release folder is specified. Keep existing reports and release directory separate from temporary builds.
 
 ## Developer verification
 
@@ -12,7 +14,7 @@ Run `npm run demo:fix` before installing dependencies. It reads the six saved in
 
 | Prerequisite | Checks from the source root |
 | --- | --- |
-| Node and npm only | The three README checks, npm run demo:fix, npm run test:fees, npm run test:extras, npm run test:developer-consent, node tests/developer.ts, node tests/fee-report.ts, node tests/fee-readiness.ts |
+| Node and npm only | The [three README checks](../README.md#run-a-developer-check), npm run demo:fix, npm run test:fees, npm run test:extras, npm run test:developer-consent, node tests/developer.ts, node tests/fee-report.ts, node tests/fee-readiness.ts |
 | Locked install (npm ci) | npm test, npm run typecheck, npm run build, node tests/dashboard.ts. The build checks the recorded snapshot. |
 | Both validated report pairs and built assets | npm run test:reports and npm run test:privacy. Ignore rules keep raw captures and generated files off Git. |
 | Approved contained Linux after D4 | Browser matrices, fresh audits and repeat timing. Windows supports offline analysis and static builds. |
@@ -21,10 +23,10 @@ Run `npm run demo:fix` before installing dependencies. It reads the six saved in
 
 The static dashboard opens with verified recorded results for FairKart and ShadyKart. It reads a committed, allowlisted snapshot whose provenance points to TP-009 Linux run 51970706085. No live scan, upload, runtime API or external asset is used. A clean checkout can build from the digest-verified bundled snapshot. Regenerating snapshots, reconstructing both reports and comparing their embedded evidence in the bundle test require the matching report inputs.
 
-On Windows PowerShell, with Node 24.22.3 and npm installed:
+For local editing, use PowerShell or Bash with Node 24.22.3 and npm 11.19.1. For release verification use the [built preview](DEVELOPERS.md#see-the-demo).
 
 ```powershell
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm run dev
 ```
@@ -41,11 +43,11 @@ For production preview use `npm exec --offline -- vite preview --host 127.0.0.1 
 
 After packaging in a **fresh disposable copy**, run `node tests/workspace-static.ts` with the pinned installed Chromium. It fulfills only the package manifest in isolated offline contexts, tests seven widths and never launches a live checkout. Keep generated releases separate. Packaging does not remove older assets from pre-existing release directories. Only the ten manifest files are served.
 
-The [executed release sequence](SUBMISSION.md#candidate-coverage) on `build/tp-043-final-experience` checked the packaged workspace and input downloads after the fresh audits. Local rehearsal and Linux containment are separate checks.
+The [executed release sequence](SUBMISSION.md#release-verification) on `build/tp-043-final-experience` checked the packaged workspace and input downloads after the fresh audits. Local rehearsal and Linux containment are separate checks.
 
 ## Run both synthetic audits on contained Linux
 
-Use only the authorized synthetic scenarios on a separately approved host. The launcher must enforce containment on every run. Stop at any failed prerequisite. The [candidate command map](SUBMISSION.md#candidate-coverage) covers developer integrations and release checks under the same boundary.
+Use only the authorized synthetic scenarios on a separately approved host. The launcher must enforce containment on every run. Stop at any failed prerequisite. The [release verification record](SUBMISSION.md#release-verification) covers developer integrations and release checks under the same boundary.
 
 Use the verified Linux x64 profile (Ubuntu 24.04, non-root, Python 3,
 libseccomp2, Playwright system libraries and Node 24.22.3).
@@ -54,7 +56,7 @@ The first two commands need downloads. Use the default shell cache and a clean c
 
 ```sh
 set -e
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 ./node_modules/.bin/playwright install chromium --only-shell
 chmod +x experiments/tp-007b.py
 npm run typecheck
@@ -87,7 +89,7 @@ Coverage is limited to the named synthetic signals, fixed windows, one product a
 
 ## Package and verify
 
-[Local instructions](../public/instructions.html) ship in the ZIP. In the source checkout, `npm run demo` requires a completed bundle. In the extracted archive, enter `release` and run `node demo.mjs`.
+[Local instructions](../public/instructions.html) ship in the ZIP. In the source checkout, `npm run demo` requires a completed bundle. In the extracted archive, run `node release/demo.mjs` from the extracted root.
 
 ### Check the inputs first
 
@@ -111,13 +113,13 @@ Run `npm run bundle` for the example check, snapshot guard, static build, report
 
 A fresh audit changes timestamps. Only the established CI fixture replay compares new reports with the recorded projection while allowing timing variation. CI uploads no release files. Replaying a fixture cannot prove which bytes are in a local ZIP.
 
-Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [historical engineering index](../evidence/README.md), [dependency notices](NOTICES.md) and [owner checklist](SUBMISSION.md).
+Run `npm test` for fixture rules. On the supported Linux profile also run `npm run test:browser`, `npm run verify:release` and, with the package present, `npm run test:bundle`. See the [historical engineering index](../evidence/README.md), [dependency notices](NOTICES.md) and [review checklist](SUBMISSION.md).
 
 ### Archive inspection
 
 For tp-045, the ZIP also contains START.md, SHA256.txt, the separate shop and a small source subset for replay. The following allowlist applies to the static site. Keep release/NOTICES.txt with the distributed assets.
 
-Inspect `files.json`, `NOTICES.txt`, `demo.mjs` and the allowlisted site files. Check that the dashboard, guide anchors, two recorded HTML reports and asset requests work offline. Do not include source inputs, raw JSON, reports directories or credentials. Hash the ZIP and verify every file after extraction before owner review.
+Inspect `files.json`, `NOTICES.txt`, `demo.mjs` and the allowlisted site files. Check that the dashboard, guide anchors, two recorded HTML reports and asset requests work offline. Keep source inputs, raw JSON, reports directories and credentials outside the served site. Hash the ZIP and verify every file after extraction before owner review.
 
 ## First-time trial
 

@@ -2,7 +2,7 @@
 
 ## Use this in my tests
 
-In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-extras-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No install needed. For checkout numbers use plain unsigned integers, without signs, decimal points or exponents.
+In the Playground, choose this check with its default values, try the correction and open **Turn this into a test**. Save **Download editable input** as `trustprobe-extras-input-v1.json` in a disposable TrustProbe source root. Keep it private. Run with Node 24.22.3 and npm 11.19.1. No package installation is needed. For checkout numbers use plain unsigned integers, without signs, decimal points or exponents.
 
 ```powershell
 npm run --silent check:extras -- trustprobe-extras-input-v1.json
@@ -118,7 +118,7 @@ assert.equal(result.outcome, 'no match within scope', result.next)
 // For an in-memory assertion instead: const result = checkExtras(input)
 ```
 
-See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](MAINTAINERS.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. See [tp-045 verification](SUBMISSION.md#candidate-coverage) for the current release.
+See the [complete Playwright test](../tests/extras-browser.ts) for two fresh contexts, visible text and real button clicks. It renders synthetic fields inside the page without navigation or a listening service. **NOT RUN on Windows.** On the [approved Linux profile](MAINTAINERS.md#run-both-synthetic-audits-on-contained-linux) with the existing pinned shell, launcher and D4 checks already passed, run `node tests/extras-browser.ts`. The [combined Linux run](https://github.com/omdesai69/Trust-Probe/actions/runs/52227146846) passed this contained integration at 5d8ad67 after D4. That historical result covers the tested source only. See [tp-045 verification](SUBMISSION.md#release-verification) for the current release.
 
 ## What to supply
 
