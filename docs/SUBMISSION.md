@@ -1,6 +1,10 @@
 # TrustProbe release and review guide
 
-Start with the [runnable release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) and [one-minute walkthrough](../README.md#60-second-walkthrough). Use the [ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip) for the built dashboard and the two recorded reports. Compare the download against the [SHA-256 file](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/SHA256.txt). The label inside START.md dates from review. The release page and external START-HERE.md are current.
+**[Try the live demo — no installation](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/)** · [Checkout](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/workspace.html#shop) · [Playground](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/workspace.html) · [Instructions](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/instructions.html)
+
+On 1 January 2027, signed-out desktop and mobile browser checks verified the checkout replay, both recorded reports, the three Playground examples and downloads. The ten site files and license notices matched the runnable release. These checks used synthetic observations and emulated viewports.
+
+For offline use, start with the [runnable release](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) and [one-minute walkthrough](../README.md#60-second-walkthrough). Use the [ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip) for the built dashboard and the two recorded reports. Compare the download against the [SHA-256 file](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/SHA256.txt). The label inside START.md dates from review. The release page and external START-HERE.md are current.
 
 ## Candidate coverage
 
@@ -14,7 +18,7 @@ Tag `tp-045` identifies [the tested code](https://github.com/omdesai69/Trust-Pro
 
 ## Before a submission
 
-- Review the actual entry form, deadline, eligibility, required links, AI disclosure, upload limits and terms. A runnable release and a hosted demo are different deliverables. This guide records a release only.
+- Review the actual entry form, deadline, eligibility, required links, AI disclosure, upload limits and terms. The hosted demo and runnable backup are available. Contest submission is a separate step.
 - Keep personal data, raw observations, private records and any submission files out of the public project. Review [notices](NOTICES.md) and [scope](REQUIREMENTS.md).
 - Use the [first-time trial](MAINTAINERS.md#first-time-trial) with a new reviewer. Automated layout and keyboard checks leave human usability and screen-reader testing open.
 - Check [source verification](MAINTAINERS.md) before making further claims. Saved reports describe synthetic observations. The in-memory simulation and browser collector produce separate evidence.

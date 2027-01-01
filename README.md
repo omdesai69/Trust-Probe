@@ -1,10 +1,14 @@
 # TrustProbe
 
+**[Try the live demo — no installation](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/)** · [60-second walkthrough](#60-second-walkthrough)
+
+Choose **Try a checkout** to replay a fictional purchase. The dashboard also includes [FairKart](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/FairKart.html) and [ShadyKart](https://trustprobe-demo-omdesai69.vercel.app/Trust-Probe/ShadyKart.html) as recorded examples.
+
 **Why did a ₹500 teapot cost ₹574 at checkout?** TrustProbe shows when a required fee first appeared and whether the shop selected a paid extra for you. Replay the same purchase to see which change actually saves money.
 
-**[Download the runnable ZIP](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip)** · [60-second walkthrough](#60-second-walkthrough) · [Release and checksums](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) · [Developer quick start](#developer-quick-start)
+**[Download the runnable ZIP for offline use](https://github.com/omdesai69/Trust-Probe/releases/download/tp-045/TrustProbe-tp-045.zip)** · [Release and checksums](https://github.com/omdesai69/Trust-Probe/releases/tag/tp-045) · [Developer quick start](#developer-quick-start)
 
-Extract the whole ZIP. With Node 24.22.3, run `node release/demo.mjs` from the extracted folder and open the printed address with its final slash. No install needed. Stop with Ctrl+C. For [offline reading](#extracted-demo), open either recorded HTML report without Node.
+**Offline backup** · Extract the whole ZIP. With Node 24.22.3, run `node release/demo.mjs` from the extracted folder and open the printed address with its final slash. No install needed. Stop with Ctrl+C. For [offline reading](#extracted-demo), open either recorded HTML report without Node.
 
 ## 60-second walkthrough
 
